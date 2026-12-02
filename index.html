@@ -1,15 +1,133 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chrono Escape</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:60px auto;padding:0 20px;color:#222}a{color:#5a2db4}</style>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mehdi EL OLMI — Applications mobiles</title>
+<meta name="description" content="Mehdi EL OLMI, développeur d'applications mobiles. Créateur de Chrono Escape, jeu éducatif d'énigmes à travers l'Histoire pour les 6-12 ans.">
+<meta property="og:title" content="Mehdi EL OLMI — Applications mobiles">
+<meta property="og:description" content="Créateur de Chrono Escape, jeu éducatif d'énigmes à travers l'Histoire pour les 6-12 ans.">
+<meta property="og:image" content="https://nappyboyxx.github.io/img/og.jpg">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--ink:#1d1533;--muted:#5d5675;--gold:#f0a028;--violet:#3b1f8f;--bg:#f7f5fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--violet)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{background:#fff;border-bottom:1px solid #e7e2f3}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-weight:800;font-size:1.15rem;letter-spacing:.3px;text-decoration:none;color:var(--ink)}
+nav a{margin-left:22px;text-decoration:none;color:var(--muted);font-weight:600}
+nav a:hover{color:var(--violet)}
+.intro{padding:72px 0 56px}
+.intro h1{font-size:clamp(2rem,4.5vw,3rem);line-height:1.15;margin:0 0 16px}
+.intro p{font-size:1.15rem;color:var(--muted);max-width:640px;margin:0}
+h2{font-size:1.7rem;margin:0 0 24px}
+section{padding:48px 0}
+.app{display:grid;grid-template-columns:1.1fr 1fr;border-radius:24px;overflow:hidden;background:#140a3a;color:#fff;box-shadow:0 20px 50px rgba(40,20,100,.25)}
+.app-hero{background:url(img/hero.jpg) center/cover;position:relative;min-height:380px}
+.app-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,10,58,0) 40%,#140a3a)}
+.app-hero img{position:absolute;left:50%;top:50%;width:62%;max-width:300px;transform:translate(-50%,-50%);z-index:1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+.app-body{padding:40px 36px}
+.app-body h3{margin:0;font-size:1.9rem;color:#ffd77a}
+.tag{display:inline-block;margin:10px 0 18px;padding:4px 14px;border-radius:99px;background:linear-gradient(#ffde78,#e8961e);color:#3c1900;font-weight:800;font-size:.85rem}
+.app-body p{color:#ddd6f5;margin:0 0 14px}
+.stats{display:flex;gap:26px;margin:22px 0 28px}
+.stats b{display:block;font-size:1.6rem;color:#ffd77a;line-height:1.1}
+.stats span{font-size:.85rem;color:#b9b0dc}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:700;text-decoration:none}
+.btn-main{background:#fff;color:#140a3a}
+.btn-soon{border:1px solid #6b5fa8;color:#b9b0dc;cursor:default}
+.eras{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;margin-top:28px}
+.era{text-align:center;font-size:.8rem;color:var(--muted);font-weight:600}
+.era img{width:100%;max-width:84px;aspect-ratio:1;border-radius:18px;box-shadow:0 6px 16px rgba(40,20,100,.18);display:block;margin:0 auto 6px}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:8px 2px 18px;scroll-snap-type:x mandatory}
+.shots img{height:420px;border-radius:18px;scroll-snap-align:start;box-shadow:0 10px 24px rgba(40,20,100,.2)}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:#fff;border-radius:18px;padding:26px;border:1px solid #ebe6f6}
+.card h4{margin:0 0 8px;font-size:1.1rem}
+.card p{margin:0;color:var(--muted)}
+footer{background:#fff;border-top:1px solid #e7e2f3;padding:36px 0;color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}.app-hero{min-height:260px}.app-hero::after{background:linear-gradient(180deg,rgba(20,10,58,0) 50%,#140a3a)}
+  .eras{grid-template-columns:repeat(4,1fr)}.values{grid-template-columns:1fr}.shots img{height:340px}
+  nav a{margin-left:14px}
+}
+</style>
 </head>
 <body>
-<h1>Chrono Escape : Jeu d'Énigmes</h1>
-<p>Jeu éducatif d'énigmes à travers les époques de l'Histoire, pour les enfants de 6 à 12 ans.</p>
-<ul>
-<li><a href="https://play.google.com/store/apps/details?id=com.chronoescape.app">Google Play</a></li>
-<li><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Politique de confidentialité</a></li>
-</ul>
+<header><div class="wrap">
+  <a class="brand" href="#">Mehdi EL OLMI</a>
+  <nav><a href="#applications">Applications</a><a href="#engagements">Engagements</a><a href="#contact">Contact</a></nav>
+</div></header>
+
+<main>
+<div class="wrap intro">
+  <h1>Des applications mobiles<br>pour apprendre en s'amusant</h1>
+  <p>Développeur indépendant basé à Strasbourg, je conçois des jeux mobiles éducatifs pour les enfants, pensés pour être beaux, simples et sûrs.</p>
+</div>
+
+<section id="applications"><div class="wrap">
+  <h2>Applications</h2>
+  <article class="app">
+    <div class="app-hero"><img src="img/logo.png" alt="Logo Chrono Escape"></div>
+    <div class="app-body">
+      <h3>Chrono Escape : Jeu d'Énigmes</h3>
+      <span class="tag">JEU ÉDUCATIF · 6-12 ANS</span>
+      <p>Un voyage à travers le temps : de la Préhistoire au Futur, l'enfant résout des énigmes et des mini-jeux pour franchir chaque portail temporel… et découvre l'Histoire en jouant.</p>
+      <p>Mémoire, labyrinthes, codes secrets, devinettes et jeux de réflexes : 5 défis différents à chaque époque.</p>
+      <div class="stats">
+        <div><b>8</b><span>époques</span></div>
+        <div><b>40</b><span>niveaux</span></div>
+        <div><b>5</b><span>mini-jeux</span></div>
+      </div>
+      <div class="btns">
+        <a class="btn btn-main" href="https://play.google.com/store/apps/details?id=com.chronoescape.app">▶ Disponible sur Google Play</a>
+        <span class="btn btn-soon">Bientôt sur l'App Store</span>
+      </div>
+    </div>
+  </article>
+
+  <div class="eras">
+    <div class="era"><img src="img/era_prehistoire.png" alt="">Préhistoire</div>
+    <div class="era"><img src="img/era_egypte.png" alt="">Égypte</div>
+    <div class="era"><img src="img/era_grece.png" alt="">Grèce</div>
+    <div class="era"><img src="img/era_moyen_age.png" alt="">Moyen Âge</div>
+    <div class="era"><img src="img/era_renaissance.png" alt="">Renaissance</div>
+    <div class="era"><img src="img/era_industriel.png" alt="">Industrie</div>
+    <div class="era"><img src="img/era_spatial.png" alt="">Espace</div>
+    <div class="era"><img src="img/era_futur.png" alt="">Futur</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Aperçu</h2>
+  <div class="shots">
+    <img src="img/shot1.jpg" alt="Écran d'accueil de Chrono Escape" loading="lazy">
+    <img src="img/shot2.jpg" alt="Les 8 époques" loading="lazy">
+    <img src="img/shot3.jpg" alt="Jeu de mémoire" loading="lazy">
+    <img src="img/shot4.jpg" alt="Jeu de réflexes" loading="lazy">
+    <img src="img/shot5.jpg" alt="Labyrinthe" loading="lazy">
+    <img src="img/shot6.jpg" alt="5 défis par époque" loading="lazy">
+  </div>
+</div></section>
+
+<section id="engagements"><div class="wrap">
+  <h2>Engagements</h2>
+  <div class="values">
+    <div class="card"><h4>Pensé pour les enfants</h4><p>Contenus adaptés aux 6-12 ans, textes simples, interface claire et sans violence.</p></div>
+    <div class="card"><h4>Respect de la vie privée</h4><p>Aucun compte à créer, aucune donnée personnelle demandée. Les publicités sont non personnalisées.</p></div>
+    <div class="card"><h4>Sans pub si vous le souhaitez</h4><p>Un achat unique et facultatif retire toutes les publicités, pour toujours.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer id="contact"><div class="wrap">
+  <div><strong>Mehdi EL OLMI</strong> — Entreprise individuelle<br>Strasbourg, France</div>
+  <div><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Politique de confidentialité de Chrono Escape</a><br>© 2026 Mehdi EL OLMI</div>
+</div></footer>
 </body>
 </html>
