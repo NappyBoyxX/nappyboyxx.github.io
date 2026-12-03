@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://nappyboyxx.github.io/img/og.jpg">
 <link rel="icon" href="favicon.png">
 <style>
-:root{--ink:#14161f;--muted:#5b6070;--accent:#3d5afe;--accent2:#00b8d4;--bg:#f6f7fb;--line:#e4e7f0}
+:root{--ink:#16243a;--muted:#5a6678;--accent:#203755;--accent2:#3c6e9e;--bg:#f6f7fb;--line:#e4e7f0}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
@@ -19,10 +19,10 @@ a{color:var(--accent)}
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
 .brand{font-weight:800;font-size:1.1rem;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
-.brand i{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-style:normal;font-size:.9rem}
+.hero-logo{display:block;width:310px;max-width:80%;height:auto;margin-bottom:28px}
 nav a{margin-left:22px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.95rem}
 nav a:hover{color:var(--accent)}
-.hero{background:radial-gradient(1200px 500px at 80% -10%,rgba(0,184,212,.18),transparent),radial-gradient(900px 500px at 0% 0%,rgba(61,90,254,.16),transparent);padding:96px 0 80px}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,rgba(60,110,158,.16),transparent),radial-gradient(900px 500px at 0% 0%,rgba(32,55,85,.12),transparent);padding:96px 0 80px}
 .kicker{display:inline-block;font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
 .hero h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.1;margin:0 0 20px;max-width:800px}
 .hero p{font-size:1.18rem;color:var(--muted);max-width:660px;margin:0 0 32px}
@@ -34,7 +34,7 @@ h2{font-size:2rem;margin:0 0 10px}
 .lead{color:var(--muted);margin:0 0 36px;max-width:640px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:#fff;border-radius:18px;padding:28px;border:1px solid var(--line)}
-.card .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;background:#eef1ff;margin-bottom:16px}
+.card .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;background:#e9eef5;margin-bottom:16px}
 .card h3{margin:0 0 8px;font-size:1.15rem}
 .card p{margin:0;color:var(--muted)}
 .about{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
@@ -59,7 +59,7 @@ h2{font-size:2rem;margin:0 0 10px}
 .soon{display:inline-flex;padding:12px 18px;border-radius:12px;border:1px solid #6b5fa8;color:#b9b0dc;font-weight:700;margin-left:8px}
 .shots{display:flex;gap:16px;overflow-x:auto;padding:28px 2px 10px;scroll-snap-type:x mandatory}
 .shots img{height:380px;border-radius:18px;scroll-snap-align:start;box-shadow:0 10px 24px rgba(20,20,60,.15)}
-.contact{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;background:linear-gradient(135deg,#1b2140,#2b3a8f);color:#fff;border-radius:24px;padding:48px}
+.contact{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;background:linear-gradient(135deg,#16243a,#2c4a72);color:#fff;border-radius:24px;padding:48px}
 .contact h2{color:#fff}
 .contact p{color:#c9d0f0;margin:0}
 .contact a{display:block;color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none;padding:14px 18px;border-radius:12px;background:rgba(255,255,255,.1);margin-bottom:10px}
@@ -77,12 +77,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#"><i>ME</i>Mehdi EL OLMI</a>
+  <a class="brand" href="#"><img src="img/brand_mark.png" alt="" width="40" height="33">Mehdi EL OLMI</a>
   <nav><a href="#services">Services</a><a href="#portfolio">Portfolio</a><a href="#apropos">À propos</a><a href="#contact">Contact</a></nav>
 </div></header>
 
 <main>
 <div class="hero"><div class="wrap">
+  <img class="hero-logo" src="img/brand.png" alt="Logo Mehdi EL OLMI" width="310" height="110">
   <span class="kicker">Édition de logiciels applicatifs</span>
   <h1>Je conçois et développe vos applications mobiles et logiciels</h1>
   <p>Entreprise individuelle spécialisée dans le développement d'applications mobiles iOS et Android, et plus largement de logiciels applicatifs : de l'idée à la publication sur les stores.</p>
