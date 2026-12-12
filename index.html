@@ -35,7 +35,7 @@ nav a:hover{color:var(--ink)}
 .btn-ghost{color:#fff;border:1px solid rgba(255,255,255,.3);margin-left:10px}
 .apps{display:flex;justify-content:center;align-items:flex-end;gap:22px}
 .apps a{display:block;text-decoration:none;color:#c3cde3;font-weight:600;font-size:.9rem;text-align:center;transition:transform .2s}
-.apps img{display:block;width:150px;height:150px;border-radius:34px;box-shadow:0 18px 40px rgba(0,0,0,.45);margin-bottom:12px}
+.apps img{display:block;width:128px;height:128px;border-radius:30px;box-shadow:0 18px 40px rgba(0,0,0,.45);margin-bottom:12px}
 .apps a:first-child{transform:rotate(-5deg)}.apps a:last-child{transform:rotate(5deg)}
 .apps a:first-child:hover{transform:rotate(-5deg) translateY(-6px)}.apps a:last-child:hover{transform:rotate(5deg) translateY(-6px)}
 
@@ -71,6 +71,13 @@ h2{font-size:2.1rem;margin:0 0 10px;letter-spacing:-.02em}
 .chrono h3,.chrono .stats b{color:#ffd77a}
 .chrono .btn-main{color:#140a3a}
 
+.zona{background:#0f1830}
+.zona .project-hero{background:url(img/zonarok/hero.jpg) center/cover}
+.zona .project-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,24,48,0) 55%,#0f1830)}
+.zona h3,.zona .stats b{color:#ffd60a}
+.zona .btn-main{color:#0f1830}
+.shots.wide img{height:300px}
+
 .shots{display:flex;gap:16px;overflow-x:auto;padding:28px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .shots img{height:400px;width:auto;max-width:none;border-radius:18px;scroll-snap-align:start;box-shadow:0 10px 24px rgba(20,20,60,.15)}
 
@@ -101,11 +108,13 @@ footer a:hover{color:var(--ink)}
 
 @media (max-width:860px){
   .hero .wrap{grid-template-columns:1fr;padding-top:64px;padding-bottom:64px}
-  .apps img{width:110px;height:110px;border-radius:26px}
+  .apps{gap:14px}.apps img{width:92px;height:92px;border-radius:22px}
   .grid4{grid-template-columns:1fr 1fr}
   .about,.contact,.project{grid-template-columns:1fr}
   .project-hero{min-height:260px}.project-hero img{width:48%}
   .chrono .project-hero::after{background:linear-gradient(180deg,rgba(20,10,58,0) 50%,#140a3a)}
+  .zona .project-hero::after{background:linear-gradient(180deg,rgba(15,24,48,0) 60%,#0f1830)}
+  .shots.wide img{height:210px}
   .project-body{padding:32px 26px}
   .shots img{height:330px}.contact{padding:32px}
   nav a{margin-left:14px;font-size:.88rem}
@@ -134,8 +143,9 @@ footer a:hover{color:var(--ink)}
     <a class="btn btn-main" href="#services">Voir les services</a><a class="btn btn-ghost" href="#contact">Me contacter</a>
   </div>
   <div class="apps">
-    <a href="#bobo"><img src="img/bobo/icon.png" alt="Icône de Bobo le castor" width="150" height="150">Bobo le castor</a>
-    <a href="#chrono"><img src="img/icon.png" alt="Icône de Chrono Escape" width="150" height="150">Chrono Escape</a>
+    <a href="#zonarok"><img src="img/zonarok/icon.png" alt="Icône de Zonarok" width="128" height="128">Zonarok</a>
+    <a href="#bobo"><img src="img/bobo/icon.png" alt="Icône de Bobo le castor" width="128" height="128">Bobo le castor</a>
+    <a href="#chrono"><img src="img/icon.png" alt="Icône de Chrono Escape" width="128" height="128">Chrono Escape</a>
   </div>
 </div></div>
 
@@ -152,9 +162,32 @@ footer a:hover{color:var(--ink)}
 
 <section id="jeux" class="alt"><div class="wrap">
   <h2>Réalisations</h2>
-  <p class="lead">Deux jeux mobiles édités en propre : conception, illustrations, développement, monétisation et publication, de bout en bout.</p>
+  <p class="lead">Trois jeux mobiles édités en propre : conception, illustrations, développement, monétisation et publication, de bout en bout.</p>
 
-  <article class="project bobo" id="bobo">
+  <article class="project zona" id="zonarok">
+    <div class="project-hero" role="img" aria-label="Les combattants de Zonarok"></div>
+    <div class="project-body">
+      <h3>Zonarok</h3>
+      <div class="tags"><span>Nouveau</span><span>Battle royale</span><span>Multijoueur en ligne</span><span>Android · iOS</span></div>
+      <p>100 joueurs, une île, un seul survivant. Casse les caisses, trouve une arme et reste dans la zone qui se referme, dans des parties rapides vues de dessus.</p>
+      <p>Six combattants aux pouvoirs différents, une mêlée rapide à 30 joueurs, des salons privés entre amis, des missions quotidiennes et un pass de saison. En français, anglais et espagnol.</p>
+      <div class="stats">
+        <div><b>100</b><span>joueurs</span></div>
+        <div><b>6</b><span>combattants</span></div>
+        <div><b>5 min</b><span>la partie</span></div>
+      </div>
+      <div class="cta"><span class="soon">Bientôt sur Google Play et l'App Store</span></div>
+      <a class="plink" href="https://zonarok.fly.dev/privacy.html">Politique de confidentialité</a>
+    </div>
+  </article>
+  <div class="shots wide">
+    <img src="img/zonarok/shot1.jpg" alt="Menu de Zonarok" loading="lazy" width="1280" height="720">
+    <img src="img/zonarok/shot2.jpg" alt="Choix du combattant" loading="lazy" width="1280" height="720">
+    <img src="img/zonarok/shot3.jpg" alt="Une partie de Zonarok" loading="lazy" width="1280" height="720">
+    <img src="img/zonarok/shot4.jpg" alt="Combat dans la zone" loading="lazy" width="1280" height="720">
+  </div>
+
+  <article class="project bobo project-gap" id="bobo">
     <div class="project-hero"><img src="img/bobo/logo.png" alt="Logo Bobo le castor" width="400" height="400"></div>
     <div class="project-body">
       <h3>Bobo le castor</h3>
@@ -236,7 +269,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div>© 2026 Mehdi EL OLMI — Entreprise individuelle d'édition de logiciels applicatifs</div>
-  <div>Confidentialité :<a href="https://nappyboyxx.github.io/bobo-castor-privacy/">Bobo le castor</a><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Chrono Escape</a></div>
+  <div>Confidentialité :<a href="https://zonarok.fly.dev/privacy.html">Zonarok</a><a href="https://nappyboyxx.github.io/bobo-castor-privacy/">Bobo le castor</a><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Chrono Escape</a></div>
 </div></footer>
 </body>
 </html>
