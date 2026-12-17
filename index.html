@@ -33,9 +33,9 @@ nav a:hover{color:var(--ink)}
 .btn:hover{transform:translateY(-2px)}
 .btn-main{background:#fff;color:var(--night);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .btn-ghost{color:#fff;border:1px solid rgba(255,255,255,.3);margin-left:10px}
-.apps{display:flex;justify-content:center;align-items:flex-end;gap:22px}
-.apps a{display:block;text-decoration:none;color:#c3cde3;font-weight:600;font-size:.9rem;text-align:center;transition:transform .2s}
-.apps img{display:block;width:128px;height:128px;border-radius:30px;box-shadow:0 18px 40px rgba(0,0,0,.45);margin-bottom:12px}
+.apps{display:flex;justify-content:center;align-items:flex-start;gap:16px}
+.apps a{display:block;flex:none;text-decoration:none;color:#c3cde3;font-weight:600;font-size:.9rem;text-align:center;transition:transform .2s}
+.apps img{display:block;width:92px;height:92px;margin-inline:auto;border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.45);margin-bottom:12px}
 .apps a:first-child{transform:rotate(-5deg)}.apps a:last-child{transform:rotate(5deg)}
 .apps a:first-child:hover{transform:rotate(-5deg) translateY(-6px)}.apps a:last-child:hover{transform:rotate(5deg) translateY(-6px)}
 
@@ -78,6 +78,10 @@ h2{font-size:2.1rem;margin:0 0 10px;letter-spacing:-.02em}
 .zona .btn-main{color:#0f1830}
 .shots.wide img{height:300px}
 
+.heures{background:#2b2272}
+.heures .project-hero{background:url(img/trois-heures/hero.jpg) center 70%/cover}
+.heures h3,.heures .stats b{color:#ffd02e}
+
 .shots{display:flex;gap:16px;overflow-x:auto;padding:28px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .shots img{height:400px;width:auto;max-width:none;border-radius:18px;scroll-snap-align:start;box-shadow:0 10px 24px rgba(20,20,60,.15)}
 
@@ -108,7 +112,7 @@ footer a:hover{color:var(--ink)}
 
 @media (max-width:860px){
   .hero .wrap{grid-template-columns:1fr;padding-top:64px;padding-bottom:64px}
-  .apps{gap:14px}.apps img{width:92px;height:92px;border-radius:22px}
+  .apps{gap:12px}.apps a{font-size:.75rem}.apps img{width:66px;height:66px;border-radius:16px}
   .grid4{grid-template-columns:1fr 1fr}
   .about,.contact,.project{grid-template-columns:1fr}
   .project-hero{min-height:260px}.project-hero img{width:48%}
@@ -143,6 +147,7 @@ footer a:hover{color:var(--ink)}
     <a class="btn btn-main" href="#services">Voir les services</a><a class="btn btn-ghost" href="#contact">Me contacter</a>
   </div>
   <div class="apps">
+    <a href="#trois-heures"><img src="img/trois-heures/icon.png" alt="Icône de Trois-Heures" width="128" height="128">Trois-Heures</a>
     <a href="#zonarok"><img src="img/zonarok/icon.png" alt="Icône de Zonarok" width="128" height="128">Zonarok</a>
     <a href="#bobo"><img src="img/bobo/icon.png" alt="Icône de Bobo le castor" width="128" height="128">Bobo le castor</a>
     <a href="#chrono"><img src="img/icon.png" alt="Icône de Chrono Escape" width="128" height="128">Chrono Escape</a>
@@ -162,9 +167,33 @@ footer a:hover{color:var(--ink)}
 
 <section id="jeux" class="alt"><div class="wrap">
   <h2>Réalisations</h2>
-  <p class="lead">Trois jeux mobiles édités en propre : conception, illustrations, développement, monétisation et publication, de bout en bout.</p>
+  <p class="lead">Quatre jeux mobiles édités en propre : conception, illustrations, développement, monétisation et publication, de bout en bout.</p>
 
-  <article class="project zona" id="zonarok">
+  <article class="project heures" id="trois-heures">
+    <div class="project-hero" role="img" aria-label="Le village de Trois-Heures en 1926, 2026 et 2126"></div>
+    <div class="project-body">
+      <h3>Trois-Heures</h3>
+      <div class="tags"><span>Bientôt</span><span>Énigmes</span><span>Dès 6 ans</span><span>Android · iOS</span></div>
+      <p>Le même village existe en 1926, 2026 et 2126. Pousse une caisse dans le passé, plante une graine, puis change d'époque : le futur a changé.</p>
+      <p>Un mode facile avec de l'aide pour les enfants, un mode aventure plus corsé, et une histoire qui avance chapitre après chapitre. Jouable hors connexion.</p>
+      <div class="stats">
+        <div><b>3</b><span>époques</span></div>
+        <div><b>∞</b><span>niveaux</span></div>
+        <div><b>2</b><span>modes</span></div>
+      </div>
+      <div class="cta"><span class="soon">Bientôt sur l'App Store et Google Play</span></div>
+      <a class="plink" href="https://nappyboyxx.github.io/trois-heures-privacy/">Politique de confidentialité</a>
+    </div>
+  </article>
+  <div class="shots">
+    <img src="img/trois-heures/shot1.jpg" alt="Écran d'accueil de Trois-Heures" loading="lazy" width="450" height="800">
+    <img src="img/trois-heures/shot2.jpg" alt="Un niveau en 1926" loading="lazy" width="450" height="800">
+    <img src="img/trois-heures/shot3.jpg" alt="Le même niveau en 2126" loading="lazy" width="450" height="800">
+    <img src="img/trois-heures/shot4.jpg" alt="Un niveau en 2026" loading="lazy" width="450" height="800">
+    <img src="img/trois-heures/shot5.jpg" alt="Choix entre le mode facile et le mode aventure" loading="lazy" width="450" height="800">
+  </div>
+
+  <article class="project zona project-gap" id="zonarok">
     <div class="project-hero" role="img" aria-label="Les combattants de Zonarok"></div>
     <div class="project-body">
       <h3>Zonarok</h3>
@@ -269,7 +298,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div>© 2026 Mehdi EL OLMI — Entreprise individuelle d'édition de logiciels applicatifs</div>
-  <div>Confidentialité :<a href="https://zonarok.fly.dev/privacy.html">Zonarok</a><a href="https://nappyboyxx.github.io/bobo-castor-privacy/">Bobo le castor</a><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Chrono Escape</a></div>
+  <div>Confidentialité :<a href="https://nappyboyxx.github.io/trois-heures-privacy/">Trois-Heures</a><a href="https://zonarok.fly.dev/privacy.html">Zonarok</a><a href="https://nappyboyxx.github.io/bobo-castor-privacy/">Bobo le castor</a><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Chrono Escape</a></div>
 </div></footer>
 </body>
 </html>
