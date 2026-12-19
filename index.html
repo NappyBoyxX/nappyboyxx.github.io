@@ -78,6 +78,11 @@ h2{font-size:2.1rem;margin:0 0 10px;letter-spacing:-.02em}
 .zona .btn-main{color:#0f1830}
 .shots.wide img{height:300px}
 
+.luz{background:#1b145a}
+.luz .project-hero{background:#2a1d80 url(img/luzombra/hero.jpg) center/cover}
+.luz h3,.luz .stats b{color:#ffd24a}
+.luz .btn-main{color:#1b145a}
+
 .heures{background:#2b2272}
 .heures .project-hero{background:url(img/trois-heures/hero.jpg) center 70%/cover}
 .heures h3,.heures .stats b{color:#ffd02e}
@@ -113,7 +118,7 @@ footer a:hover{color:var(--ink)}
 
 @media (max-width:860px){
   .hero .wrap{grid-template-columns:1fr;padding-top:64px;padding-bottom:64px}
-  .apps{gap:12px}.apps a{font-size:.75rem}.apps img{width:66px;height:66px;border-radius:16px}
+  .apps{gap:6px}.apps a{font-size:.7rem;width:60px}.apps img{width:52px;height:52px;border-radius:13px}
   .grid4{grid-template-columns:1fr 1fr}
   .about,.contact,.project{grid-template-columns:1fr}
   .project-hero{min-height:260px}.project-hero img{width:48%}
@@ -148,6 +153,7 @@ footer a:hover{color:var(--ink)}
     <a class="btn btn-main" href="#services">Voir les services</a><a class="btn btn-ghost" href="#contact">Me contacter</a>
   </div>
   <div class="apps">
+    <a href="#luzombra"><img src="img/luzombra/icon.png" alt="Icône de Luzombra" width="128" height="128">Luzombra</a>
     <a href="#trois-heures"><img src="img/trois-heures/icon.png" alt="Icône de Trois-Heures" width="128" height="128">Trois-Heures</a>
     <a href="#zonarok"><img src="img/zonarok/icon.png" alt="Icône de Zonarok" width="128" height="128">Zonarok</a>
     <a href="#bobo"><img src="img/bobo/icon.png" alt="Icône de Bobo le castor" width="128" height="128">Bobo le castor</a>
@@ -168,9 +174,34 @@ footer a:hover{color:var(--ink)}
 
 <section id="jeux" class="alt"><div class="wrap">
   <h2>Réalisations</h2>
-  <p class="lead">Quatre jeux mobiles édités en propre : conception, illustrations, développement, monétisation et publication, de bout en bout.</p>
+  <p class="lead">Cinq jeux mobiles édités en propre : conception, illustrations, développement, monétisation et publication, de bout en bout.</p>
 
-  <article class="project heures" id="trois-heures">
+  <article class="project luz" id="luzombra">
+    <div class="project-hero" role="img" aria-label="Luzombra : un doigt, une minute, jour ou nuit"></div>
+    <div class="project-body">
+      <h3>Luzombra</h3>
+      <div class="tags"><span>Nouveau</span><span>Arcade</span><span>Aventure</span><span>Android · iOS</span></div>
+      <p>Un doigt, une minute : passe du jour à la nuit pour rester sur le chemin. Le parcours change à chaque partie et le classement mondial départage les meilleurs.</p>
+      <p>Un mode aventure en deux saisons, où l'on est à deux endroits à la fois, et des personnages rares à débloquer. En français, anglais et espagnol.</p>
+      <div class="stats">
+        <div><b>1</b><span>doigt</span></div>
+        <div><b>60 s</b><span>par course</span></div>
+        <div><b>2</b><span>modes</span></div>
+      </div>
+      <div class="cta"><span class="soon">Bientôt sur l'App Store et Google Play</span></div>
+      <a class="plink" href="https://nappyboyxx.github.io/luzombra-privacy/">Politique de confidentialité</a>
+    </div>
+  </article>
+  <div class="shots">
+    <img src="img/luzombra/shot1.jpg" alt="Le mode course de nuit" loading="lazy" width="450" height="800">
+    <img src="img/luzombra/shot2.jpg" alt="Un parcours différent à chaque partie" loading="lazy" width="450" height="800">
+    <img src="img/luzombra/shot3.jpg" alt="Le classement mondial" loading="lazy" width="450" height="800">
+    <img src="img/luzombra/shot4.jpg" alt="Le mode aventure, entre lumière et ombre" loading="lazy" width="450" height="800">
+    <img src="img/luzombra/shot5.jpg" alt="L'histoire : être à deux endroits à la fois" loading="lazy" width="450" height="800">
+    <img src="img/luzombra/shot6.jpg" alt="Les personnages rares" loading="lazy" width="450" height="800">
+  </div>
+
+  <article class="project heures project-gap" id="trois-heures">
     <div class="project-hero" role="img" aria-label="Le village de Trois-Heures en 1926, 2026 et 2126"></div>
     <div class="project-body">
       <h3>Trois-Heures</h3>
@@ -299,7 +330,7 @@ footer a:hover{color:var(--ink)}
 
 <footer><div class="wrap">
   <div>© 2026 Mehdi EL OLMI — Entreprise individuelle d'édition de logiciels applicatifs</div>
-  <div>Confidentialité :<a href="https://nappyboyxx.github.io/trois-heures-privacy/">Trois-Heures</a><a href="https://zonarok.fly.dev/privacy.html">Zonarok</a><a href="https://nappyboyxx.github.io/bobo-castor-privacy/">Bobo le castor</a><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Chrono Escape</a></div>
+  <div>Confidentialité :<a href="https://nappyboyxx.github.io/luzombra-privacy/">Luzombra</a><a href="https://nappyboyxx.github.io/trois-heures-privacy/">Trois-Heures</a><a href="https://zonarok.fly.dev/privacy.html">Zonarok</a><a href="https://nappyboyxx.github.io/bobo-castor-privacy/">Bobo le castor</a><a href="https://nappyboyxx.github.io/chrono-escape-privacy/">Chrono Escape</a></div>
 </div></footer>
 </body>
 </html>
