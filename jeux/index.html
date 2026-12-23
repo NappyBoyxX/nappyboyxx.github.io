@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Les jeux MEOKLYX</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Télécharge les jeux MEOKLYX, gratuits sur iPhone et Android.">
+<meta name="theme-color" content="#14163a">
+<link rel="icon" href="../img/meoklyx-rond.png">
+<meta property="og:title" content="Les jeux MEOKLYX">
+<meta property="og:description" content="Gratuits sur iPhone et Android. Bats mon score !">
+<meta property="og:image" content="http://meoklyx.com/img/og-meoklyx.jpg">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;padding:32px 16px 40px;color:#fff;background:radial-gradient(circle at 50% -10%,#3b2f8f,#14163a 65%) fixed;font:500 17px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
+main{max-width:460px;margin:auto;display:grid;gap:14px}
+header{text-align:center;margin-bottom:10px}
+header img{width:96px;height:96px;border-radius:50%}
+h1{font-size:30px;font-weight:800;letter-spacing:.02em;margin-top:8px}
+header p{color:#c9c6ee}
+article{display:grid;grid-template-columns:68px 1fr;gap:4px 14px;align-items:center;padding:14px;border-radius:22px;background:#ffffff14;border:1px solid #ffffff26}
+article>img{width:68px;height:68px;border-radius:16px}
+h2{font-size:21px;font-weight:800;line-height:1.15}
+article p{color:#c9c6ee;font-size:15px;line-height:1.3}
+.b{grid-column:1/-1;display:flex;gap:10px;margin-top:8px}
+.b a,.b span{flex:1;min-height:48px;display:grid;place-items:center;padding:6px 8px;border-radius:14px;font-weight:800;text-align:center;font-size:16px}
+.b a{background:#ffb52e;color:#14163a;text-decoration:none}
+.b a:active{transform:scale(.97)}
+.b a:focus-visible,footer a:focus-visible{outline:3px solid #2df5c8;outline-offset:3px}
+.b span{border:1px dashed #ffffff55;color:#c9c6ee;font-weight:600;font-size:14px}
+body.ios .and,body.android .app{background:#ffffff22;color:#fff}
+body.android .b .app{order:2}
+footer{text-align:center;margin-top:12px;font-size:15px}
+footer a{color:#c9c6ee}
+</style>
+</head>
+<body>
+<main>
+<header><img src="../img/meoklyx-rond.png" alt=""><h1>MEOKLYX</h1><p>Mes jeux, gratuits. Tu fais mieux que moi ?</p></header>
+
+<!-- Luzombra : quand Apple a validé, remplacer le span par <a class="app" href="https://apps.apple.com/app/id6849029844">App Store</a> -->
+<article><img src="../img/luzombra/icon.png" alt=""><div><h2>Luzombra</h2><p>Cours entre le jour et la nuit.</p></div>
+<div class="b"><span class="app">iPhone : bientôt</span><a class="and" href="https://play.google.com/store/apps/details?id=com.bobo.luzombra">Google Play</a></div></article>
+
+<article><img src="../img/trois-heures/icon.png" alt=""><div><h2>Trois-Heures</h2><p>Change le passé pour ouvrir le futur.</p></div>
+<div class="b"><a class="app" href="https://apps.apple.com/app/id6848851156">App Store</a><a class="and" href="https://play.google.com/store/apps/details?id=com.troisheures.app">Google Play</a></div></article>
+
+<article><img src="../img/bobo/icon.png" alt=""><div><h2>Bobo le castor</h2><p>Des énigmes de logique avec un castor.</p></div>
+<div class="b"><a class="app" href="https://apps.apple.com/app/id6843670916">App Store</a><a class="and" href="https://play.google.com/store/apps/details?id=com.bobo.bobo_castor">Google Play</a></div></article>
+
+<!-- Zonarok : quand la fiche Google Play est publique, remplacer le span par <a class="and" href="https://play.google.com/store/apps/details?id=com.zonarok.app">Google Play</a> -->
+<article><img src="../img/zonarok/icon.png" alt=""><div><h2>Zonarok</h2><p>Battle royale : le dernier debout gagne.</p></div>
+<div class="b"><a class="app" href="https://apps.apple.com/app/id6845048434">App Store</a><span class="and">Android : bientôt</span></div></article>
+
+<article><img src="../img/icon.png" alt=""><div><h2>Chrono Escape</h2><p>Énigmes et mini-jeux à travers l'histoire.</p></div>
+<div class="b"><a class="app" href="https://apps.apple.com/app/id6842160105">App Store</a><a class="and" href="https://play.google.com/store/apps/details?id=com.chronoescape.app">Google Play</a></div></article>
+
+<footer><a href="../">Voir le site MEOKLYX</a></footer>
+</main>
+<script>
+// Met en avant le magasin du téléphone qui visite la page.
+const u=navigator.userAgent;document.body.classList.add(/iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':'pc');
+</script>
+</body>
+</html>
