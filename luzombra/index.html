@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luzombra : bats mon score</title>
+<meta name="description" content="Un doigt, une erreur, perdu. Télécharge Luzombra, gratuit.">
+<meta property="og:title" content="Luzombra : bats mon score"><meta property="og:image" content="https://meoklyx.com/img/luzombra/hero.jpg">
+<link rel="icon" href="../img/luzombra/icon.png">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1b145a;color:#fff;font:700 18px system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:128px;border-radius:28px}h1{margin:0;font-size:40px}p{margin:0 0 12px;color:#ffd35c}
+a{display:block;width:min(100%,320px);box-sizing:border-box;padding:18px;border-radius:40px;background:#ffb52e;color:#14163a;text-decoration:none;font-size:20px}
+</style></head><body>
+<img src="../img/luzombra/icon.png" alt="Icône de Luzombra"><h1>Luzombra</h1><small>par MEOKLYX</small><p>Un doigt. Une erreur. Tu fais mieux ?</p>
+<a id="ios" href="https://apps.apple.com/app/id6849029844">Télécharger sur iPhone</a>
+<a id="android" href="https://play.google.com/store/apps/details?id=com.bobo.luzombra">Télécharger sur Android</a>
+<script>
+// Ouvre directement le bon magasin. Passer IOS_EN_LIGNE à true quand la page App Store répond.
+const IOS_EN_LIGNE=false,u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u),and=/Android/.test(u);
+const lienIos=document.getElementById('ios'),lienAnd=document.getElementById('android');
+if(!IOS_EN_LIGNE){lienIos.removeAttribute('href');lienIos.textContent='Bientôt sur iPhone';lienIos.style.opacity=.5}
+if(ios){lienAnd.hidden=true;lienAnd.style.display='none';if(IOS_EN_LIGNE)location.replace(lienIos.href)}
+if(and){lienIos.style.display='none';location.replace(lienAnd.href)}
+</script></body></html>
