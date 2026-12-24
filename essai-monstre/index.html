@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--nuit:#16204f;--drap:#26377f;--drap2:#1d2b69;--poil:#f47b3a;--creme:#fff1d6;--lune:#ffd970}
+:root{color-scheme:dark;--nuit:#16204f;--drap:#26377f;--drap2:#1d2b69;--poil:#f47b3a;--creme:#fff1d6;--lune:#ffd970;--l:390px;--haut:env(safe-area-inset-top,0px);--bas:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:#0d1436;color:var(--creme);font:500 17px/1.4 Fredoka,ui-rounded,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #tel{position:relative;height:100%;max-width:480px;margin:auto;overflow:hidden;background:var(--nuit);display:flex;flex-direction:column}
+/* Téléphone tourné : le jeu tourne dans l'autre sens et reste fixe par rapport à l'appareil. */
+#tel.tourne{position:fixed;left:50%;top:50%;margin:0;--haut:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--bas:12px}
 #tete{flex:1;min-height:0;position:relative}
 #monstre{position:absolute;left:0;top:0;width:100%;transform-origin:50% 100%;will-change:transform}
 #monstre img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .16s;pointer-events:none;-webkit-user-drag:none}
@@ -19,12 +21,12 @@ body{background:#0d1436;color:var(--creme);font:500 17px/1.4 Fredoka,ui-rounded,
 #zzz b{position:absolute;font-size:34px;opacity:0;text-shadow:0 2px 8px #0008;animation:zzz 3.6s infinite}
 #zzz b:nth-child(2){animation-delay:.5s;font-size:44px}#zzz b:nth-child(3){animation-delay:1s;font-size:56px}
 @keyframes zzz{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}75%,100%{opacity:0;transform:translate(70px,-130px) rotate(18deg)}}
-#drap{position:relative;background:var(--drap);border-top:14px solid var(--creme);border-radius:34px 34px 0 0;padding:20px max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;min-height:42%;max-height:80%;overflow-y:auto}
+#drap{position:relative;background:var(--drap);border-top:14px solid var(--creme);border-radius:34px 34px 0 0;padding:20px max(20px,env(safe-area-inset-right)) calc(20px + var(--bas)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px;min-height:42%;max-height:80%;overflow-y:auto}
 section{display:none;flex-direction:column;gap:14px;flex:1}
 section.ici{display:flex}
 h1,h2,p{margin:0}
 h1{font-size:38px;line-height:1.05;font-weight:700}
-h2{font-size:clamp(25px,7.4vw,33px);line-height:1.15;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(25px,calc(var(--l)*.074),33px);line-height:1.15;font-weight:600;text-wrap:balance}
 button,input{font:inherit;color:inherit}
 button{border:0;cursor:pointer;min-height:48px;border-radius:24px;background:var(--drap2);padding:8px 18px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-offset:2px}
@@ -47,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-o
 #scores span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #chut{position:absolute;left:0;right:0;top:11%;text-align:center;font-size:30px;line-height:1.1;font-weight:700;color:#fff;background:#b3262b;padding:14px;display:none;transform:rotate(-3deg) scaleX(1.04)}
 .reve #chut{display:block}
-#haut{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
+#haut{position:absolute;top:calc(10px + var(--haut));left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
 #haut button{width:48px;padding:0;display:grid;place-items:center;background:#0d1436aa}
 #haut svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .muet .onde{display:none}
@@ -59,7 +61,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-o
 .second{display:flex;justify-content:space-between;align-items:center;min-height:56px;border-radius:28px;padding:8px 24px;font-size:19px;font-weight:600}
 #record{color:var(--lune)}
 #qui{font-size:19px;font-weight:600;color:var(--lune)}
-#s-ordre h2,#s-passe h2{font-size:clamp(27px,7.8vw,36px)}
+#s-ordre h2,#s-passe h2{font-size:clamp(27px,calc(var(--l)*.078),36px)}
 .dessin{flex:1;min-height:84px;display:grid;place-items:center;position:relative}
 .dessin>svg{position:absolute;inset:0;width:100%;height:100%}
 .relief{perspective:420px;height:100px;display:grid;place-items:center}
@@ -87,7 +89,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-o
 @keyframes hurle{0%,100%{transform:translate(0)}25%{transform:translate(-9px,5px)}50%{transform:translate(8px,-6px)}75%{transform:translate(-5px,-4px)}}
 .hurle #tete{animation:hurle .11s 14}
 @media(prefers-reduced-motion:reduce){.hurle #tete,.ph,.glisse{animation:none}#zzz{display:none}}
-@media(max-height:620px){h1{font-size:30px}#drap{padding-top:14px;gap:10px}section{gap:10px}.gros{min-height:54px}#geste{height:46px}#s-ordre h2,#s-passe h2{font-size:24px}#drap:has(#s-ordre.ici){height:68%}}
+.petit h1{font-size:30px}.petit #drap{padding-top:14px;gap:10px}.petit section{gap:10px}.petit .gros{min-height:54px}.petit #geste{height:46px}.petit #s-ordre h2,.petit #s-passe h2{font-size:24px}.petit #drap:has(#s-ordre.ici){height:68%}
 </style></head><body>
 <div id="tel">
  <div id="haut"><button id="quitter" aria-label="Quitter la partie" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="b-reglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button>
@@ -118,4 +120,4 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-o
   <section id="s-reveil"><h2 id="t-reveil"></h2><p id="r-texte"></p><div id="scores"></div><button class="gros" id="encore"></button></section>
  </div>
 </div>
-<script src="moteur.js?v=5"></script><script src="dessins.js?v=5"></script><script src="jeu.js?v=5"></script></body></html>
+<script src="moteur.js?v=6"></script><script src="dessins.js?v=6"></script><script src="jeu.js?v=6"></script></body></html>

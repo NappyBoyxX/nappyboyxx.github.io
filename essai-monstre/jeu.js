@@ -7,6 +7,25 @@ let r = { mode: 'groupe', sens: 'normal', son: true, noms: ['Joueur 1', 'Joueur 
 try { r = { ...r, ...JSON.parse(localStorage.getItem(CLE)) }; } catch { /* pas de sauvegarde ici */ }
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(r)); } catch { /* idem */ } };
 
+/* ---------- Orientation ---------- */
+// Un site ne peut pas verrouiller l'écran d'un iPhone : on annule la rotation faite par le navigateur.
+const telephone = navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 600;
+function redresser() {
+  const angle = telephone ? (((screen.orientation?.angle ?? window.orientation ?? 0) % 360) + 360) % 360 : 0;
+  const couche = angle % 180 !== 0 && innerWidth > innerHeight, renverse = angle === 180;
+  tel.classList.toggle('tourne', couche || renverse);
+  tel.style.width = couche ? innerHeight + 'px' : renverse ? '100%' : ''; tel.style.height = couche ? innerWidth + 'px' : '';
+  tel.style.transform = couche || renverse ? `translate(-50%,-50%) rotate(${-angle}deg)` : '';
+  tel.classList.toggle('petit', tel.clientHeight <= 620); tel.style.setProperty('--l', tel.clientWidth + 'px');
+}
+addEventListener('resize', redresser); addEventListener('orientationchange', () => { redresser(); setTimeout(redresser, 300); });
+screen.orientation?.addEventListener?.('change', redresser); redresser();
+// Android : plein écran, puis vrai verrouillage en portrait.
+async function verrouiller() {
+  if (!telephone || !/Android/.test(navigator.userAgent)) return;
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('portrait-primary'); } catch { /* refusé : la rotation inverse suffit */ }
+}
+
 /* ---------- Visage ---------- */
 const tete = $('tete'), monstre = $('monstre'), poses = [...monstre.querySelectorAll('img')];
 // Place l'image (2:3) pour que le visage, centré vers 31 % de sa hauteur, reste visible au-dessus du drap.
@@ -150,7 +169,7 @@ async function reessayer() {
   $('info').textContent = etat === 'unavailable' ? 'Capteur bloqué ici. Ouvre la page dans Safari ou Chrome, pas dans l’application Claude.' : 'Toujours pas de capteur. Vérifie que tu as accepté l’accès au mouvement.';
 }
 async function lancer(mode) {
-  r.mode = mode; garder(); ouvrirSon(); $('jouer').disabled = $('b-seul').disabled = true;
+  r.mode = mode; garder(); ouvrirSon(); verrouiller(); $('jouer').disabled = $('b-seul').disabled = true;
   const ok = await demanderCapteur();
   $('jouer').disabled = $('b-seul').disabled = false;
   try { await navigator.wakeLock?.request('screen'); } catch { /* pas permis ici */ }
