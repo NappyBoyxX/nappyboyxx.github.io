@@ -8,41 +8,76 @@
   const ABS = Math.abs;
   const MIN = Math.min;
   const MAX = Math.max;
-  const FLOOR = Math.floor;
 
   const ENCRE = '#082225';
-  const NOIR = '#06191b';
-  const FOND = '#0d2c30';
-  const MUR = '#123b3e';
-  const PIERRE = '#1b5154';
-  const JOINT = '#103438';
-  const BORD = '#347071';
-  const CLAIR = '#609392';
-  const ACIER = '#b7d5d4';
+  const NOIR = '#051719';
   const BLANC = '#fff8dc';
   const OR = '#ffd257';
   const OR_F = '#bf7426';
   const CORAIL = '#ff5a36';
+  const BRUN = '#2a0a02';
   const ROUGE = '#b93625';
   const PEAU = '#ffcc91';
+  const ACIER = '#b7d5d4';
+  const CLAIR = '#609392';
   const EAU = '#62dfed';
-  const VERT = '#8ee5ac';
   const GLU = '#9bea42';
   const GLU_F = '#398c49';
-  const POLICE = '600 14px Fredoka, sans-serif';
-  const FESTIF = [OR, BLANC, CORAIL, EAU, VERT, '#ff9c45'];
+  const FESTIF = [OR, BLANC, CORAIL, EAU, GLU, '#ff9c45'];
+
+  const AMBIANCES = [
+    {
+      fond: '#0b292d', mur: '#103438', pierre: '#153c40',
+      joint: '#0d3034', arche: '#092427',
+      bord: '#548b87', dalle: '#214e51',
+      flamme: CORAIL, coeur: OR, halo: '#ffae45'
+    },
+    {
+      fond: '#0c252f', mur: '#10313b', pierre: '#153943',
+      joint: '#0c2b35', arche: '#09222b',
+      bord: '#60949c', dalle: '#234d59',
+      flamme: '#27b8c5', coeur: '#8ff4dc', halo: '#55e6df'
+    },
+    {
+      fond: '#0a2427', mur: '#102e30', pierre: '#163638',
+      joint: '#0d292c', arche: '#071e21',
+      bord: '#947c4c', dalle: '#254447',
+      flamme: '#ff9b32', coeur: '#ffe894', halo: OR
+    }
+  ];
+
+  const PHRASES = {
+    naif: {
+      entre: ['À moi le magot !', 'Même pas peur !', 'Je connais le chemin !'],
+      colle: ['Mes bottes !', 'Ça fait floc !'],
+      vole: ['Pour ma tirelire !', 'Merci pour l’or !'],
+      mort: ['Aïe, mes fesses !', 'Où est le sol ?', 'Mes sourcils !']
+    },
+    trouillard: {
+      entre: ['On peut rentrer ?', 'Il fait noir, ici…'],
+      doute: ['Ça bouge, là ?', 'Mes genoux protestent !'],
+      colle: ['Lâchez mes pieds !'],
+      vole: ['Je le rends demain !'],
+      mort: ['Je le savais !', 'MAMAAAAN !']
+    },
+    fonceur: {
+      entre: ['Pas le temps !', 'Où sont les freins ?'],
+      colle: ['Mes freins marchent !'],
+      vole: ['Livraison express !'],
+      mort: ['Freinage brutal !', 'Record d’altitude !']
+    },
+    costaud: {
+      entre: ['Place aux épaules !', 'Je pousse où ?'],
+      touche: ['Hé ! Ma belle armure !', 'Même pas mal… Aïe !'],
+      colle: ['Même mes muscles ?'],
+      vole: ['Un poids plume !'],
+      mort: ['Une galette de fer !', 'Je pesais trop lourd !']
+    }
+  };
 
   function geometrie(H) {
-    const h = (H - 72) / 3;
-    return {
-      haut: 64,
-      h,
-      sol: [
-        64 + h - 18,
-        64 + 2 * h - 18,
-        64 + 3 * h - 18
-      ]
-    };
+    const boutons = H - (H < 480 ? 96 : 128);
+    return { haut: 64, sol: boutons - 34, boutons };
   }
 
   function borne(x, a = 0, b = 1) {
@@ -66,152 +101,16 @@
   function phase(P) {
     if (P.t < P.delai) return 1;
     if (actif(P)) return 2;
-    return P.t < P.recharge ? 3 : 0;
+    return racine.Mechant.pret(P) ? 0 : 3;
   }
-
-  function placeCoffre(p, j) {
-    return p.orMax === 4 ? 276 + j * 21 : 283 + j * 26;
-  }
-
-  const PHRASES = {
-    naif: {
-      arrive: ['À moi le magot !', 'Même pas peur !', 'Je connais le chemin !'],
-      retour: ['Cette fois, promis !', 'J’ai un plan !', 'J’ai pris des notes.'],
-      etage: ['Facile !', 'Toujours entier !', 'Ça descend !'],
-      vole: ['Pour ma tirelire !', 'Merci pour l’or !'],
-      fini: ['Je ferme en sortant !', 'Donjon vidé !'],
-      tombe: ['Un raccourci !', 'Où est le sol ?'],
-      colle: ['Mes bottes !', 'Ça fait floc !'],
-      atterrit: ['J’ai vu des étoiles !', 'Je suis arrivé ?'],
-      doute: {
-        pics: ['Ça pique, ici ?', 'Drôle de carrelage…'],
-        presse: ['Le plafond bouge ?', 'Il me regarde…'],
-        feu: ['Ça sent le grillé.', 'Il a mauvaise haleine.'],
-        trappe: ['Ça sonne creux…'],
-        colle: ['C’est de la menthe ?']
-      },
-      esquive: {
-        pics: ['Boïïïng !', 'Merci les ressorts !'],
-        presse: ['Même pas une bosse !', 'Casque breveté !'],
-        feu: ['Bien au frais !', 'Douche gratuite !'],
-        trappe: ['Je vole !', 'Hop là !'],
-        boulet: ['Saute-mouton !']
-      },
-      mort: {
-        pics: ['Aïe, mes fesses !', 'Je décolle !'],
-        presse: ['Quelle pression !', 'Format de poche !'],
-        feu: ['Un peu trop cuit.', 'Mes sourcils !'],
-        boulet: ['Je suis une galette !']
-      }
-    },
-    trouillard: {
-      arrive: ['Maman est au courant ?', 'Il fait noir, ici…'],
-      retour: ['J’ai pris une bouée.', 'On peut rentrer ?'],
-      etage: ['Je respire encore !', 'C’était le dernier ?'],
-      vole: ['Je le rends demain !', 'Pardon pour le coffre !'],
-      fini: ['Je peux rentrer, là ?', 'Enfin dehors !'],
-      tombe: ['MAMAAAAN !'],
-      colle: ['Lâchez mes pieds !'],
-      atterrit: ['Je suis vivant ?'],
-      doute: {
-        pics: ['Le sol a des dents !', 'Mes genoux protestent.'],
-        presse: ['Il descend, là, non ?', 'Je vais ramper.'],
-        feu: ['Ça tousse, là-bas…', 'J’ai peur du chaud.'],
-        trappe: ['Je veux un pont !'],
-        colle: ['Elle va me manger ?']
-      },
-      esquive: {
-        pics: ['Au secours, je vole !'],
-        presse: ['Je suis encore rond ?'],
-        feu: ['Je préfère la pluie !'],
-        trappe: ['Fermez le trou !'],
-        boulet: ['Pas la grosse bille !']
-      },
-      mort: {
-        pics: ['Je savais bien !', 'Maman, je monte !'],
-        presse: ['Je passe sous la porte.'],
-        feu: ['Adieu, mes chaussettes !'],
-        boulet: ['Je suis tout fin !']
-      }
-    },
-    fonceur: {
-      arrive: ['Pas le temps !', 'Poussez-vous !', 'Où sont les freins ?'],
-      retour: ['Encore plus vite !', 'Je bats mon record !'],
-      etage: ['Chrono !', 'En piste !', 'À toute allure !'],
-      vole: ['Livraison express !', 'Je file avec ça !'],
-      fini: ['Nouveau record !', 'Déjà arrivé !'],
-      tombe: ['Descente express !'],
-      colle: ['Mes freins marchent !'],
-      atterrit: ['Arrêt minute…'],
-      doute: {
-        pics: ['Un raccourci ?'],
-        presse: ['Ça passe en courant !'],
-        feu: ['Je double le feu !'],
-        trappe: ['Je saute où ?'],
-        colle: ['Une piste verte !']
-      },
-      esquive: {
-        pics: ['Décollage express !'],
-        presse: ['Virage serré !'],
-        feu: ['Trop lent, le feu !'],
-        trappe: ['Sans les pieds !'],
-        boulet: ['Trop lente, la bille !']
-      },
-      mort: {
-        pics: ['Record d’altitude !'],
-        presse: ['Je suis une crêpe !'],
-        feu: ['J’ai brûlé le départ !'],
-        boulet: ['Freinage brutal !']
-      }
-    },
-    costaud: {
-      arrive: ['Je pousse où ?', 'Place aux épaules !', 'J’ai faim de trésor.'],
-      retour: ['J’ai doublé la tôle.', 'Ça va cogner !'],
-      etage: ['Le sol a tenu !', 'Je passe en force !'],
-      vole: ['Un poids plume !', 'Je prends le meuble.'],
-      fini: ['Il reste des miettes ?', 'Bon, à table !'],
-      touche: ['Hé ! Ma belle armure !', 'Ça va faire une bosse.', 'Même pas mal… Aïe !'],
-      tombe: ['J’étais trop lourd ?'],
-      colle: ['Même mes muscles ?'],
-      atterrit: ['Qui a bougé le sol ?'],
-      doute: {
-        pics: ['Ça raye mes bottes ?'],
-        presse: ['Il est solide, ce truc ?'],
-        feu: ['On fait des grillades ?'],
-        trappe: ['Ça tient combien ?'],
-        colle: ['De la soupe ?']
-      },
-      esquive: {
-        pics: ['Léger comme un roc !'],
-        presse: ['Roulement de tonneau !'],
-        feu: ['Un bain de vapeur !'],
-        trappe: ['Tout en finesse !'],
-        boulet: ['Plus lourd que moi !']
-      },
-      mort: {
-        pics: ['Trop lourd pour voler !'],
-        presse: ['Une galette de fer.'],
-        feu: ['Acier bien cuit !'],
-        boulet: ['Ma tôle est pliée !']
-      }
-    }
-  };
-
-  const LECONS = {
-    pics: ['Des ressorts !', 'Il me faut des bottes.'],
-    presse: ['Un casque plus dur !', 'Je vais me blinder.'],
-    feu: ['Vite, de l’eau !', 'Une cape trempée !'],
-    boulet: ['Il faut sauter plus haut !']
-  };
 
   function creer(reduit) {
     const particules = [];
     for (let j = 0; j < 128; j++) {
       particules.push({
-        vie: 0, duree: 1, i: 0,
-        x: 0, y: 0, vx: 0, vy: 0,
-        g: 0, r: 0, a: 0, va: 0,
-        couleur: BLANC, type: 0
+        vie: 0, duree: 1, x: 0, y: 0,
+        vx: 0, vy: 0, g: 0, r: 0,
+        a: 0, va: 0, couleur: BLANC, type: 0
       });
     }
     return {
@@ -221,18 +120,18 @@
       particules,
       prochain: 0,
       heros: new Map(),
-      pieges: [],
-      bulles: [null, null, null],
-      multiples: [null, null, null],
-      derniere: '',
-      secousse: 0,
-      force: 0,
-      flash: [0, 0, 0],
-      fete: 0,
-      pluie: 0,
-      ordre: [],
       presents: new Set(),
-      dernierVoleur: null
+      ordre: [],
+      pieges: [
+        { appui: 0, bonus: false, pret: 0, impact: false, emission: 0 },
+        { appui: 0, bonus: false, pret: 0, impact: false, emission: 0 }
+      ],
+      bulle: null,
+      prochaineBulle: 0,
+      derniere: '',
+      multi: null,
+      fete: 0,
+      pluie: 0
     };
   }
 
@@ -240,62 +139,22 @@
     let v = fx.heros.get(h.id);
     if (!v) {
       v = {
-        id: h.id,
-        blessure: false,
-        dureeEsquive: 0,
-        esquive: '',
+        phase: h.id * 2.399963 % TAU,
+        rang: 0,
+        decalage: 0,
         poussiere: 0,
         cendres: false,
-        departVol: 0,
-        savoirMort: null,
-        decalage: 0,
-        rang: 0,
-        entre: 0,
-        pose: 0,
-        phase: (h.id * 2.399963) % TAU
+        vol: 0,
+        impact: 0
       };
       fx.heros.set(h.id, v);
     }
     return v;
   }
 
-  function mecanisme(fx, k) {
-    if (!fx.pieges[k]) {
-      fx.pieges[k] = {
-        impact: false, signal: 0, braises: 0, trace: 0
-      };
-    }
-    return fx.pieges[k];
-  }
-
-  function parler(fx, h, choix, duree, retard = 0) {
-    if (!choix || !choix.length) return;
-    let j = FLOOR(hasard(fx) * choix.length);
-    if (choix[j] === fx.derniere && choix.length > 1) {
-      j = (j + 1) % choix.length;
-    }
-    fx.derniere = choix[j];
-    for (let i = 0; i < 3; i++) {
-      const b = fx.bulles[i];
-      if (b && b.id === h.id) fx.bulles[i] = null;
-    }
-    fx.bulles[h.etage] = {
-      id: h.id, texte: choix[j], age: -retard, duree,
-      ancre: racine.Mechant.ecran(h.etage, h.x),
-      mesures: Object.create(null)
-    };
-  }
-
-  function choc(fx, force, duree) {
-    if (fx.reduit) return;
-    fx.force = MAX(fx.force, force);
-    fx.secousse = MAX(fx.secousse, duree);
-  }
-
-  function particule(fx, i, x, y, vx, vy, g, vie, r, couleur, type) {
+  function particule(fx, x, y, vx, vy, g, vie, r, couleur, type) {
     const q = fx.particules[fx.prochain];
     fx.prochain = (fx.prochain + 1) % fx.particules.length;
-    q.i = i;
     q.x = x;
     q.y = y;
     q.vx = vx;
@@ -306,207 +165,150 @@
     q.couleur = couleur;
     q.type = type;
     q.a = hasard(fx) * TAU;
-    q.va = (hasard(fx) - 0.5) * 13;
+    q.va = (hasard(fx) - 0.5) * 12;
   }
 
-  function bouffee(fx, i, x, y, n, couleur = '#80aaa0') {
-    if (fx.reduit) n = Math.ceil(n / 2);
-    for (let k = 0; k < n; k++) {
-      particule(fx, i, x + (hasard(fx) - 0.5) * 16, y,
-        (hasard(fx) - 0.5) * 108, -8 - hasard(fx) * 35,
-        -8, 0.23 + hasard(fx) * 0.28,
+  function eclats(fx, x, y, n, couleur, festif = false) {
+    if (fx.reduit) n = Math.ceil(n / 3);
+    for (let j = 0; j < n; j++) {
+      const a = -PI * hasard(fx);
+      const v = 40 + hasard(fx) * (festif ? 145 : 86);
+      particule(fx, x, y, COS(a) * v, SIN(a) * v - 18,
+        265, 0.32 + hasard(fx) * 0.38, 2 + hasard(fx) * 3,
+        festif ? FESTIF[j % FESTIF.length] : j % 4 ? couleur : BLANC,
+        festif || j % 3 === 0 ? 2 : 1);
+    }
+  }
+
+  function poussiere(fx, x, y, n, couleur = '#87aaa0') {
+    if (fx.reduit) n = Math.ceil(n / 3);
+    for (let j = 0; j < n; j++) {
+      particule(fx, x + (hasard(fx) - 0.5) * 22, y,
+        (hasard(fx) - 0.5) * 92, -12 - hasard(fx) * 30,
+        -6, 0.25 + hasard(fx) * 0.23,
         2 + hasard(fx) * 4, couleur, 0);
     }
   }
 
-  function eclats(fx, i, x, y, n, couleur, etoiles) {
-    if (fx.reduit) n = Math.ceil(n / 2);
-    for (let k = 0; k < n; k++) {
-      const a = -PI * hasard(fx);
-      const v = 36 + hasard(fx) * 108;
-      particule(fx, i, x, y, COS(a) * v, SIN(a) * v - 18,
-        250, 0.32 + hasard(fx) * 0.38, 1.5 + hasard(fx) * 2.8,
-        k % 3 === 0 ? BLANC : couleur, etoiles && k % 3 === 0 ? 2 : 1);
-    }
-  }
-
-  function debris(fx, i, x) {
-    for (let k = 0; k < (fx.reduit ? 4 : 9); k++) {
-      const d = k % 2 ? 1 : -1;
-      particule(fx, i, x + d * 8, -24,
-        d * (30 + hasard(fx) * 105),
-        -48 - hasard(fx) * 92, 310,
-        0.5 + hasard(fx) * 0.35,
-        2.5 + hasard(fx) * 3.5,
-        k % 3 ? ACIER : CLAIR, 3);
-    }
-  }
-
   function confettis(fx, n, partout) {
-    if (fx.reduit) n = Math.ceil(n / 3);
+    if (fx.reduit) n = Math.ceil(n / 4);
     for (let j = 0; j < n; j++) {
-      particule(fx, -1, hasard(fx) * 360,
-        partout ? hasard(fx) * 0.85 : -0.02,
-        (hasard(fx) - 0.5) * 42,
-        0.16 + hasard(fx) * 0.24,
-        0.035, 2.4 + hasard(fx) * 1.6,
-        2 + hasard(fx) * 2.7,
-        FESTIF[FLOOR(hasard(fx) * FESTIF.length)], 4);
+      particule(fx, hasard(fx) * 360, partout ? hasard(fx) * 0.8 : 0,
+        (hasard(fx) - 0.5) * 38, 0.19 + hasard(fx) * 0.25,
+        0.04, 2.5 + hasard(fx), 2 + hasard(fx) * 2.5,
+        FESTIF[j % FESTIF.length], 3);
     }
+  }
+
+  function parler(fx, h, nom) {
+    if (fx.multi || fx.bulle || fx.temps < fx.prochaineBulle) return;
+    const choix = PHRASES[h.type] && PHRASES[h.type][nom];
+    if (!choix) return;
+    if (nom === 'entre' && h.id !== 1 && hasard(fx) > 0.24) return;
+    if (nom === 'mort' && hasard(fx) > 0.28) return;
+
+    let j = Math.floor(hasard(fx) * choix.length);
+    if (choix[j] === fx.derniere) j = (j + 1) % choix.length;
+    fx.derniere = choix[j];
+    fx.bulle = {
+      id: h.id, texte: choix[j],
+      age: nom === 'entre' ? -0.3 : 0,
+      duree: 1.45
+    };
+    fx.prochaineBulle = fx.temps + 4.35;
+  }
+
+  function placeCoffre(j) {
+    return 298 + j * 24;
   }
 
   function evenement(fx, evt, p) {
-    const M = racine.Mechant;
     const nom = evt[0];
 
     if (nom === 'tir') {
-      const P = p.pieges[evt[1]];
-      if (!P) return;
-      const v = mecanisme(fx, evt[1]);
+      const k = evt[1];
+      const P = p.pieges[k];
+      const v = fx.pieges[k];
+      if (!P || !v) return;
+      v.appui = 0.19;
+      v.bonus = false;
+      v.pret = 0;
       v.impact = false;
-      v.signal = 0.22;
-      v.braises = v.trace = 0;
-      eclats(fx, P.etage, P.x - P.l / 2, -3, 4, OR, false);
-      eclats(fx, P.etage, P.x + P.l / 2, -3, 4, OR, false);
+      v.emission = 0;
+      eclats(fx, P.x - P.l / 2 + 3, -2, 4, OR);
+      eclats(fx, P.x + P.l / 2 - 3, -2, 4, OR);
       return;
     }
 
     if (nom === 'multi') {
-      const P = p.pieges[evt[2]];
-      if (!P) return;
       const n = evt[1];
-      const b = M.boulet(P);
-      const x = b == null ? P.x : M.ecran(P.etage, b);
-      fx.multiples[P.etage] = {
-        x, age: 0, n,
+      const k = evt[2];
+      const P = p.pieges[k];
+      if (!P) return;
+      const b = racine.Mechant.boulet(P);
+      const x = b == null ? P.x : b;
+      fx.multi = {
+        n, k, x, age: 0,
         texte: n >= 4 ? 'CARNAGE !' : n === 3 ? 'TRIPLÉ !' : 'DOUBLÉ !'
       };
-      fx.bulles[P.etage] = null;
-      choc(fx, n >= 4 ? 5 : 3.8, 0.17);
-      for (let j = 0; j < (fx.reduit ? 9 : 26); j++) {
-        const a = hasard(fx) * TAU;
-        const v = 55 + hasard(fx) * 124;
-        particule(fx, P.etage, x, -48,
-          COS(a) * v, SIN(a) * v - 30,
-          165, 0.42 + hasard(fx) * 0.38,
-          2.8 + hasard(fx) * 4,
-          FESTIF[j % FESTIF.length], 2);
-      }
+      fx.pieges[k].bonus = true;
+      fx.bulle = null;
+      eclats(fx, x, -42, n >= 4 ? 32 : 22, OR, true);
       return;
     }
 
     if (nom === 'gagne') {
-      fx.bulles.fill(null);
-      fx.fete = 3.8;
-      fx.pluie = 0.12;
+      fx.bulle = null;
+      fx.fete = 3.5;
+      fx.pluie = 0;
       confettis(fx, 65, true);
-      for (const P of p.pieges) {
-        eclats(fx, P.etage, P.x, -28, 10, OR, true);
-      }
       return;
     }
 
     if (nom === 'fini') {
+      fx.bulle = null;
       fx.fete = 0;
-      fx.bulles.fill(null);
-      const h = p.heros.find(o => o.id === fx.dernierVoleur);
-      if (h) parler(fx, h, PHRASES[h.type].fini, 3.4);
       return;
     }
 
     const h = p.heros.find(o => o.id === evt[1]);
     if (!h) return;
     const v = aspect(fx, h);
-    const i = h.etage;
-    const x = M.ecran(i, h.x);
-    const P = p.pieges[evt[2]];
-    const type = P ? P.type : h.cause;
-    const mots = PHRASES[h.type];
 
     switch (nom) {
       case 'entre':
-        v.entre = 0.35;
-        parler(fx, h, p.morts ? mots.retour : mots.arrive, 1.55, 0.22);
-        break;
-
       case 'doute':
-        parler(fx, h, mots.doute[type], MAX(0.7, h.pause));
-        break;
-
-      case 'esquive':
-        v.blessure = false;
-        v.esquive = type;
-        v.dureeEsquive = h.esquive;
-        parler(fx, h, mots.esquive[type], 0.95);
-        bouffee(fx, i, x, -2, 7, type === 'feu' ? EAU : CLAIR);
-        eclats(fx, i, x, -9, 6, type === 'feu' ? EAU : OR, true);
+        parler(fx, h, nom);
         break;
 
       case 'touche':
-        v.blessure = true;
-        v.dureeEsquive = h.esquive;
-        choc(fx, 2.8, 0.14);
-        debris(fx, i, x);
-        eclats(fx, i, x, -23, 10, OR, true);
-        bouffee(fx, i, x, -15, 5, CLAIR);
-        parler(fx, h, mots.touche || ['Aïe !'], 1.05);
+        v.impact = 0.28;
+        eclats(fx, h.x, -35, 14, ACIER);
+        poussiere(fx, h.x, -8, 6);
+        parler(fx, h, nom);
         break;
 
       case 'mort':
-        v.blessure = false;
         v.cendres = false;
-        v.savoirMort = {
-          pics: M.niveau(p, 'pics'),
-          presse: M.niveau(p, 'presse'),
-          feu: M.niveau(p, 'feu')
-        };
-        if (type in v.savoirMort) {
-          v.savoirMort[type] = MAX(0, v.savoirMort[type] - 1);
-        }
-        choc(fx, type === 'presse' || type === 'boulet' ? 5 : 3.5, 0.18);
-        if (!fx.reduit) fx.flash[i] = 0.09;
-        eclats(fx, i, x, -22, 16, type === 'feu' ? CORAIL : OR, true);
-        bouffee(fx, i, x, -3, 10, type === 'feu' ? '#495854' : CLAIR);
-        parler(fx, h, M.niveau(p, type) === 2 && LECONS[type]
-          ? LECONS[type] : mots.mort[type], 1.25, 0.1);
-        break;
-
-      case 'tombe':
-        v.blessure = false;
-        v.decalage = 0;
-        parler(fx, h, mots.tombe, 0.44);
-        bouffee(fx, i, x, -2, 7);
-        break;
-
-      case 'atterrit':
-        v.pose = 0.24;
-        choc(fx, 2.5, 0.12);
-        bouffee(fx, i, x, -2, 12);
-        eclats(fx, i, x, -12, 8, OR, true);
-        parler(fx, h, mots.atterrit, 1.05);
+        eclats(fx, h.x, -26, 13, h.cause === 'feu' ? CORAIL : OR);
+        poussiere(fx, h.x, -3, 7,
+          h.cause === 'feu' ? '#52605b' : '#89a99f');
+        parler(fx, h, nom);
         break;
 
       case 'colle':
-        parler(fx, h, mots.colle, 1.05);
-        eclats(fx, i, x, -3, 9, GLU, false);
-        break;
-
-      case 'etage':
-        v.entre = 0.25;
-        v.decalage = 0;
-        bouffee(fx, i, i % 2 ? 350 : 10, -2, 7);
-        parler(fx, h, mots.etage, 0.95, 0.12);
+        eclats(fx, h.x, -5, 7, GLU);
+        parler(fx, h, nom);
         break;
 
       case 'vole': {
         let j = p.or;
-        for (const autre of p.heros) {
-          if (autre.etat === 'vole' && autre.id > h.id && autre.t === h.t) j++;
+        for (const o of p.heros) {
+          if (o.etat === 'vole' && o.id > h.id && o.t === h.t) j++;
         }
-        v.departVol = placeCoffre(p, MIN(p.orMax - 1, j));
-        fx.dernierVoleur = h.id;
-        parler(fx, h, mots.vole, 1.48, 0.1);
-        eclats(fx, 2, v.departVol, -19, 18, OR, true);
+        v.vol = placeCoffre(borne(j, 0, p.orMax - 1));
+        eclats(fx, v.vol, -19, 16, OR);
+        parler(fx, h, nom);
         break;
       }
     }
@@ -514,37 +316,36 @@
 
   function avancer(fx, p, dt) {
     if (!(dt > 0) || !Number.isFinite(dt)) return;
-    const M = racine.Mechant;
     fx.temps += dt;
-    fx.secousse = fx.reduit ? 0 : MAX(0, fx.secousse - dt);
-    if (!fx.secousse) fx.force = 0;
-    fx.fete = MAX(0, fx.fete - dt);
 
-    for (let i = 0; i < 3; i++) {
-      fx.flash[i] = fx.reduit ? 0 : MAX(0, fx.flash[i] - dt);
-      const b = fx.bulles[i];
-      if (b && (b.age += dt) >= b.duree) fx.bulles[i] = null;
-      const m = fx.multiples[i];
-      if (m && (m.age += dt) >= 0.88) fx.multiples[i] = null;
+    if (fx.bulle && (fx.bulle.age += dt) >= fx.bulle.duree) {
+      fx.bulle = null;
+    }
+    if (fx.multi && (fx.multi.age += dt) >= 1.08) {
+      fx.multi = null;
     }
 
+    fx.fete = MAX(0, fx.fete - dt);
     if (fx.fete > 0 && p.etat === 'gagne') {
       fx.pluie -= dt;
       if (fx.pluie <= 0) {
-        fx.pluie = 0.15;
         confettis(fx, 5, false);
+        fx.pluie = 0.16;
       }
     }
 
-    fx.pieges.length = p.pieges.length;
     for (let k = 0; k < p.pieges.length; k++) {
       const P = p.pieges[k];
-      const v = mecanisme(fx, k);
-      const i = P.etage;
-      const x = P.x;
-      v.signal = MAX(0, v.signal - dt);
-      v.braises -= dt;
-      v.trace -= dt;
+      const v = fx.pieges[k];
+      v.appui = MAX(0, v.appui - dt);
+      v.pret = MAX(0, v.pret - dt);
+      v.emission -= dt;
+
+      if (v.bonus && racine.Mechant.pret(P)) {
+        v.bonus = false;
+        v.pret = 1.05;
+        eclats(fx, P.x, -3, 10, OR, true);
+      }
 
       if (!actif(P)) {
         v.impact = false;
@@ -553,88 +354,63 @@
 
       if (!v.impact) {
         v.impact = true;
-        switch (P.type) {
-          case 'presse':
-            choc(fx, 3.6, 0.13);
-            bouffee(fx, i, x - P.l / 2 + 3, -3, 7);
-            bouffee(fx, i, x + P.l / 2 - 3, -3, 7);
-            break;
-          case 'pics':
-            eclats(fx, i, x, -6, 7, ACIER, false);
-            choc(fx, 1.5, 0.08);
-            break;
-          case 'feu':
-            eclats(fx, i, x + P.l / 2 - 13, -30, 10, OR, false);
-            break;
-          case 'trappe':
-            bouffee(fx, i, x, -2, 9, '#b8956a');
-            choc(fx, 1.8, 0.09);
-            break;
-          case 'colle':
-            eclats(fx, i, x, -4, 13, GLU, false);
-            break;
-          case 'boulet':
-            bouffee(fx, i, x, -6, 12);
-            choc(fx, 2.6, 0.14);
-            break;
+        if (P.type === 'presse') {
+          poussiere(fx, P.x - P.l / 2, -3, 8);
+          poussiere(fx, P.x + P.l / 2, -3, 8);
+        } else if (P.type === 'colle') {
+          eclats(fx, P.x, -5, 12, GLU);
+        } else if (P.type === 'pics') {
+          eclats(fx, P.x, -8, 8, ACIER);
+        } else if (P.type === 'trappe') {
+          poussiere(fx, P.x, -3, 8, '#b8956a');
         }
       }
 
-      if (P.type === 'feu' && v.braises <= 0) {
-        v.braises = fx.reduit ? 0.09 : 0.035;
-        particule(fx, i, x + (hasard(fx) - 0.5) * P.l * 0.9,
-          -27, -12, -32 - hasard(fx) * 40, -20, 0.32, 2, OR, 1);
+      if (v.emission <= 0 && P.type === 'feu') {
+        v.emission = fx.reduit ? 0.12 : 0.045;
+        particule(fx, P.x + (hasard(fx) - 0.5) * P.l,
+          -30, -10, -45 - hasard(fx) * 40,
+          -10, 0.4, 2.4, OR, 1);
       }
-
-      if (P.type === 'boulet' && v.trace <= 0) {
-        const b = M.boulet(P);
-        if (b != null) {
-          v.trace = fx.reduit ? 0.14 : 0.055;
-          bouffee(fx, i, M.ecran(i, b), -2, 2);
+      if (v.emission <= 0 && P.type === 'boulet') {
+        const x = racine.Mechant.boulet(P);
+        if (x != null) {
+          v.emission = fx.reduit ? 0.15 : 0.055;
+          poussiere(fx, x + 12, -3, 2);
         }
       }
     }
 
     fx.presents.clear();
     fx.ordre.length = 0;
+
     for (const h of p.heros) {
+      const v = aspect(fx, h);
       fx.presents.add(h.id);
       fx.ordre.push(h);
-      const v = aspect(fx, h);
-      v.entre = MAX(0, v.entre - dt);
-      v.pose = MAX(0, v.pose - dt);
+      v.impact = MAX(0, v.impact - dt);
       v.poussiere -= dt;
-      if (h.esquive <= 0) v.blessure = false;
 
-      const x = M.ecran(h.etage, h.x);
-      if (p.etat === 'joue' && h.etat === 'marche' &&
-          h.pause <= 0 && h.sonne <= 0 && h.esquive <= 0 &&
-          v.poussiere <= 0) {
-        const rapide = h.type === 'fonceur';
-        v.poussiere = fx.reduit ? 0.22 : rapide ? 0.07 : 0.135;
-        const d = h.etage % 2 ? -1 : 1;
-        particule(fx, h.etage, x - d * 9, -3,
-          -d * (13 + hasard(fx) * 12), -12, -5,
-          0.32, 2.5, h.colle > 0 ? GLU : '#8eaaa0', 0);
+      if (h.etat === 'marche' && !h.pause && !h.sonne &&
+          v.poussiere <= 0 && p.etat === 'joue') {
+        v.poussiere = fx.reduit ? 0.32 : h.type === 'fonceur' ? 0.1 : 0.22;
+        particule(fx, h.x - 12, -3, -20, -12, -5,
+          0.3, 2.8, h.colle > 0 ? GLU : '#88a49b', 0);
       }
 
       if (h.etat === 'mort' && h.cause === 'feu' &&
-          h.t > 0.69 && !v.cendres) {
+          h.t > 0.68 && !v.cendres) {
         v.cendres = true;
-        bouffee(fx, h.etage, x, -9, 12, '#526462');
+        poussiere(fx, h.x, -10, 10, '#657773');
       }
     }
 
     for (const id of fx.heros.keys()) {
       if (!fx.presents.has(id)) fx.heros.delete(id);
     }
-    for (let i = 0; i < 3; i++) {
-      const b = fx.bulles[i];
-      if (b && !fx.presents.has(b.id)) fx.bulles[i] = null;
-    }
+    if (fx.bulle && !fx.presents.has(fx.bulle.id)) fx.bulle = null;
 
-    // Le plus ancien garde sa place au premier plan.
-    // Les voisins se décalent progressivement, sans suivre leurs dépassements.
+    // Les voisins se décalent en profondeur sans modifier leur centre x.
     fx.ordre.sort((a, b) => a.id - b.id);
     for (let j = 0; j < fx.ordre.length; j++) {
       const h = fx.ordre[j];
@@ -644,18 +420,17 @@
         let occupes = 0;
         for (let k = 0; k < j; k++) {
           const o = fx.ordre[k];
-          if (o.etage !== h.etage || o.etat !== 'marche') continue;
-          if (ABS(o.x - h.x) < 33) {
+          if (o.etat === 'marche' && ABS(o.x - h.x) < 43) {
             occupes |= 1 << aspect(fx, o).rang;
           }
         }
-        while (rang < 4 && (occupes & (1 << rang))) rang++;
+        while (rang < 3 && (occupes & (1 << rang))) rang++;
       }
       v.rang = rang;
-      const cible = -rang * 6;
-      v.decalage += (cible - v.decalage) * MIN(1, dt * 13);
+      v.decalage += (rang * 9 - v.decalage) * MIN(1, dt * 13);
     }
-    fx.ordre.sort((a, b) => b.id - a.id);
+    fx.ordre.sort((a, b) =>
+      aspect(fx, b).decalage - aspect(fx, a).decalage || b.id - a.id);
 
     for (const q of fx.particules) {
       if (q.vie <= 0) continue;
@@ -664,11 +439,12 @@
       q.y += q.vy * dt + q.g * dt * dt * 0.5;
       q.vy += q.g * dt;
       q.a += q.va * dt;
-      if (q.i < 0 ? q.y > 1.04 : q.y > 7 && q.vy > 0) q.vie = 0;
+      if (q.type === 3 ? q.y > 1.04 : q.y > 5 && q.vy > 0) q.vie = 0;
     }
   }
 
   // Primitives vectorielles.
+
   function forme(c, couleur, trait = null, ep = 2) {
     if (couleur) {
       c.fillStyle = couleur;
@@ -686,8 +462,8 @@
     c.fillRect(x, y, w, h);
   }
 
-  function boite(c, x, y, w, h, r, couleur, trait = null, ep = 2) {
-    r = MAX(0, MIN(r, w * 0.5, h * 0.5));
+  function cheminBoite(c, x, y, w, h, r) {
+    r = MAX(0, MIN(r, w / 2, h / 2));
     c.beginPath();
     c.moveTo(x + r, y);
     c.lineTo(x + w - r, y);
@@ -699,6 +475,10 @@
     c.lineTo(x, y + r);
     c.quadraticCurveTo(x, y, x + r, y);
     c.closePath();
+  }
+
+  function boite(c, x, y, w, h, r, couleur, trait = null, ep = 2) {
+    cheminBoite(c, x, y, w, h, r);
     forme(c, couleur, trait, ep);
   }
 
@@ -723,8 +503,7 @@
     forme(c, null, couleur, ep);
   }
 
-  function triangle(c, x1, y1, x2, y2, x3, y3,
-                    couleur, trait = null, ep = 2) {
+  function triangle(c, x1, y1, x2, y2, x3, y3, couleur, trait, ep) {
     c.beginPath();
     c.moveTo(x1, y1);
     c.lineTo(x2, y2);
@@ -736,12 +515,12 @@
   function etoile(c, x, y, r, couleur, a = 0) {
     c.beginPath();
     for (let j = 0; j < 8; j++) {
-      const ang = a + j * PI / 4;
+      const angle = a + j * PI / 4;
       const rayon = j % 2 ? r * 0.32 : r;
-      const px = x + COS(ang) * rayon;
-      const py = y + SIN(ang) * rayon;
-      if (!j) c.moveTo(px, py);
-      else c.lineTo(px, py);
+      const xx = x + COS(angle) * rayon;
+      const yy = y + SIN(angle) * rayon;
+      if (j) c.lineTo(xx, yy);
+      else c.moveTo(xx, yy);
     }
     c.closePath();
     forme(c, couleur);
@@ -759,655 +538,441 @@
     c.clip();
   }
 
-  function oeilJoyeux(c, x, y, r, couleur = ENCRE) {
+  function joyeux(c, x, y, r, couleur = ENCRE) {
     c.beginPath();
     c.moveTo(x - r, y + 1);
     c.quadraticCurveTo(x, y - r * 1.5, x + r, y + 1);
-    forme(c, null, couleur, 2.5);
+    forme(c, null, couleur, 2.3);
   }
 
-  // Les anciennes nuits 1–3, 4–6 et 10.
-  const AMBIANCES = [
-    {
-      fond: FOND, mur: ['#153f42', MUR, '#11383c'],
-      joint: JOINT, reflet: '#1c484b',
-      dalle: ['#24595b', '#205053'], bord: '#548b87',
-      flamme: CORAIL, coeur: OR, halo: '#ffae45',
-      tissu: '#225c59', ourlet: '#43877a'
-    },
-    {
-      fond: '#102d33', mur: ['#1b424c', '#193c46', '#143640'],
-      joint: '#10313b', reflet: '#28515a',
-      dalle: ['#285866', '#234d59'], bord: '#60949c',
-      flamme: '#27b8c5', coeur: '#8ff4dc', halo: '#55e6df',
-      tissu: '#176a70', ourlet: '#74c5b6'
-    },
-    {
-      fond: '#0b292c', mur: ['#194348', '#153b40', '#103338'],
-      joint: '#0d3034', reflet: '#30585a',
-      dalle: ['#305959', '#234b4d'], bord: '#b99754',
-      flamme: '#ff9b32', coeur: '#ffe894', halo: '#ffd257',
-      tissu: '#a43825', ourlet: '#e5b54f'
-    }
-  ];
+  // La voûte reste sombre et les torches restent en hauteur.
 
-  function flammeTorche(c, x, y, t, A) {
-    const a = SIN(t * 9 + x);
-    const b = SIN(t * 15 + y);
+  function torche(c, x, y, t, A) {
+    const a = SIN(t * 8 + x);
     c.save();
     c.translate(x, y);
-    c.globalAlpha = 0.07 + a * 0.012;
-    rond(c, 0, -7, 37, A.halo);
-    c.globalAlpha = 0.12;
-    rond(c, 0, -7, 23, A.halo);
-    c.globalAlpha = 1;
-    boite(c, -5, 4, 10, 14, 3, ENCRE);
-    ligne(c, 0, 11, 0, 0, '#9a5732', 5);
-    boite(c, -7, -1, 14, 6, 2, CLAIR, ENCRE, 2);
+    c.globalAlpha = 0.06;
+    rond(c, 0, -8, 34, A.halo);
+    c.globalAlpha = 0.09;
+    rond(c, 0, -8, 21, A.halo);
+    c.globalAlpha = 0.78;
+    boite(c, -4, 0, 8, 17, 3, '#65543a', ENCRE, 2);
+    boite(c, -7, -2, 14, 6, 2, '#4d7170', ENCRE, 2);
     c.beginPath();
     c.moveTo(-5, 0);
-    c.quadraticCurveTo(-11, -7, -4, -15 + a * 2);
-    c.quadraticCurveTo(-3, -9, 0, -10);
-    c.quadraticCurveTo(4 + a * 3, -16, 1 + b * 3, -23);
-    c.quadraticCurveTo(12, -12, 7, -3);
-    c.quadraticCurveTo(3, 2, -5, 0);
+    c.quadraticCurveTo(-10, -7, -4, -15 + a);
+    c.lineTo(-1, -9);
+    c.quadraticCurveTo(4, -16, 1 + a * 3, -23);
+    c.quadraticCurveTo(14, -8, 5, 0);
+    c.closePath();
     forme(c, A.flamme, ENCRE, 1.5);
     c.beginPath();
     c.moveTo(-3, 0);
-    c.quadraticCurveTo(-6, -6, 1 + a * 2, -13);
-    c.quadraticCurveTo(6, -5, 3, 0);
+    c.quadraticCurveTo(-5, -6, 1 + a, -13);
+    c.quadraticCurveTo(6, -4, 3, 0);
     forme(c, A.coeur);
-    ovale(c, 0, -2, 2, 3, BLANC);
-    for (let k = 0; k < 2; k++) {
-      const u = (t * 0.7 + k * 0.51 + x * 0.03) % 1;
-      c.globalAlpha = 1 - u;
-      rond(c, SIN(t * 3 + k) * 5, -17 - 17 * u, 1.4 - u, A.coeur);
-    }
     c.restore();
   }
 
-  function arche(c, x, y, w, h) {
-    const r = w * 0.5;
-    c.beginPath();
-    c.moveTo(x - r, y);
-    c.lineTo(x - r, y - h + r);
-    c.arc(x, y - h + r, r, PI, TAU);
-    c.lineTo(x + r, y);
-    c.closePath();
-    forme(c, '#0b292d', '#215357', 5);
-    for (let k = -1; k <= 1; k++) {
-      const xx = x + k * w * 0.21;
-      ligne(c, xx, y - h + 8, xx, y - 2, '#163b3e', 3);
-    }
-    ligne(c, x - r + 2, y - h * 0.45,
-      x + r - 2, y - h * 0.45, '#163b3e', 3);
-    boite(c, x - r - 5, y - 3, w + 10, 6, 2, '#24575a', ENCRE, 1);
-  }
-
-  function chaine(c, x, y, longueur) {
-    for (let j = 0; j < longueur; j += 8) {
-      ovale(c, x, y + j + 4, j % 16 ? 2 : 3.5, 5,
-        null, '#0b292c', 2);
-    }
-  }
-
-  function banniere(c, x, y, h, A, royal, t) {
-    const w = royal ? 17 : 12;
-    const vent = SIN(t * 2 + x) * 1.3;
+  function decor(c, g, H, t, A, nuit) {
+    rect(c, 0, 0, 360, H, A.fond);
     c.save();
-    c.translate(x, y);
-    c.beginPath();
-    c.moveTo(-w, 0);
-    c.lineTo(w, 0);
-    c.lineTo(w + vent, h - 8);
-    c.lineTo(vent, h);
-    c.lineTo(-w + vent, h - 8);
-    c.closePath();
-    forme(c, A.tissu, ENCRE, 2);
-    ligne(c, -w + 3, 3, -w + 3 + vent, h - 10, A.ourlet, 1.5);
-    ligne(c, w - 3, 3, w - 3 + vent, h - 10, A.ourlet, 1.5);
-    ligne(c, -w - 3, 1, w + 3, 1, A.ourlet, 3);
-    rond(c, -w - 3, 1, 2.5, A.ourlet, ENCRE, 1);
-    rond(c, w + 3, 1, 2.5, A.ourlet, ENCRE, 1);
-    const yy = h * 0.44;
-    if (royal) {
-      c.beginPath();
-      c.moveTo(-8, yy - 5);
-      c.lineTo(-4, yy);
-      c.lineTo(0, yy - 8);
-      c.lineTo(4, yy);
-      c.lineTo(8, yy - 5);
-      c.lineTo(6, yy + 5);
-      c.lineTo(-6, yy + 5);
-      c.closePath();
-      forme(c, A.ourlet, ENCRE, 1);
-      rond(c, 0, yy + 2, 1.5, A.tissu);
-      etoile(c, 0, yy + 13, 3.5, A.ourlet);
-    } else {
-      etoile(c, 0, yy, 7, A.ourlet, PI / 4);
-      rond(c, 0, yy, 2, A.tissu);
-    }
-    c.restore();
-  }
+    decoupe(c, 0, g.haut, 360, g.sol - g.haut);
+    rect(c, 0, g.haut, 360, g.sol - g.haut, A.mur);
 
-  function assise(c, i, sol, A) {
-    rect(c, 0, sol, 360, 18, ENCRE);
+    for (let y = g.haut, j = 0; y < g.sol; y += 37, j++) {
+      for (let x = j % 2 ? -40 : 0; x < 360; x += 80) {
+        rect(c, x + 1, y + 1, 78, 35,
+          (j + Math.floor(x / 80)) % 3 ? A.mur : A.pierre);
+        rect(c, x, y, 80, 1, A.joint);
+        rect(c, x, y, 1, 37, A.joint);
+      }
+    }
+
+    const hauteur = g.sol - 64;
+    if (hauteur > 190) {
+      const sommet = 78;
+      const r = MIN(139, (hauteur - 80) * 0.55);
+      const centre = sommet + r;
+      c.beginPath();
+      c.moveTo(180 - r, g.sol);
+      c.lineTo(180 - r, centre);
+      c.arc(180, centre, r, PI, TAU);
+      c.lineTo(180 + r, g.sol);
+      c.closePath();
+      forme(c, A.arche, A.pierre, 12);
+
+      c.beginPath();
+      c.arc(180, centre, r + 10, PI, TAU);
+      forme(c, null, A.joint, 4);
+
+      for (let j = -2; j <= 2; j++) {
+        const x = j * r * 0.29;
+        const y = centre - Math.sqrt(MAX(0, r * r - x * x));
+        ligne(c, 180 + x, y + 7, 180 + x, g.sol, A.joint, 4);
+      }
+
+      if (hauteur > 285) {
+        for (let j = 0; j < 2; j++) {
+          const x = j ? 328 : 32;
+          const y = 145 + MIN(105, (hauteur - 285) * 0.3);
+          torche(c, x, y, t + j, A);
+        }
+      }
+    }
+
+    for (let j = 0; j < 2; j++) {
+      const x = j ? 344 : -6;
+      rect(c, x, 64, 22, hauteur, A.joint);
+      for (let y = 66; y < g.sol; y += 43) {
+        boite(c, x, y, 22, 40, 3, A.pierre, A.joint, 1.5);
+        if (nuit === 3) rect(c, x + 2, y + 37, 18, 2, '#554c32');
+      }
+    }
+
+    c.globalAlpha = 0.28;
+    rect(c, 0, g.sol - 112, 360, 112, NOIR);
+    c.restore();
+
+    rect(c, 0, g.sol, 360, H - g.sol, '#071f23');
     for (let j = 0; j < 9; j++) {
       const x = j * 40;
-      boite(c, x + 1, sol + 1, 38, 15, 3,
-        A.dalle[(j + i) % 3 === 0 ? 0 : 1], ENCRE, 1.5);
-      ligne(c, x + 4, sol + 2.5, x + 36, sol + 2.5, A.bord, 1.5);
-      if ((j + i) % 4 === 1) {
-        ligne(c, x + 12, sol + 4, x + 16, sol + 8, A.joint, 1.4);
-        ligne(c, x + 16, sol + 8, x + 13, sol + 12, A.joint, 1.4);
-      }
+      boite(c, x + 1, g.sol + 1, 38, 17, 3, A.dalle, ENCRE, 1.5);
+      ligne(c, x + 4, g.sol + 3, x + 36, g.sol + 3, A.bord, 1.5);
     }
-    rect(c, 0, sol, 360, 2, A.bord);
-    rect(c, 0, sol + 16, 360, 2, '#071f22');
+    rect(c, 0, g.sol, 360, 2, A.bord);
   }
 
-  function decor(c, i, haut, sol, t, nuit, A) {
-    const hauteur = sol - haut;
-    const royal = nuit === 3;
-    rect(c, 0, haut, 360, hauteur + 18, A.fond);
-    c.save();
-    decoupe(c, 0, haut, 360, hauteur);
-    for (let j = 0; j < hauteur / 29 + 1; j++) {
-      const y = haut + j * 29;
-      const offset = j % 2 ? -31 : -3;
-      for (let k = 0; k < 7; k++) {
-        const x = offset + k * 62;
-        const n = (j * 17 + k * 13 + i * 7) % 11;
-        boite(c, x + 1, y + 1, 59, 27, 4,
-          A.mur[n < 3 ? 0 : n < 7 ? 1 : 2]);
-        if (n === 1 || n === 6) {
-          ligne(c, x + 8, y + 3, x + 26, y + 3, A.reflet, 1);
-        }
-        if (n === 4) {
-          ligne(c, x + 39, y + 1, x + 35, y + 8, A.joint, 1.5);
-          ligne(c, x + 35, y + 8, x + 42, y + 13, A.joint, 1.5);
-        }
-      }
-    }
-    const ah = MIN(83, hauteur * 0.58);
-    arche(c, i === 1 ? 76 : 96, sol - 13, 35, ah);
-    if (i !== 2) arche(c, 279, sol - 13, 35, ah * 0.87);
-    chaine(c, i === 1 ? 126 : 36, haut, MIN(36, hauteur * 0.25));
-    chaine(c, 326, haut, MIN(49, hauteur * 0.31));
+  // Bande de portée et liaison avec la commande correspondante.
 
-    for (let k = 0; k < 2; k++) {
-      const x = k ? 343 : -7;
-      rect(c, x, haut, 24, hauteur, '#103336');
-      for (let y = haut + 2; y < sol; y += 33) {
-        boite(c, x + 1, y, 22, 31, 3, A.dalle[1], ENCRE, 1);
-        ligne(c, x + 4, y + 3, x + 17, y + 3, A.reflet, 1.5);
-        if (royal) {
-          rect(c, x + 1, y + 28, 22, 2, '#98723c');
-          rond(c, x + 12, y + 14, 3, '#735d36', ENCRE, 1);
-        }
-      }
-      boite(c, x - 3, sol - 15, 30, 16, 2, A.dalle[0], ENCRE, 2);
-    }
+  function liaison(c, P, k, g) {
+    const x = k ? 267.5 : 92.5;
+    const y = g.sol;
+    const pret = racine.Mechant.pret(P);
 
-    rect(c, 0, haut, 360, 5, '#0b282b');
-    rect(c, 0, haut + 5, 360, 2, royal ? '#a98141' : A.reflet);
-    rect(c, 0, sol - 8, 360, 8, '#102f32');
-
-    if (nuit > 1) {
-      const h = MIN(royal ? 69 : 51, hauteur * 0.48);
-      banniere(c, 100, haut + 7, h, A, royal, t);
-      if (royal) banniere(c, 303, haut + 7, h, A, true, t + 1);
-    }
-    if (royal) {
-      for (let j = 0; j < 8; j++) {
-        const x = 26 + j * 44;
-        triangle(c, x - 5, haut + 7, x + 5, haut + 7,
-          x, haut + 13, '#b48b46', ENCRE, 1);
-      }
-      for (let j = 0; j < 4; j++) {
-        const x = 77 + j * 69;
-        const y = haut + 23 + ((j * 37 + i * 19) % 38);
-        const r = MAX(0, SIN(t * 2.4 + j * 3 + i)) * 2.6;
-        if (r > 0.3) etoile(c, x, y, r, '#d6b66b');
-      }
-    }
-    flammeTorche(c, 48, sol - MIN(67, hauteur * 0.48), t + i, A);
-    if (i !== 2) {
-      flammeTorche(c, 312, sol - MIN(69, hauteur * 0.49), t + i + 3, A);
-    }
-    for (let j = 0; j < 5; j++) {
-      const x = 26 + ((j * 79 + i * 29) % 306);
-      ovale(c, x, sol - 2, 3 + j % 3, 2 + j % 2, A.dalle[0]);
-    }
-    const mx = i === 1 ? 301 : 66;
-    ligne(c, mx, sol - 2, mx, sol - 8, '#679e8d', 2);
-    ovale(c, mx, sol - 8, 5, 3, '#38867c', ENCRE, 1);
-    rond(c, mx - 1, sol - 9, 1, '#81b8a2');
-    c.restore();
-
-    if (i < 2) {
-      const d = i % 2 ? -1 : 1;
-      c.save();
-      c.translate(d === 1 ? 342 : 18, sol - 27);
-      c.scale(d, 1);
-      for (let j = 0; j < 2; j++) {
-        ligne(c, -7 + j * 8, -5, 1 + j * 8, 2, '#639690', 3);
-        ligne(c, 1 + j * 8, 2, -7 + j * 8, 9, '#639690', 3);
-      }
-      c.restore();
-    }
+    c.beginPath();
+    c.moveTo(P.x, y + 12);
+    c.lineTo(P.x, y + 20);
+    c.quadraticCurveTo(P.x, y + 24, (P.x + x) / 2, y + 25);
+    c.quadraticCurveTo(x, y + 26, x, y + 30);
+    c.lineTo(x, g.boutons + 12);
+    forme(c, null, NOIR, 7);
+    forme(c, null, pret ? OR : '#98783d', 3.5);
+    rond(c, P.x, y + 17, 4, pret ? OR : '#98783d', NOIR, 1.5);
   }
 
-  // Chaque piège a son propre témoin de savoir et de disponibilité.
-  function temoin(c, P, p, haut, t) {
-    const etat = phase(P);
-    const n = racine.Mechant.niveau(p, P.type);
-    const pret = etat === 0;
-    const dort = etat === 3;
-    const x = borne(P.x, 33, 327);
-    const bord = pret ? OR : dort ? '#416266' : CORAIL;
-    c.save();
-    c.translate(x, haut + 18);
-    boite(c, -30, -9, 60, 18, 8, '#092629', bord, pret ? 2.3 : 1.5);
-
-    for (let j = 0; j < 2; j++) {
-      const xx = -22 + j * 10;
-      if (dort) {
-        ligne(c, xx - 3, 0, xx + 3, 0, '#668587', 2);
-      } else if (p.etat === 'gagne') {
-        oeilJoyeux(c, xx, 0, 3.5, OR);
-      } else {
-        ovale(c, xx, -1, 4.3, 5, pret ? BLANC : OR, ENCRE, 1);
-        rond(c, xx + 0.4, -0.5, 2, NOIR);
-        rond(c, xx - 0.4, -1.5, 0.7, BLANC);
-      }
-    }
-    for (let j = 0; j < 4; j++) {
-      const xx = -2 + j * 8;
-      rond(c, xx, -1, 2.9, j < n ? OR : '#244649',
-        j < n ? '#fee99a' : '#497579', 1);
-    }
-    if (pret) {
-      etoile(c, 25, -6, 3.4 + SIN(t * 4) * 0.7, BLANC, t * 0.4);
-    } else if (dort) {
-      rect(c, -24, 5, 48, 2, '#26494a');
-      rect(c, -24, 5, 48 * borne(P.t / P.recharge), 2, VERT);
-    }
-    c.restore();
-  }
-
-  function marquage(c, P, sol, t) {
-    const etat = phase(P);
+  function zone(c, P, sol, t, reduit) {
+    const pret = racine.Mechant.pret(P);
     const x = P.x - P.l / 2;
-    const couleur = etat === 0 ? OR : etat === 1 ? '#ffad40'
-      : etat === 2 ? P.type === 'colle' ? GLU : CORAIL : '#527475';
+    const l = P.l;
+    const trappe = P.type === 'trappe';
+    const y = sol + (trappe ? 10 : 1);
+    const h = trappe ? 8 : 14;
+
     c.save();
-    decoupe(c, x, sol - 46, P.l, 64);
-    rect(c, x, sol + 1, P.l, 15, '#09272a');
-    rect(c, x, sol, P.l, etat === 0 ? 3 : 2, couleur);
-    if ((etat === 1 || etat === 2) && P.type !== 'boulet') {
-      c.globalAlpha = etat === 1 ? 0.1 + 0.05 * SIN(t * 30) : 0.12;
-      rect(c, x, sol - 44, P.l, 44, couleur);
+    decoupe(c, x, sol - 7, l, 27);
+
+    if (pret) {
+      c.globalAlpha = reduit ? 0.15 : 0.15 + SIN(t * 4) * 0.04;
+      rect(c, x, sol - 6, l, 23, OR);
       c.globalAlpha = 1;
     }
-    for (let j = 0; j < 2; j++) {
-      const xx = x + P.l * j;
-      const d = j ? -1 : 1;
-      rect(c, j ? xx - 2 : xx, sol - 5, 2, 18, couleur);
-      triangle(c, xx, sol - 5, xx + d * 7, sol - 5,
-        xx + d * 3.5, sol - 10, couleur);
+
+    rect(c, x, y, l, h, pret ? OR_F : '#17383b');
+    rect(c, x, y, l, h - 3, pret ? OR : '#35575a');
+    rect(c, x, y, l, 2, pret ? '#fff1a0' : '#527072');
+
+    for (let xx = x + 8; xx < x + l - 5; xx += 13) {
+      ligne(c, xx, y + h - 3, xx + 4, y + 3,
+        pret ? '#e5a331' : '#29484b', 2);
     }
-    if (etat === 3) {
-      rect(c, x + 3, sol + 10, P.l - 6, 4, '#27484a');
-      rect(c, x + 3, sol + 10, (P.l - 6) * borne(P.t / P.recharge), 4, VERT);
-    } else {
-      for (let xx = x + 5; xx < x + P.l - 4; xx += 10) {
-        ligne(c, xx, sol + 11, xx + 3, sol + 7, couleur, 2);
-      }
+
+    for (let d = 0; d < 2; d++) {
+      const xx = d ? x + l - 4 : x;
+      rect(c, xx, sol - 5, 4, h + (y - sol) + 5,
+        pret ? '#fff1a0' : '#557074');
     }
     c.restore();
   }
 
-  function pics(c, P, sol, t, content) {
+  function pics(c, P, sol, s, t) {
     const etat = phase(P);
     const gauche = P.x - P.l / 2;
-    const nombre = MAX(3, Math.round(P.l / 13));
-    const pas = P.l / nombre;
-    let hauteur = 4;
-    if (etat === 1) hauteur += 8 * doux(P.t / P.delai);
-    else if (etat === 2) hauteur = 38 + 2 * SIN((P.t - P.delai) * 38);
-    else if (etat === 3) hauteur += 34 * (1 - doux((P.t - P.delai - P.actif) / 0.13));
-    else hauteur += SIN(t * 3) * 0.5;
+    const pas = P.l / 6;
+    let h = 8;
+    if (etat === 1) h += 13 * doux(P.t / P.delai);
+    if (etat === 2) h = 57 + SIN(t * 32) * 2;
+    if (etat === 3) {
+      h = 5 + 52 * (1 - doux((P.t - P.delai - P.actif) / 0.14));
+    }
+    h *= s;
 
     c.save();
-    decoupe(c, gauche, sol - 46, P.l, 53);
-    for (let j = 0; j < nombre; j++) {
+    decoupe(c, gauche, sol - 72 * s, P.l, 72 * s + 1);
+    for (let j = 0; j < 6; j++) {
       const x = gauche + pas * (j + 0.5);
-      const y = sol - hauteur - (etat === 2 ? (j % 2) * 3 : 0);
-      ovale(c, x, sol + 1, pas * 0.48, 3.8, NOIR, '#467475', 1.5);
-      triangle(c, x - pas * 0.44, sol + 3, x, y,
-        x + pas * 0.44, sol + 3,
-        etat === 3 ? '#638a8c' : ACIER, ENCRE, 1.8);
-      triangle(c, x - pas * 0.28, sol, x, y + 3, x, sol,
-        etat === 2 ? BLANC : '#d9eddb');
-      if (etat === 1) rond(c, x, y, 1.8, OR);
-    }
-    if (content) {
-      boite(c, P.x - 19, sol - 20, 38, 21, 9, '#477b78', ENCRE, 2);
-      oeilJoyeux(c, P.x - 8, sol - 12, 4, BLANC);
-      oeilJoyeux(c, P.x + 8, sol - 12, 4, BLANC);
+      const y = sol - h - (etat === 2 ? j % 2 * 4 : 0);
+      ovale(c, x, sol, pas * 0.47, 3, NOIR);
+      triangle(c, x - pas * 0.46, sol + 2, x, y,
+        x + pas * 0.46, sol + 2,
+        etat === 3 ? '#597a7c' : ACIER, ENCRE, 2);
+      triangle(c, x - pas * 0.29, sol, x, y + 4, x, sol,
+        etat === 3 ? '#87a5a4' : BLANC);
     }
     c.restore();
   }
 
-  function basPresse(P, haut, sol) {
-    const repos = MIN(haut + 66, sol - 10);
+  function basPresse(P, g, s) {
+    const repos = MAX(g.haut + 34, g.sol - 97 * s);
     const etat = phase(P);
     if (etat === 1) {
-      const u = P.t / P.delai;
-      return repos - 5 * SIN(PI * u) +
-        (sol - repos - 8) * doux((u - 0.48) / 0.52);
+      return repos + (g.sol - repos) * doux((P.t / P.delai - 0.28) / 0.72);
     }
-    if (etat === 2) return sol;
+    if (etat === 2) return g.sol;
     if (etat === 3) {
-      return sol + (repos - sol) * doux((P.t - P.delai - P.actif) / 0.27);
+      return g.sol + (repos - g.sol) * doux((P.t - P.delai - P.actif) / 0.28);
     }
     return repos;
   }
 
-  function presse(c, P, haut, sol, t, content) {
+  function presse(c, P, g, s, content) {
     const etat = phase(P);
+    const bas = basPresse(P, g, s);
+    const hauteur = MIN(43 * s, bas - g.haut);
+    const y = bas - hauteur;
     const x = P.x;
     const l = P.l;
     const gauche = x - l / 2;
-    const bas = basPresse(P, haut, sol);
-    const y = bas - 36;
+    const depart = MAX(g.haut, g.sol - 160 * s);
+
     c.save();
-    decoupe(c, gauche, haut, l, sol - haut + 1);
-    boite(c, gauche + 4, haut - 4, l - 8, 15, 3, CLAIR, ENCRE, 2);
-    for (let j = -1; j <= 1; j += 2) {
-      const xx = x + j * l * 0.31;
-      boite(c, xx - 5, haut + 7, 10, MAX(5, y - haut + 2),
-        2, '#497477', ENCRE, 2);
-      for (let yy = haut + 11; yy < y; yy += 9) {
-        ligne(c, xx - 4, yy, xx + 4, yy + 3, '#90b2ad', 2);
-      }
+    decoupe(c, gauche, g.haut, l, g.sol - g.haut);
+    for (let d = -1; d <= 1; d += 2) {
+      const xx = x + d * 29;
+      boite(c, xx - 6, depart, 12, MAX(1, y - depart + 5),
+        3, '#3c6266', ENCRE, 2);
+      rect(c, xx - 3, depart + 1, 3, MAX(0, y - depart), '#72918c');
     }
-    boite(c, x - 11, haut + 5, 22, MAX(6, y - haut + 3),
-      3, '#31585c', ENCRE, 2);
-    rect(c, x - 6, haut + 8, 4, MAX(2, y - haut - 5), '#6f9997');
-    boite(c, gauche + 1.5, y, l - 3, 32, 6,
-      etat === 3 ? '#557879' : '#719698', etat === 0 ? OR : ENCRE, 3);
+
+    boite(c, gauche + 1.5, y, l - 3, hauteur - 1, 6,
+      etat === 3 ? '#47696c' : '#74969a', ENCRE, 3);
     boite(c, gauche + 5, y + 3, l - 10, 5, 2,
-      etat === 3 ? '#658689' : '#a1beb8');
-    boite(c, gauche + 1, bas - 9, l - 2, 8, 2, '#34595e', ENCRE, 2);
-    for (let xx = gauche + 4; xx < gauche + l - 7; xx += 11) {
-      ligne(c, xx, bas - 3, xx + 4, bas - 7,
-        etat === 3 ? '#65817c' : OR, 3);
+      etat === 3 ? '#5d7b78' : '#b0ccc1');
+    boite(c, gauche + 1, bas - 10, l - 2, 9, 2, '#28494e', ENCRE, 2);
+
+    for (let xx = gauche + 6; xx < gauche + l - 8; xx += 12) {
+      ligne(c, xx, bas - 3, xx + 5, bas - 8,
+        etat === 3 ? '#648180' : OR, 3.5);
     }
-    vis(c, gauche + 8, y + 12, 2.3);
-    vis(c, gauche + l - 8, y + 12, 2.3);
-    for (let j = -1; j <= 1; j += 2) {
-      const xx = x + j * 12;
-      if (content) {
-        oeilJoyeux(c, xx, y + 14, 6);
-        ovale(c, xx + j * 4, y + 19, 3, 1.5, CORAIL);
-      } else if (etat === 3) {
-        ligne(c, xx - 5, y + 14, xx + 5, y + 14, ENCRE, 2.5);
-      } else {
-        ovale(c, xx, y + 13, 7, 6,
-          etat === 2 ? CORAIL : etat === 1 ? OR : BLANC, ENCRE, 1.7);
-        rond(c, xx - j * 1.5, y + 14, 2.6, NOIR);
-        ligne(c, xx - j * 7, y + 10, xx + j * 7, y + 5, ENCRE, 3.5);
+
+    const yy = y + hauteur * 0.4;
+    for (let d = -1; d <= 1; d += 2) {
+      const xx = x + d * 13;
+      if (content) joyeux(c, xx, yy, 6);
+      else if (etat === 3) ligne(c, xx - 5, yy, xx + 5, yy, ENCRE, 3);
+      else {
+        ovale(c, xx, yy, 8, 6, etat === 2 ? CORAIL : BLANC, ENCRE, 2);
+        rond(c, xx - d * 2, yy + 1, 3, NOIR);
+        ligne(c, xx - d * 7, yy - 3, xx + d * 7, yy - 8, ENCRE, 3.5);
       }
-    }
-    c.beginPath();
-    c.moveTo(x - 9, y + (content ? 19 : 23));
-    c.quadraticCurveTo(x, y + (content ? 30 : etat === 2 ? 13 : 17),
-      x + 9, y + (content ? 19 : 23));
-    forme(c, null, ENCRE, 2.5);
-    if (etat === 1) {
-      rond(c, gauche + 8, y + 21, 2 + SIN(t * 28) * 0.4, CORAIL);
-      rond(c, gauche + l - 8, y + 21, 2, CORAIL);
+      vis(c, x + d * 41, yy, 2.5);
     }
     c.restore();
   }
 
-  function gargouille(c, P, haut, sol, t, content) {
+  function gargouille(c, P, g, s, t, content) {
     const etat = phase(P);
     const droite = P.x + P.l / 2;
-    const x = droite + 20;
-    const y = sol - MIN(67, (sol - haut) * 0.49);
+    const x = droite + 22;
+    const y = MAX(g.haut + 32, g.sol - 86 * s);
     const gonfle = etat === 1 ? doux(P.t / P.delai) : 0;
+
     c.save();
     c.translate(x, y);
-    boite(c, 8, -16, 23, 39, 5, '#245458', ENCRE, 2.5);
-    boite(c, 4, 16, 32, 8, 3, '#457577', ENCRE, 2);
-    vis(c, 24, -8);
-    vis(c, 24, 10);
-    c.beginPath();
-    c.moveTo(18, 12);
-    c.quadraticCurveTo(34, -13, 9, -19);
-    c.lineTo(-8, -6);
-    c.lineTo(-2, 12);
-    c.closePath();
-    forme(c, '#386a6b', ENCRE, 2.5);
-    triangle(c, -12, -12, -18, -28, 1, -18, '#86aaa1', ENCRE, 2);
-    triangle(c, 4, -16, 17, -27, 15, -7, '#86aaa1', ENCRE, 2);
-    boite(c, -19, -20, 34, 33, 11,
-      etat === 3 ? '#426766' : '#62918c', etat === 0 ? OR : ENCRE, 2.5);
-    ovale(c, 3, 1, 11 + gonfle * 4, 10 + gonfle * 3,
-      '#467b77', ENCRE, 2);
-    if (content) {
-      oeilJoyeux(c, -10, -7, 6);
-      ovale(c, 1, -3, 4, 2, '#f28c66');
-    } else if (etat === 3) {
-      ligne(c, -16, -7, -5, -7, ENCRE, 2.5);
-    } else {
-      ovale(c, -10, -8, 7, 6, etat ? OR : BLANC, ENCRE, 1.8);
-      rond(c, -12, -6, 2.6, ENCRE);
-      ligne(c, -18, -14, -3, -10, ENCRE, 3);
-    }
-    boite(c, -25, -3, 22, 14, 6, '#77a29a', ENCRE, 2);
-    rond(c, -20, 1, 1.5, ENCRE);
-    rond(c, -14, 0, 1.5, ENCRE);
-    const ouverture = etat === 2 ? 9 : 3 + gonfle * 5;
-    ovale(c, -20, 10, 9, content ? 5 : ouverture, NOIR, ENCRE, 2);
-    if (content) {
-      ovale(c, -20, 12, 5, 2.5, CORAIL);
-    } else if (etat === 1 || etat === 2) {
-      ovale(c, -20, 11, 6, ouverture * 0.65, etat === 1 ? CORAIL : OR);
-      rond(c, -21, 12, 2 + gonfle, BLANC);
-    }
-    triangle(c, -25, 6, -21, 6, -23, 11, BLANC);
-    triangle(c, -16, 6, -12, 6, -15, 11, BLANC);
-    if (etat === 3) {
-      const u = borne((P.t - P.delai - P.actif) / 0.32);
-      c.globalAlpha = 1 - u;
-      rond(c, -24 - u * 9, 5 - u * 12, 3 + u * 4, '#93aaa0');
-    }
-    c.restore();
-    if (etat === 1) {
-      for (let j = 0; j < 3; j++) {
-        const a = t * 10 + j * TAU / 3;
-        const r = 13 * (1 - P.t / P.delai) + 4;
-        rond(c, droite - 4 + COS(a) * r, y + 12 + SIN(a) * r, 1.6, OR);
-      }
-    }
-    return y + 11;
-  }
+    c.scale(s, s);
 
-  function feu(c, P, sol, bouche, t) {
-    if (!actif(P)) return;
+    boite(c, 6, -20, 23, 45, 5, '#244a4d', ENCRE, 2.5);
+    triangle(c, -15, -12, -21, -32, 1, -20, '#86aaa1', ENCRE, 2);
+    triangle(c, 3, -18, 21, -31, 16, -5, '#86aaa1', ENCRE, 2);
+    boite(c, -23, -22, 41, 38, 12,
+      etat === 3 ? '#426766' : '#62918c', ENCRE, 2.5);
+    ovale(c, 4, 0, 13 + gonfle * 4, 11 + gonfle * 3,
+      '#467b77', ENCRE, 2);
+
+    if (content) joyeux(c, -9, -8, 6);
+    else if (etat === 3) ligne(c, -16, -8, -4, -8, ENCRE, 3);
+    else {
+      ovale(c, -10, -9, 8, 7, etat === 1 ? OR : BLANC, ENCRE, 2);
+      rond(c, -13, -7, 3, ENCRE);
+      ligne(c, -19, -16, -2, -11, ENCRE, 3.5);
+    }
+
+    boite(c, -29, -3, 25, 16, 7, '#77a29a', ENCRE, 2);
+    rond(c, -23, 1, 1.8, ENCRE);
+    rond(c, -16, 1, 1.8, ENCRE);
+    const ouverture = etat === 2 ? 10 : 4 + gonfle * 5;
+    ovale(c, -22, 12, 11, ouverture, NOIR, ENCRE, 2);
+    if (etat === 1 || etat === 2) {
+      ovale(c, -22, 13, 8, ouverture * 0.7, etat === 1 ? CORAIL : OR);
+    }
+    triangle(c, -29, 8, -24, 8, -26, 14, BLANC);
+    triangle(c, -18, 8, -13, 8, -16, 14, BLANC);
+    c.restore();
+
+    if (etat !== 2) return;
     const gauche = P.x - P.l / 2;
-    const droite = P.x + P.l / 2;
+    const bouche = y + 12 * s;
+
     c.save();
-    decoupe(c, gauche, MIN(bouche - 14, sol - 46),
-      P.l, MAX(sol - bouche + 14, 46));
+    decoupe(c, gauche, g.haut, P.l, g.sol - g.haut);
     c.beginPath();
-    c.moveTo(droite, bouche - 6);
-    c.quadraticCurveTo(droite - 24, bouche + 3, droite - 37, sol - 31);
-    c.lineTo(droite - 10, sol - 10);
-    c.quadraticCurveTo(droite - 7, bouche + 17, droite, bouche + 7);
+    c.moveTo(droite, bouche - 8);
+    c.quadraticCurveTo(droite - 35, bouche + 7, droite - 55, g.sol - 17);
+    c.lineTo(droite - 10, g.sol - 5);
+    c.quadraticCurveTo(droite - 10, bouche + 18, droite, bouche + 8);
     c.closePath();
     forme(c, CORAIL);
-    c.beginPath();
-    c.moveTo(droite, bouche - 2);
-    c.quadraticCurveTo(droite - 19, bouche + 7, droite - 29, sol - 20);
-    c.lineTo(droite - 16, sol - 13);
-    c.lineTo(droite, bouche + 4);
-    forme(c, OR);
-    rect(c, gauche, sol - 15, P.l, 15, '#e74524');
-    const nombre = MAX(4, Math.ceil(P.l / 12.5));
-    const pas = P.l / nombre;
-    for (let j = 0; j < nombre; j++) {
-      const xx = gauche + (j + 0.5) * pas;
-      const h = 31 + 7 * SIN(t * 19 + j * 2.4) + 4 * COS(t * 13 + j);
-      const s = SIN(t * 16 + j) * 5;
+
+    ligne(c, droite - 3, bouche + 2, droite - 30, g.sol - 25, OR, 9);
+    rect(c, gauche, g.sol - 18, P.l, 18, CORAIL);
+
+    for (let j = 0; j < 8; j++) {
+      const xx = gauche + (j + 0.5) * P.l / 8;
+      const h = (49 + 9 * SIN(t * 19 + j * 2.4) + 5 * COS(t * 13 + j)) * s;
+      const vent = SIN(t * 16 + j) * 6;
       c.beginPath();
-      c.moveTo(xx - 11, sol);
-      c.quadraticCurveTo(xx - 15, sol - h * 0.52,
-        xx - 5, sol - h * 0.73);
-      c.quadraticCurveTo(xx - 7, sol - h * 0.41,
-        xx - 2, sol - h * 0.47);
-      c.quadraticCurveTo(xx + 3, sol - h * 0.74, xx + s, sol - h);
-      c.quadraticCurveTo(xx + 17, sol - h * 0.48, xx + 10, sol);
+      c.moveTo(xx - 13, g.sol);
+      c.quadraticCurveTo(xx - 18, g.sol - h * 0.48,
+        xx - 6, g.sol - h * 0.76);
+      c.lineTo(xx - 2, g.sol - h * 0.46);
+      c.quadraticCurveTo(xx + 4, g.sol - h * 0.75, xx + vent, g.sol - h);
+      c.quadraticCurveTo(xx + 19, g.sol - h * 0.46, xx + 11, g.sol);
       c.closePath();
       forme(c, CORAIL);
+
       c.beginPath();
-      c.moveTo(xx - 8, sol);
-      c.quadraticCurveTo(xx - 10, sol - h * 0.25,
-        xx + s * 0.5, sol - h * 0.71);
-      c.quadraticCurveTo(xx + 11, sol - h * 0.26, xx + 7, sol);
+      c.moveTo(xx - 9, g.sol);
+      c.quadraticCurveTo(xx - 10, g.sol - h * 0.3,
+        xx + vent * 0.5, g.sol - h * 0.72);
+      c.quadraticCurveTo(xx + 12, g.sol - h * 0.29, xx + 9, g.sol);
       c.closePath();
       forme(c, OR);
-      ovale(c, xx, sol - 4, 6, 5 + 2 * SIN(j + t * 15), '#fff1ab');
+      ovale(c, xx, g.sol - 5, 7, 7 + SIN(t * 12 + j) * 2, '#fff1ab');
     }
     c.restore();
   }
 
   function ouvertureTrappe(P, p) {
-    if (actif(P)) return doux((P.t - P.delai) / 0.055);
     if (P.t < P.delai) return 0;
-    let ouverture = 1 - doux((P.t - P.delai - P.actif) / 0.17);
+    let u = actif(P) ? doux((P.t - P.delai) / 0.045)
+      : 1 - doux((P.t - P.delai - P.actif) / 0.17);
     for (const h of p.heros) {
-      if (h.etat === 'tombe' && h.etage === P.etage &&
-          ABS(racine.Mechant.ecran(h.etage, h.x) - P.x) < P.l / 2) {
-        ouverture = MAX(ouverture, 1 - doux((h.t - 0.29) / 0.14));
+      if (h.etat === 'mort' && h.cause === 'trappe' &&
+          ABS(h.x - P.x) <= P.l / 2) {
+        u = MAX(u, 1 - doux((h.t - 0.47) / 0.15));
       }
     }
-    return ouverture;
+    return u;
   }
 
   function trappe(c, P, p, sol) {
     const u = ouvertureTrappe(P, p);
     const demi = P.l / 2;
-    const pret = phase(P) === 0;
-    const bois = phase(P) === 3 ? '#76523c' : '#a85e30';
+    const bois = racine.Mechant.pret(P) ? '#b57036' : '#76523c';
+
     c.save();
-    decoupe(c, P.x - demi, sol - 3, P.l, 43);
-    rect(c, P.x - demi, sol, P.l, 18, NOIR);
-    rect(c, P.x - demi + 3, sol + 4, P.l - 6, 14, '#0a2022');
+    decoupe(c, P.x - demi, sol - 4, P.l, 15);
+    rect(c, P.x - demi, sol - 1, P.l, 13, '#020c10');
+
+    if (u > 0) {
+      ovale(c, P.x, sol + 2, demi * u, 8, '#020c10');
+    }
 
     for (let d = -1; d <= 1; d += 2) {
       c.save();
-      c.translate(P.x + d * demi, sol + 1);
+      c.translate(P.x + d * demi, sol);
       c.scale(-d, 1);
-      c.rotate(u * 1.43);
-      boite(c, 0, -1, demi - 0.5, 13, 2, bois, ENCRE, 1.6);
-      rect(c, 2, 0, demi - 4, 2, pret ? OR : '#d38b4c');
-      ligne(c, 4, 6, demi - 3, 6, '#663d29', 1.4);
-      ligne(c, 9, 3.5, demi - 7, 3.5, '#d69758', 1);
-      ligne(c, 12, 9, demi - 4, 9, '#825031', 1.2);
-      ovale(c, demi - 10, 8, 3, 1.5, '#653c29');
-      boite(c, 1, 1, 8, 10, 2, '#658184', ENCRE, 1.4);
-      vis(c, 5, 6, 1.7);
-      boite(c, demi - 6, 1, 5, 10, 1, '#71898a', ENCRE, 1);
+      c.rotate(u * 1.48);
+      boite(c, 0, -2, demi - 0.5, 12, 2, bois, ENCRE, 1.6);
+      rect(c, 2, -1, demi - 4, 2, '#e5a359');
+      ligne(c, 5, 5, demi - 5, 5, '#633b26', 1.5);
+      boite(c, 1, 0, 9, 9, 2, '#72918b', ENCRE, 1.5);
+      vis(c, 5, 4, 1.7);
+      boite(c, demi - 6, 0, 5, 9, 1, '#789393', ENCRE, 1);
       c.restore();
-      rond(c, P.x + d * (demi - 3), sol + 3, 3.5, ACIER, ENCRE, 1.5);
-      rond(c, P.x + d * (demi - 3), sol + 3, 1.2, ENCRE);
-    }
-    if (!pret && !actif(P)) {
-      rect(c, P.x - demi + 3, sol + 14, P.l - 6, 3, '#27484a');
-      rect(c, P.x - demi + 3, sol + 14,
-        (P.l - 6) * borne(P.t / P.recharge), 3, VERT);
+      rond(c, P.x + d * (demi - 3), sol + 2, 3.4, ACIER, ENCRE, 1.5);
     }
     c.restore();
   }
 
-  function hauteurGrenouille(haut, sol) {
-    return MIN(sol - 28, haut + 54);
-  }
-
-  function grenouille(c, P, haut, sol, t, content) {
+  function grenouille(c, P, g, s, t, content) {
     const etat = phase(P);
     const x = P.x;
-    const y = hauteurGrenouille(haut, sol);
-    const crache = etat === 1 || (etat === 2 && P.t - P.delai < 0.22);
+    const y = MAX(g.haut + 28, g.sol - 93 * s);
+    const crache = etat === 1 || (etat === 2 && P.t - P.delai < 0.24);
     const gonfle = etat === 1 ? doux(P.t / P.delai) : 0;
-    const pierre = etat === 3 ? '#42645a' : '#658f76';
+    const pierre = etat === 3 ? '#42645a' : '#6e9c7d';
+
     c.save();
     c.translate(x, y);
-    boite(c, -24, -20, 48, 35, 7, '#2d5550', ENCRE, 2.5);
+    c.scale(s, s);
+    boite(c, -29, -22, 58, 39, 8, '#2d5550', ENCRE, 2.5);
+
     for (let d = -1; d <= 1; d += 2) {
-      rond(c, d * 15, -12, 10, pierre, ENCRE, 2.3);
-      if (etat === 3) {
-        ligne(c, d * 15 - 5, -12, d * 15 + 5, -12, ENCRE, 2.5);
-      } else if (content) {
-        oeilJoyeux(c, d * 15, -12, 4);
-      } else {
-        rond(c, d * 15, -12, 6.5, '#e5ef9e', ENCRE, 1.6);
-        ovale(c, d * 15, -11, 2.2, 4.5, NOIR);
-        rond(c, d * 15 - 1, -13, 1, BLANC);
+      rond(c, d * 18, -14, 12, pierre, ENCRE, 2.5);
+      if (etat === 3) ligne(c, d * 18 - 6, -14, d * 18 + 6, -14, ENCRE, 3);
+      else if (content) joyeux(c, d * 18, -14, 5);
+      else {
+        rond(c, d * 18, -14, 8, '#e5ef9e', ENCRE, 1.7);
+        ovale(c, d * 18, -13, 2.7, 5.5, NOIR);
+        rond(c, d * 18 - 1, -16, 1.2, BLANC);
       }
     }
-    ovale(c, 0, 2, 25 + gonfle * 3, 15 + gonfle * 2,
-      pierre, etat === 0 ? OR : ENCRE, 2.4);
+
+    ovale(c, 0, 3, 30 + gonfle * 4, 18 + gonfle * 3, pierre, ENCRE, 2.5);
     for (let d = -1; d <= 1; d += 2) {
-      ovale(c, d * 17, 3, 5 + gonfle * 2, 4, '#8eae7a');
-      rond(c, d * 4, -4, 1.5, ENCRE);
-      rond(c, d * 21, 0, 1.3, '#b1c294');
+      ovale(c, d * 20, 4, 6, 5, '#9abd83');
+      rond(c, d * 5, -4, 1.8, ENCRE);
     }
-    ovale(c, 0, 7, crache ? 13 : 16, crache ? 8 : 4, NOIR, ENCRE, 1.5);
+    ovale(c, 0, 9, 18, crache ? 10 : 5, NOIR, ENCRE, 1.5);
     if (etat !== 3) {
-      ovale(c, 0, 9, crache ? 10 : 9, crache ? 5 : 2, GLU_F);
-      ovale(c, -3, 9, 5, 1.6, GLU);
+      ovale(c, 0, 11, 12, crache ? 6 : 2.5, GLU_F);
+      ovale(c, -4, 10, 6, 1.8, GLU);
     }
     c.restore();
 
     if (crache) {
       const u = etat === 1 ? doux(P.t / P.delai) : 1;
-      const bas = y + 10 + (sol - y - 13) * u;
+      const bouche = y + 10 * s;
+      const bas = bouche + (g.sol - bouche - 4) * u;
       c.beginPath();
-      c.moveTo(x - 5, y + 9);
-      c.quadraticCurveTo(x + 4, y + 26, x - 8, bas);
-      c.lineTo(x + 8, bas);
-      c.quadraticCurveTo(x + 5, y + 25, x + 5, y + 9);
+      c.moveTo(x - 5, bouche);
+      c.quadraticCurveTo(x + 4, bouche + 18, x - 9, bas);
+      c.lineTo(x + 9, bas);
+      c.quadraticCurveTo(x + 6, bouche + 18, x + 5, bouche);
       forme(c, GLU, GLU_F, 1.5);
-      ligne(c, x - 2, y + 10, x - 1, bas, '#e6ff99', 1.8);
-      ovale(c, x, bas, 8, 4, GLU);
+      ligne(c, x - 2, bouche, x - 3, bas, '#e6ff99', 2);
     }
 
     if (etat !== 2) return;
     const gauche = x - P.l / 2;
     c.save();
-    decoupe(c, gauche, sol - 20, P.l, 24);
-    boite(c, gauche, sol - 7, P.l, 10, 5, GLU_F, ENCRE, 1.5);
-    ovale(c, x, sol - 4, P.l / 2, 5.5, GLU);
-    for (let j = 0; j < 7; j++) {
-      const xx = gauche + (j + 0.5) * P.l / 7;
+    decoupe(c, gauche, g.sol - 28, P.l, 28);
+    boite(c, gauche, g.sol - 10, P.l, 13, 6, GLU_F, ENCRE, 2);
+    ovale(c, x, g.sol - 5, P.l / 2, 7, GLU);
+
+    for (let j = 0; j < 8; j++) {
+      const xx = gauche + (j + 0.5) * P.l / 8;
       const a = t * 4 + j * 2.1;
-      const r = 2.2 + 1.7 * SIN(a);
-      ovale(c, xx, sol - 6, 5 + r, 2 + r, GLU);
-      ovale(c, xx - 1, sol - 7 - r * 0.45, r, 1.1, '#ecffa3');
+      const r = 3 + 2 * SIN(a);
+      ovale(c, xx, g.sol - 8, 6 + r, 2 + r, GLU);
+      ovale(c, xx - 1, g.sol - 9 - r * 0.45, r, 1.3, '#ecffa3');
       if (j % 2 === 0) {
-        const u = (t * 1.1 + j * 0.37) % 1;
-        rond(c, xx + SIN(a) * 2, sol - 6 - u * 12,
-          2.5 * (1 - u), '#dfff82', GLU_F, 0.7);
+        const u = (t + j * 0.37) % 1;
+        rond(c, xx + SIN(a) * 2, g.sol - 8 - u * 17,
+          3 * (1 - u), '#dfff82', GLU_F, 0.8);
       }
     }
-    ligne(c, gauche + 8, sol - 3, gauche + P.l * 0.39,
-      sol - 3, '#eaffac', 1.6);
     c.restore();
   }
 
@@ -1416,6 +981,7 @@
     c.translate(x, y);
     c.scale(r / 20, r / 20);
     c.rotate(angle);
+
     rond(c, 0, 0, 18.8, '#536f76', pret ? OR : ENCRE, 2.4);
     ovale(c, -3, -3, 15, 14, '#78959a');
     c.beginPath();
@@ -1423,6 +989,7 @@
     c.quadraticCurveTo(-11, -18, 0, -16);
     c.quadraticCurveTo(8, -16, 12, -10);
     forme(c, null, '#b2c8bc', 2.6);
+
     for (let j = 0; j < 5; j++) {
       const a = j * TAU / 5 + 0.37;
       const xx = COS(a) * 15;
@@ -1430,19 +997,21 @@
       ovale(c, xx, yy, 2.4, 1.8, '#3c5962');
       ligne(c, xx - 1, yy + 2, xx + 1, yy + 2, '#90aca6', 0.9);
     }
+
     ligne(c, 2, -17, -1, -12, '#3e5b62', 1.4);
     ligne(c, -1, -12, 3, -10, '#3e5b62', 1.4);
     ligne(c, 3, -10, 0, -7, '#3e5b62', 1.4);
+
     for (let d = -1; d <= 1; d += 2) {
-      if (content) {
-        oeilJoyeux(c, d * 6, -3, 4);
-      } else {
+      if (content) joyeux(c, d * 6, -3, 4);
+      else {
         ovale(c, d * 6, -3, 5.5, 5, BLANC, ENCRE, 1.6);
         rond(c, d * 4.5, -2.5, 2.4, NOIR);
         rond(c, d * 4.5 - 0.5, -3.4, 0.7, BLANC);
         ligne(c, d * 12, -10, d * 1.5, -5, ENCRE, 3.5);
       }
     }
+
     c.beginPath();
     c.moveTo(-10, 5);
     c.quadraticCurveTo(0, 2, 10, 5);
@@ -1457,87 +1026,39 @@
     c.restore();
   }
 
-  function niche(c, P, sol, t, content, reduit) {
+  function bouletRepos(c, P, g, t, reduit, content) {
     const M = racine.Mechant;
     const r = M.RAYON;
-    const x = P.x;
     const etat = phase(P);
-    arche(c, x, sol, r * 2 + 8, r * 2 + 17);
-    boite(c, x - r - 4, sol - 5, r * 2 + 8, 6, 2,
-      '#4f6866', ENCRE, 1.6);
-    if (etat === 0 || etat === 1) {
-      const a = etat === 1 && !reduit ? SIN(t * 44) * 0.13 : 0;
-      roche(c, x, sol - r, r, a, etat === 0, content);
-    } else {
-      for (let j = -1; j <= 1; j++) {
-        ligne(c, x + j * 10, sol - 35, x + j * 10, sol - 6, '#284848', 2);
-      }
-    }
+    if (etat !== 0 && etat !== 1) return;
+
+    const u = etat === 1 ? doux(P.t / P.delai) : 0;
+    const repos = MAX(g.haut + r + 3, g.sol - r - 33);
+    const y = repos + (g.sol - r - repos) * u;
+    const x = 359 + 6 * u;
+
+    ligne(c, P.x + P.l / 2, g.sol - 4,
+      333, repos + r - 2, '#38575a', 5);
+    boite(c, 325, repos + r - 3, 39, 6, 2, '#577576', ENCRE, 2);
+    roche(c, x, y, r, reduit ? 0 : -0.15 + SIN(t * 3) * 0.025,
+      etat === 0, content);
   }
 
-  function boulet(c, P, sol) {
+  function bouletActif(c, P, sol) {
     const M = racine.Mechant;
-    const b = M.boulet(P);
-    if (b == null) return;
+    const x = M.boulet(P);
+    if (x == null) return;
     const r = M.RAYON;
-    const x = M.ecran(P.etage, b);
-    const depart = M.ecran(P.etage, M.LARGEUR - 10);
-    ovale(c, x, sol - 1, r * 0.95, 3.2, NOIR);
-    roche(c, x, sol - r, r, (x - depart) / r, false, false);
-  }
-
-  function dessinerPiege(c, fx, p, k, g, t) {
-    const P = p.pieges[k];
-    const v = mecanisme(fx, k);
-    const haut = g.haut + P.etage * g.h;
-    const sol = g.sol[P.etage];
-    const content = p.etat === 'gagne';
-    const gauche = P.x - P.l / 2;
-    marquage(c, P, sol, t);
-    switch (P.type) {
-      case 'pics':
-        pics(c, P, sol, t, content);
-        break;
-      case 'presse':
-        presse(c, P, haut, sol, t, content);
-        break;
-      case 'feu': {
-        const bouche = gargouille(c, P, haut, sol, t, content);
-        feu(c, P, sol, bouche, t);
-        break;
-      }
-      case 'trappe':
-        trappe(c, P, p, sol);
-        break;
-      case 'colle':
-        grenouille(c, P, haut, sol, t, content);
-        break;
-      case 'boulet':
-        niche(c, P, sol, t, content, fx.reduit);
-        break;
-    }
-    if (phase(P) === 1) {
-      const yy = sol - 16 - borne(P.t / P.delai) * 4;
-      for (let j = -1; j <= 1; j += 2) {
-        const xx = P.x + j * (P.l / 2 - 7);
-        ligne(c, xx, yy - 8, xx, yy - 3, OR, 2.5);
-        rond(c, xx, yy + 1, 1.5, OR);
-      }
-    }
-    if (v.signal > 0 && !fx.reduit) {
-      c.save();
-      c.globalAlpha = v.signal * 1.9;
-      rect(c, gauche, sol + 14, P.l, 2, BLANC);
-      c.restore();
-    }
-    temoin(c, P, p, haut, t);
+    ovale(c, x, sol - 1, r * 0.94, 4, NOIR);
+    roche(c, x, sol - r, r, (x - M.LARGEUR - 5) / r, false, false);
   }
 
   // Trésor.
-  function coffre(c, x, y, echelle, t, brillant = true) {
+
+  function coffre(c, x, y, s, t, brillant = true) {
     c.save();
     c.translate(x, y);
-    c.scale(echelle, echelle);
+    c.scale(s, s);
     ovale(c, 0, 0, 13, 3, '#092327');
     boite(c, -11, -13, 22, 13, 3, '#aa552a', ENCRE, 2);
     boite(c, -11, -20, 22, 11, 5, '#d98232', ENCRE, 2);
@@ -1548,83 +1069,71 @@
     boite(c, -3.5, -12, 7, 7, 1.5, OR, ENCRE, 1.5);
     rond(c, 0, -9, 1.2, ENCRE);
     ligne(c, 0, -9, 0, -7, ENCRE, 1.2);
+
     if (brillant) {
       const a = MAX(0, SIN(t * 3.7 + x));
-      if (a > 0.3) etoile(c, 8, -19, a * 5, BLANC, t * 0.5);
+      if (a > 0.3) etoile(c, 8, -19, a * 5.5, BLANC, t * 0.5);
     }
     c.restore();
   }
 
-  function placeVide(c, x, y, s) {
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    ovale(c, 0, 0, 11, 2.5, '#142b2b');
-    boite(c, -10, -18, 20, 17, 4, '#153437', '#54766a', 1.3);
-    ligne(c, -9, -9, 9, -9, '#54766a', 1.1);
-    boite(c, -2.7, -11, 5.4, 5, 1, '#294b46', '#54766a', 1);
-    ligne(c, -5, -15, 5, -4, '#8b7660', 1.6);
-    ligne(c, 5, -15, -5, -4, '#8b7660', 1.6);
-    c.restore();
+  function vide(c, x, y) {
+    boite(c, x - 10, y - 19, 20, 18, 4, '#0b2528', '#55726b', 1.6);
+    ligne(c, x - 9, y - 10, x + 9, y - 10, '#55726b', 1.3);
+    boite(c, x - 2.5, y - 12, 5, 5, 1, '#213e3c', '#55726b', 1);
   }
 
   function tresor(c, p, sol, t) {
-    const s = p.orMax === 4 ? 0.82 : 1;
-    const debut = placeCoffre(p, 0) - 15 * s;
-    boite(c, debut, sol - 5, 352 - debut, 7, 3, '#6d4930', ENCRE, 2);
-    ligne(c, debut + 3, sol - 5, 349, sol - 5, OR_F, 2);
+    boite(c, 284, sol - 6, 74, 7, 3, '#58402b', ENCRE, 2);
+
     for (let j = 0; j < p.orMax; j++) {
-      const x = placeCoffre(p, j);
-      if (j < p.or) coffre(c, x, sol - 5, s, t + j);
-      else placeVide(c, x, sol - 5, s);
+      const x = placeCoffre(j);
+      if (j < p.or) {
+        for (let k = 0; k < 5; k++) {
+          const xx = x - 8 + k * 4;
+          const h = 3 + (2 - ABS(k - 2)) * 3;
+          for (let z = 0; z < h; z += 3) {
+            ovale(c, xx, sol - 5 - z, 5, 2.2, OR, OR_F, 1);
+          }
+        }
+        coffre(c, x, sol - 9, 0.93, t + j);
+        ovale(c, x - 7, sol - 3, 6, 2.4, OR, OR_F, 1);
+        ovale(c, x + 4, sol - 4, 5, 2.2, '#ffe887', OR_F, 1);
+      } else {
+        vide(c, x, sol - 7);
+      }
+    }
+
+    if (p.or > 0) {
+      etoile(c, 291, sol - 19, 3.5 + SIN(t * 4), BLANC, t * 0.4);
     }
   }
 
-  // Les héros sont dessinés dans un repère local orienté vers la droite.
-  function epee(c, t, course, sombre) {
+  // Personnages dans un repère local d'environ 49 unités de haut.
+
+  function epee(c, pas, course, sombre) {
     c.save();
     c.translate(10, -17);
-    c.rotate(0.79 + SIN(t) * 0.14 * course);
+    c.rotate(0.82 + SIN(pas) * 0.13 * course);
     c.beginPath();
-    c.moveTo(-4, -5);
-    c.lineTo(-4, -26);
-    c.lineTo(0, -34);
-    c.lineTo(4, -26);
-    c.lineTo(4, -5);
+    c.moveTo(-3.5, -5);
+    c.lineTo(-3.5, -23);
+    c.lineTo(0, -30);
+    c.lineTo(3.5, -23);
+    c.lineTo(3.5, -5);
     c.closePath();
-    forme(c, sombre ? NOIR : ACIER, ENCRE, 2);
+    forme(c, sombre ? NOIR : ACIER, ENCRE, 1.9);
     if (!sombre) {
-      triangle(c, 0, -31, 0, -6, -3, -6, BLANC);
-      ligne(c, 1, -25, 1, -8, '#648f95', 1.2);
+      triangle(c, 0, -27, 0, -6, -2.5, -6, BLANC);
+      ligne(c, 1, -21, 1, -8, '#648f95', 1.1);
     }
-    boite(c, -8, -7, 16, 4, 2, sombre ? NOIR : OR, ENCRE, 1.6);
+    boite(c, -7, -7, 14, 4, 2, sombre ? NOIR : OR, ENCRE, 1.5);
     boite(c, -2, -3, 4, 7, 1, sombre ? NOIR : '#96532c', ENCRE, 1.3);
     rond(c, 0, 5, 3, sombre ? NOIR : OR, ENCRE, 1.5);
     c.restore();
   }
 
-  function botte(c, x, y, ressort, sombre, extension) {
-    c.save();
-    c.translate(x, y);
-    if (ressort) {
-      const h = 4 + extension * 4;
-      c.beginPath();
-      c.moveTo(-3, -h - 3);
-      c.lineTo(3, -h * 0.75 - 3);
-      c.lineTo(-3, -h * 0.5 - 3);
-      c.lineTo(3, -h * 0.25 - 3);
-      c.lineTo(-3, -3);
-      forme(c, null, sombre ? NOIR : OR, 2.1);
-      boite(c, -5, -3, 12, 3, 1.5, sombre ? NOIR : ACIER, ENCRE, 1);
-      boite(c, -4, -h - 7, 10, 5, 2, sombre ? NOIR : '#85432a', ENCRE, 1.5);
-    } else {
-      boite(c, -4, -6, 11, 6, 2.5, sombre ? NOIR : '#a35530', ENCRE, 1.8);
-      if (!sombre) ligne(c, -2, -1, 5, -1, '#e69949', 1.2);
-    }
-    c.restore();
-  }
-
-  function cape(c, onde, mouillee, sombre) {
+  function cape(c, onde, bleu, sombre) {
     c.beginPath();
     c.moveTo(-6, -26);
     c.quadraticCurveTo(-14, -24, -22, -19 + onde);
@@ -1632,21 +1141,19 @@
     c.quadraticCurveTo(-13, -7, -5, -12);
     c.lineTo(2, -21);
     c.closePath();
-    forme(c, sombre ? NOIR : mouillee ? '#218ea5' : ROUGE, ENCRE, 2);
+    forme(c, sombre ? NOIR : bleu ? '#247b99' : ROUGE, ENCRE, 2);
     if (!sombre) {
       c.beginPath();
       c.moveTo(-7, -23);
       c.quadraticCurveTo(-15, -19 + onde, -18, -17 + onde);
-      forme(c, null, mouillee ? EAU : CORAIL, 3);
-      if (mouillee) {
-        ovale(c, -19, -7 + onde, 1.7, 2.8, EAU);
-        ovale(c, -13, -9, 1.2, 2, EAU);
-      }
+      forme(c, null, bleu ? EAU : CORAIL, 3);
     }
   }
 
-  function casque(c, renforce, sombre, onde) {
-    const metal = sombre ? NOIR : renforce ? '#8bb6bc' : ACIER;
+  function casque(c, bleu, sombre, onde) {
+    const metal = sombre ? NOIR : ACIER;
+    const plume = sombre ? NOIR : bleu ? EAU : CORAIL;
+
     c.beginPath();
     c.moveTo(-2, -39);
     c.quadraticCurveTo(-4, -49, -12, -48 + onde);
@@ -1654,8 +1161,11 @@
     c.quadraticCurveTo(-12, -45 + onde, -8, -40);
     c.lineTo(-6, -36);
     c.closePath();
-    forme(c, sombre ? NOIR : CORAIL, ENCRE, 1.8);
-    if (!sombre) ligne(c, -13, -46 + onde, -8, -45 + onde, '#ff9b57', 1.5);
+    forme(c, plume, ENCRE, 1.8);
+
+    if (!sombre) ligne(c, -13, -46 + onde, -8, -45 + onde,
+      bleu ? '#bcf8ff' : '#ff9b57', 1.5);
+
     c.beginPath();
     c.moveTo(-14, -28);
     c.quadraticCurveTo(-16, -41, -4, -43);
@@ -1663,23 +1173,21 @@
     c.lineTo(13, -29);
     c.closePath();
     forme(c, metal, ENCRE, 2.2);
+
     if (!sombre) {
       c.beginPath();
       c.moveTo(-10, -35);
       c.quadraticCurveTo(-7, -40, -2, -40);
       forme(c, null, BLANC, 2);
     }
+
     boite(c, -15, -34, 31, 6, 3, metal, ENCRE, 2);
     boite(c, -15, -30, 6, 11, 3, metal, ENCRE, 1.8);
-    if (!sombre) {
-      vis(c, -12, -26, 1.5);
-      if (renforce) {
-        boite(c, -6, -44, 8, 14, 2, OR, ENCRE, 1.7);
-        boite(c, -16, -35, 33, 5, 2, OR, ENCRE, 1.6);
-        vis(c, -10, -32.5, 1.4);
-        vis(c, 10, -32.5, 1.4);
-        ligne(c, -2, -42, -2, -37, BLANC, 1.5);
-      }
+    if (!sombre) vis(c, -12, -26, 1.5);
+
+    if (bleu && !sombre) {
+      boite(c, -4, -43, 6, 12, 2, '#659fae', ENCRE, 1.4);
+      etoile(c, -1, -34, 3.6, BLANC);
     }
   }
 
@@ -1690,7 +1198,7 @@
       if (cligne) {
         ligne(c, x - 3, yy, x + 3, yy + 0.3, sombre ? BLANC : ENCRE, 1.8);
       } else if (ravi) {
-        oeilJoyeux(c, x, yy, 3);
+        joyeux(c, x, yy, 3);
       } else {
         const h = doute || surpris ? 5.8 : 4.8;
         ovale(c, x, yy, 4.5, h, BLANC, sombre ? NOIR : ENCRE, 1.3);
@@ -1700,12 +1208,15 @@
         rond(c, x + regard + 0.5, yy - 1, 0.6, BLANC);
       }
     }
+
     if (sombre) return;
+
     if (doute) {
       ligne(c, -5, -30, 1, -32, ENCRE, 1.7);
       ligne(c, 6, -32, 11, -30, ENCRE, 1.7);
       ovale(c, 13, -21, 1.5, 2.6, EAU, ENCRE, 0.7);
     }
+
     if (surpris || doute) {
       ovale(c, 5, -17.8, surpris ? 3 : 2.1, surpris ? 3.3 : 2, ENCRE);
     } else {
@@ -1715,17 +1226,18 @@
       c.quadraticCurveTo(5, -17, 1, -18);
       forme(c, ROUGE, ENCRE, 1.4);
     }
+
     if (!surpris) ovale(c, -6, -20, 2.7, 1.3, '#f29370');
   }
 
-  function corpsNaif(c, renforce, sombre, onde, doute, ravi, cligne, surpris, t) {
-    boite(c, -10, -24, 21, 15, 6, sombre ? NOIR : '#45858c', ENCRE, 2);
+  function naif(c, bleu, sombre, onde, doute, ravi, cligne, surpris, t) {
+    boite(c, -10, -24, 21, 15, 6,
+      sombre ? NOIR : bleu ? '#378fae' : '#45858c', ENCRE, 2);
     boite(c, -10, -15, 21, 5, 2, sombre ? NOIR : '#774529', ENCRE, 1.5);
     boite(c, -2, -15, 6, 5, 1, sombre ? NOIR : OR, ENCRE, 1);
-    if (!sombre) ligne(c, -6, -20, -2, -20, '#a4d5ca', 2);
     rond(c, 0, -26, 14, sombre ? NOIR : PEAU, ENCRE, 2.3);
     ovale(c, 12, -22, 3.6, 3, sombre ? NOIR : PEAU, ENCRE, 1.3);
-    casque(c, renforce, sombre, onde * 0.55);
+    casque(c, bleu, sombre, onde * 0.55);
     visage(c, doute, ravi, sombre, cligne, surpris, t);
   }
 
@@ -1750,11 +1262,13 @@
     c.restore();
   }
 
-  function trouillard(c, renforce, sombre, ravi, cligne, surpris, t, reduit) {
+  function trouillard(c, sombre, ravi, cligne, surpris, t, reduit) {
     const tremble = reduit ? 0 : SIN(t * 35);
     const metal = sombre ? NOIR : '#76b4aa';
+
     boite(c, -6, -26, 12, 16, 4, sombre ? NOIR : '#68b88b', ENCRE, 2);
     boite(c, -6, -15, 13, 4, 1.5, sombre ? NOIR : '#725034', ENCRE, 1.5);
+
     c.save();
     c.translate(tremble * 0.6, 0);
     ovale(c, 0, -27, 11, 13, sombre ? NOIR : PEAU, ENCRE, 2);
@@ -1763,6 +1277,7 @@
     c.scale(0.91, 1);
     visage(c, !ravi && !sombre, ravi, sombre, cligne, surpris, t);
     c.restore();
+
     c.save();
     c.translate(0, -26);
     c.rotate(0.075 + tremble * 0.025);
@@ -1781,12 +1296,9 @@
       forme(c, null, '#c0e8d4', 2.5);
       vis(c, -14, -1.5, 1.5);
       vis(c, 14, -1.5, 1.5);
-      if (renforce) {
-        boite(c, -4, -22, 7, 18, 2, OR, ENCRE, 1.6);
-        boite(c, -20, -6, 40, 5, 2, OR, ENCRE, 1.5);
-      }
     }
     c.restore();
+
     if (!sombre && !ravi) {
       for (let j = 0; j < 2; j++) {
         const u = (t * 2.1 + j * 0.5) % 1;
@@ -1799,18 +1311,20 @@
     c.restore();
   }
 
-  function fonceur(c, renforce, sombre, ravi, cligne, surpris, t, onde) {
+  function fonceur(c, sombre, ravi, cligne, surpris, t, onde) {
     boite(c, -9, -25, 18, 16, 5, sombre ? NOIR : '#df492b', ENCRE, 2);
     boite(c, -9, -15, 19, 5, 2, sombre ? NOIR : '#663824', ENCRE, 1.5);
+
     if (!sombre) {
       triangle(c, -5, -24, 4, -24, -3, -16, OR);
       triangle(c, -3, -19, 4, -19, 0, -13, OR);
     }
+
     c.save();
     c.translate(3, -1);
     rond(c, 0, -27, 13, sombre ? NOIR : PEAU, ENCRE, 2.2);
     ovale(c, 12, -23, 3.5, 3, sombre ? NOIR : PEAU, ENCRE, 1.3);
-    const cheveux = sombre ? NOIR : '#71371e';
+
     c.beginPath();
     c.moveTo(-12, -28);
     c.lineTo(-20, -33);
@@ -1822,7 +1336,8 @@
     c.quadraticCurveTo(11, -42, 13, -33);
     c.lineTo(-8, -29);
     c.closePath();
-    forme(c, cheveux, ENCRE, 2);
+    forme(c, sombre ? NOIR : '#71371e', ENCRE, 2);
+
     const tissu = sombre ? NOIR : '#ff3925';
     triangle(c, -11, -34, -34, -39 + onde, -23, -32 + onde,
       tissu, ENCRE, 1.5);
@@ -1830,18 +1345,14 @@
       tissu, ENCRE, 1.5);
     boite(c, -14, -37, 28, 7, 3, tissu, ENCRE, 1.8);
     rond(c, -13, -33, 4, tissu, ENCRE, 1.5);
-    if (renforce && !sombre) {
-      boite(c, -5, -38, 13, 8, 2, ACIER, ENCRE, 1.4);
-      vis(c, -2, -34, 1.2);
-      vis(c, 5, -34, 1.2);
-    }
+
     if (surpris || ravi || sombre) {
       visage(c, false, ravi, sombre, cligne, surpris, t);
     } else {
       for (let j = 0; j < 2; j++) {
         const x = j ? 8 : -1;
         ovale(c, x, -25, 4.7, j ? 5.4 : 6.1, BLANC, ENCRE, 1.4);
-        rond(c, x + 1.6, -25 + SIN(t * 25 + j) * 0.65, 1.4, NOIR);
+        rond(c, x + 1.6, -25 + SIN(t * 25 + j) * 0.65, 1.5, NOIR);
         ligne(c, x - 4, -31 + j * 2, x + 3, -29 - j * 2, ENCRE, 2);
       }
       c.beginPath();
@@ -1854,28 +1365,23 @@
     c.restore();
   }
 
-  function bosse(c, x, y, s) {
-    c.save();
-    c.translate(x, y);
-    c.scale(s, s);
-    ovale(c, 0, 0, 5, 3.5, '#42636d');
-    c.beginPath();
-    c.moveTo(-5, 0);
-    c.quadraticCurveTo(-1, 5, 5, 1);
-    forme(c, null, '#d9eeee', 1.5);
-    ligne(c, -3, -3, 0, 0, ENCRE, 1.4);
-    ligne(c, 0, 0, -1, 2, ENCRE, 1.4);
-    ligne(c, 0, 0, 4, -2, ENCRE, 1.4);
-    c.restore();
+  function bosse(c, x, y) {
+    ovale(c, x, y, 5, 3.5, '#42636d');
+    ligne(c, x - 3, y - 3, x, y, ENCRE, 1.4);
+    ligne(c, x, y, x - 1, y + 2, ENCRE, 1.4);
+    ligne(c, x, y, x + 4, y - 2, ENCRE, 1.4);
+    ligne(c, x - 3, y + 3, x + 3, y + 3, '#d9eeee', 1.3);
   }
 
-  function costaud(c, renforce, sombre, ravi, cligne, surpris, t, pertes) {
+  function costaud(c, sombre, ravi, cligne, surpris, t, pertes) {
     const acier = sombre ? NOIR : '#98b7c5';
     const ombre = sombre ? NOIR : '#496e82';
+
     boite(c, -18, -32, 37, 24, 8, ombre, ENCRE, 2.5);
     boite(c, -15, -31, 30, 18, 7, acier, ENCRE, 2);
     boite(c, -16, -15, 32, 6, 2, ombre, ENCRE, 1.8);
     boite(c, -4, -15, 9, 6, 1.5, sombre ? NOIR : OR, ENCRE, 1.5);
+
     for (let d = -1; d <= 1; d += 2) {
       const x = d * 17;
       boite(c, x - 8, -32, 16, 17, 6, acier, ENCRE, 2.4);
@@ -1885,25 +1391,22 @@
         vis(c, x, -24, 1.8);
       }
     }
+
     if (!sombre) {
       ligne(c, -11, -26, -4, -26, '#e0f2ed', 2.5);
-      ligne(c, 0, -26, 0, -17, '#668b9a', 1.5);
       triangle(c, -5, -24, 5, -24, 0, -18, '#638b9c', ENCRE, 1);
       if (pertes > 0) {
-        bosse(c, -16, -26, 1.15);
-        bosse(c, 6, -20, 0.85);
+        bosse(c, -16, -26);
+        bosse(c, 6, -20);
       }
     }
+
     c.save();
     c.translate(1, -15);
-    c.scale(0.72, 0.72);
+    c.scale(0.76, 0.76);
     rond(c, 0, -26, 14, sombre ? NOIR : PEAU, ENCRE, 2.4);
     boite(c, -14, -43, 28, 14, 7, ombre, ENCRE, 2.4);
     boite(c, -15, -34, 31, 6, 2.5, acier, ENCRE, 2);
-    if (renforce && !sombre) {
-      boite(c, -4, -45, 8, 15, 2, OR, ENCRE, 1.8);
-      boite(c, -16, -35, 33, 5, 2, OR, ENCRE, 1.5);
-    }
     visage(c, false, ravi, sombre, cligne, surpris, t);
     if (!sombre && !surpris) {
       ligne(c, -6, -30, 1, -28, ENCRE, 2.4);
@@ -1912,60 +1415,42 @@
     c.restore();
   }
 
-  function protectionEau(c, t) {
-    c.save();
-    c.globalAlpha *= 0.26;
-    ovale(c, 0, -23, 23, 27, EAU);
-    c.restore();
-    c.save();
-    c.globalAlpha *= 0.95;
-    c.beginPath();
-    c.arc(0, -23, 23, PI * 0.94, PI * 1.89);
-    forme(c, null, '#b5f9f4', 3);
-    for (let j = 0; j < 5; j++) {
-      const a = j * TAU / 5 + t * 5;
-      ovale(c, COS(a) * 24, -23 + SIN(a) * 25, 1.8, 3, EAU);
-    }
-    c.restore();
-  }
-
   function brasAffoles(c, h, t, reduit) {
     const fort = h.type === 'costaud';
     for (let d = -1; d <= 1; d += 2) {
-      const a = reduit ? 0.65 : 0.6 + SIN(t * 32 + d * 1.2) * 0.85;
+      const a = reduit ? 0.75 : 0.7 + SIN(t * 34 + d * 1.2) * 0.95;
       const x = d * (fort ? 18 : 10);
       const xx = x + d * COS(a) * 15;
-      const yy = -20 - SIN(a) * 17;
+      const yy = -20 - SIN(a) * 18;
       ligne(c, x, -18, xx, yy, ENCRE, fort ? 10 : 7);
       ligne(c, x, -18, xx, yy, fort ? ACIER : '#55868a', fort ? 6 : 4);
       rond(c, xx, yy, fort ? 5.5 : 4.5, fort ? ACIER : PEAU, ENCRE, 1.6);
     }
   }
 
-  function bonhomme(c, p, h, fx, v, t, course, doute, ravi,
-                    sombre, surpris, esquive, porte, assis = false, chute = false) {
-    const M = racine.Mechant;
-    const savoir = h.etat === 'mort' ? v.savoirMort : null;
-    const ressort = (savoir ? savoir.pics : M.niveau(p, 'pics')) >= 2;
-    const renforce = (savoir ? savoir.presse : M.niveau(p, 'presse')) >= 2;
-    const mouillee = (savoir ? savoir.feu : M.niveau(p, 'feu')) >= 2;
+  function bonhomme(c, h, fx, v, t, course, ravi, sombre, surpris,
+                    porte, assis, chute, basGlu) {
     const type = h.type;
     const peur = type === 'trouillard';
     const rapide = type === 'fonceur';
     const fort = type === 'costaud';
-    const pas = t * (14 + MIN(5, p.morts * 0.2)) *
-      (rapide ? 1.35 : fort ? 0.8 : 1) + v.phase;
+    const bleu = type === 'naif' && h.id % 5 === 0;
+    const colle = h.etat === 'marche' && h.colle > 0;
+    const doute = h.etat === 'marche' && h.pause > 0;
+    const pas = t * (rapide ? 19 : fort ? 11 : 14) *
+      (colle ? 0.42 : 1) + v.phase;
     const onde = SIN(pas) * (course ? 2 : 0.6);
     const bal = SIN(pas) * course;
     const cligne = sombre
       ? (h.t > 0.18 && h.t < 0.28) || (h.t > 0.46 && h.t < 0.54)
       : !surpris && !doute && (t + v.phase) % 3.7 < 0.085;
-    if (type === 'naif' || mouillee) cape(c, onde, mouillee, sombre);
+
+    if (type === 'naif') cape(c, onde, bleu, sombre);
 
     if (!porte && !peur && !chute && !assis) {
       c.save();
-      if (fort) c.translate(8, -1);
-      if (rapide) c.rotate(0.38);
+      if (fort) c.translate(7, -1);
+      if (rapide) c.rotate(0.32);
       epee(c, pas, course, sombre);
       c.restore();
     }
@@ -1975,17 +1460,19 @@
       let x = j * ecart + bal * j * (rapide ? 7 : 4);
       let y = -MAX(0, j * COS(pas)) * (rapide ? 6 : 4) * course;
       const couleur = sombre ? NOIR : fort ? '#557b8b' : '#386468';
+
       if (assis) {
         x = j * (fort ? 17 : 13) + 4;
         y = -7;
       } else if (chute) {
         x += j * 6;
         y -= 3 + j * SIN(t * 24) * 3;
-      } else if (h.colle > 0 && h.etat === 'marche') {
-        y -= MAX(0, j * SIN(pas)) * 5;
+      } else if (colle) {
+        y -= MAX(0, j * SIN(pas)) * 7;
       }
+
       if (peur && !assis) {
-        const tremble = fx.reduit ? 0 : SIN(t * 38 + j) * 2.1;
+        const tremble = fx.reduit ? 0 : SIN(t * 38 + j) * 2;
         const genou = j * 4 + tremble + 1.5;
         ligne(c, j * 3, -16, genou, -9, couleur, 3);
         ligne(c, genou, -9, x, y - 5, couleur, 3);
@@ -1994,36 +1481,32 @@
         ligne(c, j * (fort ? 9 : 4), -12, x, y - 5, couleur, fort ? 8 : 5);
       }
 
-      if (h.colle > 0 && h.etat === 'marche' && !assis) {
-        const bas = -v.decalage + 2;
+      if (colle && !assis) {
         c.beginPath();
-        c.moveTo(x - 3, y - 2);
-        c.quadraticCurveTo(x - 5, (y + bas) / 2, x - 9, bas);
-        c.lineTo(x + 2, bas);
-        c.quadraticCurveTo(x, (y + bas) / 2, x + 3, y - 2);
+        c.moveTo(x - 4, y - 2);
+        c.quadraticCurveTo(x - 5, (y + basGlu) / 2, x - 11, basGlu);
+        c.lineTo(x + 2, basGlu);
+        c.quadraticCurveTo(x - 1, (y + basGlu) / 2, x + 3, y - 2);
         forme(c, GLU, GLU_F, 1);
-        ligne(c, x + 4, y - 1, x + 1, bas, '#caff67', 1.5);
-        ovale(c, x - 5, bas, 7, 2.4, GLU);
+        ligne(c, x + 4, y - 2, x, basGlu, '#dfff83', 1.6);
+        ovale(c, x - 5, basGlu, 7, 2.4, GLU);
       }
-      botte(c, x, y, ressort, sombre,
-        esquive && v.esquive === 'pics' ? 1 : ABS(bal) * 0.3);
+
+      boite(c, x - 4, y - 6, 11, 6, 2.5,
+        sombre ? NOIR : '#a35530', ENCRE, 1.8);
+      if (!sombre) ligne(c, x - 2, y - 1, x + 5, y - 1, '#e69949', 1.2);
     }
 
-    if (peur) {
-      trouillard(c, renforce, sombre, ravi, cligne, surpris, t, fx.reduit);
-    } else if (rapide) {
-      fonceur(c, renforce, sombre, ravi, cligne, surpris, t, onde);
-    } else if (fort) {
-      costaud(c, renforce, sombre, ravi, cligne, surpris, t, h.pvMax - h.pv);
-    } else {
-      corpsNaif(c, renforce, sombre, onde, doute, ravi, cligne, surpris, t);
-    }
+    if (peur) trouillard(c, sombre, ravi, cligne, surpris, t, fx.reduit);
+    else if (rapide) fonceur(c, sombre, ravi, cligne, surpris, t, onde);
+    else if (fort) costaud(c, sombre, ravi, cligne, surpris, t, h.pvMax - h.pv);
+    else naif(c, bleu, sombre, onde, doute, ravi, cligne, surpris, t);
 
     if (chute) {
       brasAffoles(c, h, t, fx.reduit);
     } else if (porte) {
-      coffre(c, 13, -9, 0.88, t);
-      rond(c, 5, -15, 4, PEAU, ENCRE, 1.8);
+      coffre(c, 12, -8, 0.96, t);
+      rond(c, 4, -15, 4, PEAU, ENCRE, 1.8);
       rond(c, 22, -15, 4, PEAU, ENCRE, 1.8);
     } else if (peur && !assis) {
       bouclier(c, sombre, t, fx.reduit);
@@ -2031,20 +1514,20 @@
       rond(c, fort ? 18 : 10, -15, fort ? 5 : 4,
         sombre ? NOIR : fort ? ACIER : PEAU, ENCRE, 1.7);
     }
-    if (!sombre && esquive && v.esquive === 'feu') protectionEau(c, t);
   }
 
-  function fantome(c, x, sol, haut, age, t, reduit) {
-    const u = borne((age - 0.52) / 0.88);
+  function fantome(c, x, sol, limite, age, t, reduit) {
+    const u = borne((age - 0.48) / 0.72);
     if (u <= 0 || u >= 1) return;
-    const hauteur = MAX(0, MIN(101, sol - haut - 45));
-    const y = sol - 24 - hauteur * doux(u);
-    const xx = x + (reduit ? 0 : SIN(u * 7) * 9);
+    const hauteur = MAX(0, MIN(105, sol - limite - 45));
+    const y = sol - 23 - hauteur * doux(u);
+
     c.save();
-    c.translate(xx, y);
-    c.globalAlpha = MIN(1, u * 6, (1 - u) * 4) * 0.88;
-    const s = 0.65 + 0.35 * doux(u * 4);
+    c.translate(x + (reduit ? 0 : SIN(u * 7) * 8), y);
+    c.globalAlpha = MIN(1, u * 6, (1 - u) * 4) * 0.86;
+    const s = 0.7 + 0.35 * doux(u * 4);
     c.scale(s, s);
+
     c.beginPath();
     c.moveTo(-11, 9);
     c.lineTo(-11, -2);
@@ -2055,6 +1538,7 @@
     c.quadraticCurveTo(-7, 5 + COS(t * 8), -11, 9);
     c.closePath();
     forme(c, '#c6f2dc', '#337b78', 1.8);
+
     ovale(c, -4, -3, 1.8, 2.8, ENCRE);
     ovale(c, 4, -3, 1.8, 2.8, ENCRE);
     ligne(c, -7, -8, -2, -6, ENCRE, 1.6);
@@ -2067,10 +1551,11 @@
     c.restore();
   }
 
-  function tasCendres(c, x, sol, u) {
+  function cendres(c, x, sol, s, age) {
     c.save();
     c.translate(x, sol);
-    c.scale(0.6 + u * 0.4, 0.6 + u * 0.4);
+    c.scale(s, s);
+    c.globalAlpha = borne((1.2 - age) / 0.24);
     ovale(c, 0, -2, 19, 4, '#142526');
     ovale(c, -5, -4, 11, 5, '#394746');
     ovale(c, 5, -5, 8, 6, '#495654');
@@ -2083,281 +1568,219 @@
     c.restore();
   }
 
-  function mort(c, fx, p, h, v, x, sol, haut, t) {
+  function mort(c, fx, h, v, g, s, limite, t) {
     const age = h.t;
-    const d = h.etage % 2 ? -1 : 1;
-    if (h.cause === 'pics') {
+    const x = h.x;
+    const sol = g.sol;
+
+    if (h.cause === 'trappe') {
+      const u = borne(age / 0.53);
+      if (u < 1) {
+        c.save();
+        decoupe(c, 0, limite, 360, sol - limite + 2);
+        c.translate(x, sol + s * (5 * u + 52 * u * u));
+        c.rotate(fx.reduit ? 0 : SIN(u * 12) * 0.13);
+        c.scale(s * (1 - 0.26 * u), s * (1 + 0.08 * SIN(u * PI)));
+        bonhomme(c, h, fx, v, t, 0, false, false, true,
+          false, false, true, 0);
+        c.restore();
+      }
+    } else if (h.cause === 'pics') {
       const u = borne(age / 0.96);
-      const altitude = MAX(0, MIN(79, sol - haut - 60));
-      const y = sol - 23 - 4 * altitude * u * (1 - u);
-      const xx = x + d * 34 * u;
+      const hauteur = MAX(0, MIN(95, sol - limite - 53 * s));
+      const y = sol - 24 * s - 4 * hauteur * u * (1 - u);
+      const xx = x + 33 * u;
+
       if (age < 1.18) {
         c.save();
         c.translate(xx, y);
-        c.rotate(fx.reduit ? 0.35 * SIN(u * PI) : TAU * 1.65 * u);
-        c.scale(d, 1);
-        if (age > 0.96) c.globalAlpha = borne(1 - (age - 0.96) / 0.22);
-        c.translate(0, 23);
-        bonhomme(c, p, h, fx, v, t, 0, false, false, false, true, false, false);
+        c.rotate(fx.reduit ? 0.35 * SIN(u * PI) : TAU * 1.6 * u);
+        c.scale(s, s);
+        c.globalAlpha = borne((1.18 - age) / 0.22);
+        c.translate(0, 24);
+        bonhomme(c, h, fx, v, t, 0, false, false, true,
+          false, false, false, 0);
         c.restore();
       }
+
       if (age < 0.8) {
         for (let j = 0; j < 3; j++) {
           const a = t * 6 + j * TAU / 3;
-          etoile(c, xx + COS(a) * 22, y + SIN(a) * 15, 3.5, OR, a);
+          etoile(c, xx + COS(a) * 25, y + SIN(a) * 17, 4, OR, a);
         }
       }
     } else if (h.cause === 'presse' || h.cause === 'boulet') {
       const roule = h.cause === 'boulet';
       const u = doux((age - (roule ? 0.22 : 0.36)) / 0.48);
       const levee = SIN(u * PI) * (roule ? 8 : 12);
-      if (age < 1.23) {
-        c.save();
-        c.translate(x, sol - 1 - levee);
-        c.rotate(-d * 0.33 * SIN(u * PI));
-        c.scale(d * ((roule ? 1.55 : 1.38) - u * 0.22),
-          (roule ? 0.085 : 0.11) + u * 0.12);
-        c.globalAlpha = borne((1.23 - age) / 0.25);
-        bonhomme(c, p, h, fx, v, t, 0, false, false, false, true, false, false);
-        c.restore();
-        if (age > 0.2 && age < 1.03) {
-          for (let j = -1; j <= 1; j += 2) {
-            ovale(c, x + j * 5, sol - 5 - levee, 4, 2.8, BLANC, ENCRE, 1);
-            rond(c, x + j * 5, sol - 5 - levee, 1.3, NOIR);
-          }
+
+      c.save();
+      c.translate(x, sol - 2 - levee);
+      c.rotate(-0.2 * SIN(u * PI));
+      c.scale(s * ((roule ? 1.38 : 1.27) - u * 0.2),
+        s * ((roule ? 0.09 : 0.12) + u * 0.14));
+      c.globalAlpha = borne((1.2 - age) / 0.25);
+      bonhomme(c, h, fx, v, t, 0, false, false, true,
+        false, false, false, 0);
+      c.restore();
+
+      if (age > 0.2 && age < 1.03) {
+        for (let j = -1; j <= 1; j += 2) {
+          ovale(c, x + j * 6, sol - 7 - levee, 5, 3.3, BLANC, ENCRE, 1);
+          rond(c, x + j * 6, sol - 7 - levee, 1.7, NOIR);
         }
       }
     } else {
-      const u = doux((age - 0.61) / 0.2);
+      const u = doux((age - 0.58) / 0.23);
       if (u < 1) {
         c.save();
         c.translate(x, sol);
-        c.scale(d * (1 + u * 0.22), 1 - u * 0.93);
-        bonhomme(c, p, h, fx, v, t, 0, false, false, true, false, false, false);
+        c.scale(s * (1 + u * 0.22), s * (1 - u * 0.94));
+        bonhomme(c, h, fx, v, t, 0, false, true, false,
+          false, false, false, 0);
         c.restore();
       }
-      if (age > 0.64) tasCendres(c, x, sol, u);
+
+      if (age > 0.64) cendres(c, x, sol, s, age);
       for (let j = 0; j < 3; j++) {
         const a = (age * 1.4 + j / 3) % 1;
         c.save();
         c.globalAlpha = (1 - a) * 0.42;
-        rond(c, x + SIN(a * 6 + j) * 7,
-          sol - (age < 0.68 ? 43 : 10) - a * 31,
+        rond(c, x + SIN(a * 6 + j) * 8,
+          sol - (age < 0.68 ? 40 * s : 10) - a * 30,
           3 + a * 5, '#9baba0');
         c.restore();
       }
     }
-    fantome(c, x, sol, haut, age, t, fx.reduit);
+
+    fantome(c, x, sol, limite, age, t, fx.reduit);
   }
 
   function positionVol(v, h, p) {
-    const u = borne(h.t / 1.6);
-    const depart = v.departVol || placeCoffre(p, p.or);
-    const entree = racine.Mechant.ecran(h.etage, h.x);
-    if (u < 0.24) return entree + (depart - entree) * doux(u / 0.24);
-    if (u < 0.50) return depart - 9 * SIN((u - 0.24) / 0.26 * PI);
-    return depart + (399 - depart) * doux((u - 0.5) / 0.5);
+    const depart = MIN(325, (v.vol || placeCoffre(p.or)) - 12);
+    const u = borne(h.t / 1.16);
+    if (u < 0.2) return h.x + (depart - h.x) * doux(u / 0.2);
+    if (u < 0.43) return depart - 5 * SIN((u - 0.2) / 0.23 * PI);
+    return depart + (420 - depart) * doux((u - 0.43) / 0.57);
   }
 
   function coeur(c, x, y, plein) {
     c.save();
     c.translate(x, y);
     c.beginPath();
-    c.moveTo(0, 4);
-    c.bezierCurveTo(-8, -1, -4, -7, 0, -3);
-    c.bezierCurveTo(4, -7, 8, -1, 0, 4);
+    c.moveTo(0, 5);
+    c.bezierCurveTo(-10, -1, -5, -8, 0, -3);
+    c.bezierCurveTo(5, -8, 10, -1, 0, 5);
     c.closePath();
     forme(c, plein ? '#ff5b43' : '#25484b',
-      plein ? '#ffe4aa' : '#6a8a86', 1);
-    if (plein) rond(c, -1.9, -1.7, 0.9, BLANC);
+      plein ? '#ffe4aa' : '#6a8a86', 1.2);
+    if (plein) rond(c, -2, -2, 1, BLANC);
     c.restore();
   }
 
-  function vies(c, h, x, y, haut) {
-    const n = h.pvMax;
-    if (n <= 1 || x < -5 || x > 365) return;
-    const w = n * 11 + 6;
-    const xx = borne(x, w / 2 + 3, 357 - w / 2);
-    const yy = MAX(haut + 9, y - 55);
-    boite(c, xx - w / 2, yy - 7, w, 14, 7, '#092629', '#547a77', 1.2);
-    for (let j = 0; j < n; j++) {
-      coeur(c, xx + (j - (n - 1) / 2) * 11, yy, j < h.pv);
-    }
-  }
-
-  function vitesse(c, x, y, d, t) {
-    c.save();
-    c.translate(x, y);
-    c.scale(d, 1);
-    for (let j = 0; j < 4; j++) {
-      const u = (t * 5 + j * 0.27) % 1;
-      const yy = -12 - j * 7;
-      const xx = -13 - u * 18;
-      c.globalAlpha = 0.65 * (1 - u);
-      ligne(c, xx, yy, xx - 10 - j * 3, yy + 1,
-        j % 2 ? OR : '#ff8760', j % 2 ? 1.4 : 2.3);
-    }
-    c.restore();
-  }
-
-  function etoilesSonne(c, x, y, t, reduit) {
-    for (let j = 0; j < 3; j++) {
-      const a = j * TAU / 3 + (reduit ? 0 : t * 5);
-      const xx = x + COS(a) * 17;
-      const yy = y + SIN(a) * 5;
-      etoile(c, xx, yy, 5, ENCRE, a);
-      etoile(c, xx, yy, 4.1, j === 1 ? BLANC : OR, a);
-    }
-  }
-
-  function dessinerHeros(c, fx, p, h, g, t) {
+  function heros(c, fx, p, h, g, s, limite, t) {
     const v = aspect(fx, h);
-    const i = h.etage;
-    const sol = g.sol[i];
-    const haut = g.haut + i * g.h;
-    const vol = h.etat === 'vole';
-    const chute = h.etat === 'tombe';
-    const marche = h.etat === 'marche';
-    const assis = marche && h.sonne > 0;
-    const type = h.type;
-    let d = i % 2 ? -1 : 1;
-    let x = racine.Mechant.ecran(i, h.x);
-    let y = sol + (marche ? v.decalage : 0);
-    let sx = 1;
-    let sy = 1;
-    let angle = 0;
 
     if (h.etat === 'mort') {
-      mort(c, fx, p, h, v, x, sol, haut, t);
+      mort(c, fx, h, v, g, s, limite, t);
       return;
     }
 
-    const doute = marche && !assis && h.pause > 0;
-    const touche = marche && h.esquive > 0 && v.blessure;
-    const esquive = marche && !assis && h.esquive > 0 && !touche;
-    const course = (marche && !doute && !assis) || vol ? 1 : 0;
-    const rythme = t * (14 + MIN(5, p.morts * 0.2)) *
-      (type === 'fonceur' ? 1.35 : type === 'costaud' ? 0.8 : 1) + v.phase;
+    const vol = h.etat === 'vole';
+    const assis = !vol && h.sonne > 0;
+    const doute = !vol && !assis && h.pause > 0;
+    const colle = !vol && h.colle > 0;
+    const rapide = h.type === 'fonceur';
+    const fort = h.type === 'costaud';
+    const course = !assis && !doute ? 1 : 0;
+    const rythme = t * (rapide ? 19 : fort ? 11 : 14) *
+      (colle ? 0.42 : 1) + v.phase;
+    const marge = MAX(0, g.sol - limite - 52 * s);
+    const profondeur = vol ? 0 : MIN(v.decalage, marge);
+    const x = vol ? positionVol(v, h, p) : h.x;
+    let y = g.sol - profondeur;
+    let angle = 0;
+    let sx = 1;
+    let sy = 1;
 
-    if (chute) {
-      const u = borne(h.t / 0.45);
-      y = sol + g.h * (0.18 * u + 0.82 * u * u);
-      angle = fx.reduit ? 0 : SIN(u * 10) * 0.15;
-      sx = 1 - SIN(u * PI) * 0.08;
-      sy = 1 + SIN(u * PI) * 0.1;
-    } else if (vol) {
-      x = positionVol(v, h, p);
-      d = h.t < 0.39 ? -1 : 1;
-      y -= 3 * ABS(SIN(rythme));
-      if (h.t > 0.39 && h.t < 0.81) {
-        y -= 13 * SIN((h.t - 0.39) / 0.42 * PI);
+    if (vol) {
+      y -= 2 * ABS(SIN(rythme));
+      if (h.t > 0.2 && h.t < 0.55) {
+        y -= MIN(9, marge) * SIN((h.t - 0.2) / 0.35 * PI);
       }
     } else if (assis) {
-      y += 7;
-      angle = -0.08 + (fx.reduit ? 0 : SIN(t * 6) * 0.035);
-      sy = 0.93 - 0.17 * borne(v.pose / 0.24);
-      sx = 1 + 0.12 * borne(v.pose / 0.24);
-    } else if (doute) {
-      y -= SIN(t * 6) * 0.8;
-      angle = -0.09 + 0.025 * SIN(t * 8);
+      y += 5 * s;
+      angle = -0.09;
+      sy = 0.9 - 0.13 * borne(v.impact / 0.28);
       sx = 1.04;
+    } else if (doute) {
+      y -= SIN(t * 6) * 0.7;
+      angle = -0.085 + 0.02 * SIN(t * 8);
+      sx = 1.03;
       sy = 0.97;
     } else {
-      const colle = h.colle > 0;
-      y -= ABS(SIN(rythme)) * (colle ? 0.6 : type === 'costaud' ? 1.8 : h.elan ? 4 : 2.7);
-      sx = 1 + 0.045 * COS(rythme * 2);
-      sy = 1 - 0.045 * COS(rythme * 2);
-      angle = colle ? -0.11 + 0.07 * SIN(rythme)
-        : type === 'fonceur' ? 0.31
-        : type === 'costaud' ? 0.035
-        : h.elan ? 0.14 : 0.065;
+      y -= ABS(SIN(rythme)) * (colle ? 0.6 : fort ? 1.4 : 2.2);
+      sx = 1 + 0.035 * COS(rythme * 2);
+      sy = 1 - 0.035 * COS(rythme * 2);
+      angle = colle ? -0.09 + 0.04 * SIN(rythme)
+        : rapide ? 0.23 : fort ? 0.025 : 0.045;
     }
 
-    if (esquive) {
-      const u = borne(1 - h.esquive / MAX(0.001, v.dureeEsquive || h.esquive));
-      if (v.esquive === 'presse') {
-        const roule = SIN(PI * u);
-        y -= 4 * roule;
-        angle = fx.reduit ? 0.2 * roule : TAU * doux(u);
-        sy = 1 - 0.39 * roule;
-        sx = 1 + 0.07 * roule;
-      } else if (v.esquive === 'feu') {
-        y -= 13 * SIN(u * PI);
-        angle = -0.12 * SIN(u * PI);
-      } else {
-        const saut = MIN(doux(u / 0.22), doux((1 - u) / 0.22));
-        const hauteur = v.esquive === 'boulet' ? 55
-          : v.esquive === 'trappe' ? 34 : 57;
-        y -= MAX(0, MIN(hauteur, y - haut - 54)) * saut;
-        sy = 1 + 0.11 * SIN(u * TAU);
-        sx = 1 / sy;
-        angle = -0.2 * SIN(u * PI);
-      }
+    if (fx.reduit) {
+      angle *= 0.45;
+      sx = 1;
+      sy = assis ? 0.87 : 1;
     }
 
-    if (touche && !assis) {
-      const age = MAX(0, v.dureeEsquive - h.esquive);
-      const recul = 1 - doux(age / 0.28);
-      angle -= recul * (fx.reduit ? 0.08 : 0.31);
-      y -= recul * (fx.reduit ? 1 : 6);
-      sx += recul * 0.08;
-      sy -= recul * 0.09;
-    }
+    c.save();
+    c.globalAlpha = 0.55;
+    ovale(c, x, g.sol - 1, (fort ? 22 : 14) * s, 3.5, NOIR);
+    c.restore();
 
-    if (!chute) {
+    if (rapide && course && !vol && !fx.reduit && !colle) {
       c.save();
-      c.globalAlpha = 0.5;
-      ovale(c, x, sol - 1,
-        (type === 'costaud' ? 22 : 14) - MIN(6, MAX(0, sol - y) * 0.1),
-        3.3, NOIR);
+      for (let j = 0; j < 3; j++) {
+        const u = (t * 5 + j * 0.27) % 1;
+        const yy = y - (13 + j * 8) * s;
+        const xx = x - (16 + u * 12) * s;
+        c.globalAlpha = 0.7 * (1 - u);
+        ligne(c, xx, yy, xx - 16, yy + 1, j % 2 ? OR : '#ff8760', 2.5);
+      }
       c.restore();
-    }
-    if (type === 'fonceur' && course && !vol && !fx.reduit && h.colle <= 0) {
-      vitesse(c, x, y, d, t);
     }
 
     c.save();
     c.translate(x, y);
-    c.scale(d, 1);
-    if (touche && !fx.reduit) {
-      c.globalAlpha = 0.56 + 0.44 * ABS(SIN(h.esquive * 21));
-    }
-    if (esquive && v.esquive === 'presse') {
-      c.translate(0, -17);
-      c.rotate(angle);
-      c.scale(sx, sy);
-      c.translate(0, 17);
-    } else {
-      c.rotate(angle);
-      c.scale(sx, sy);
-    }
-    bonhomme(c, p, h, fx, v, t, course, doute, vol,
-      false, touche || chute || assis || h.colle > 0,
-      esquive, vol && h.t >= 0.35, assis, chute);
+    c.rotate(angle);
+    c.scale(s * sx, s * sy);
+    bonhomme(c, h, fx, v, t, course, vol, false,
+      assis || colle, vol && h.t >= 0.17, assis, false,
+      (g.sol - y) / (s * sy));
     c.restore();
 
     if (assis) {
-      etoilesSonne(c, x, y - 54, t + v.phase, fx.reduit);
-    } else if (touche) {
-      const r = 3 + SIN(t * 15);
+      const yy = MAX(limite + 7, y - 48 * s);
       for (let j = 0; j < 3; j++) {
-        const a = t * 5 + j * TAU / 3;
-        etoile(c, x + COS(a) * 23, y - 30 + SIN(a) * 14, r, OR, a);
+        const a = j * TAU / 3 + (fx.reduit ? 0 : t * 5);
+        const xx = x + COS(a) * 20;
+        etoile(c, xx, yy + SIN(a) * 4, 5.5, ENCRE, a);
+        etoile(c, xx, yy + SIN(a) * 4, 4.4, j === 1 ? BLANC : OR, a);
       }
     }
 
-    if (!chute && !vol) vies(c, h, x, y - (assis ? 13 : 0), haut);
-    if (doute) {
-      c.save();
-      c.translate(x - d * (type === 'costaud' ? 27 : 20), y - 49 + SIN(t * 5));
-      c.beginPath();
-      c.moveTo(-4, -5);
-      c.bezierCurveTo(-4, -12, 7, -11, 5, -5);
-      c.quadraticCurveTo(4, -3, 0, -2);
-      c.lineTo(0, 0);
-      forme(c, null, OR, 3);
-      rond(c, 0, 4, 1.7, OR);
-      c.restore();
+    if (h.pvMax > 1 && !vol && x > -12 && x < 372) {
+      const xx = borne(x, 18, 342);
+      const yy = MAX(limite + 8, y - (assis ? 58 : 54) * s);
+      if (yy + 7 < y - 43 * s) {
+        boite(c, xx - 17, yy - 7, 34, 15, 7, '#092629', '#547a77', 1.2);
+        coeur(c, xx - 7, yy, h.pv >= 1);
+        coeur(c, xx + 7, yy, h.pv >= 2);
+      } else {
+        const cy = y - 16 * s;
+        boite(c, xx - 14, cy - 6, 28, 13, 6, ENCRE);
+        coeur(c, xx - 6, cy, h.pv >= 1);
+        coeur(c, xx + 6, cy, h.pv >= 2);
+      }
     }
   }
 
@@ -2366,11 +1789,11 @@
     for (const q of fx.particules) {
       if (q.vie <= 0) continue;
       const k = borne(q.vie / q.duree);
-      const y = q.i < 0 ? g.haut + q.y * g.h * 3 : g.sol[q.i] + q.y;
-      if (q.i >= 0 &&
-          (y < g.haut + 1 + q.i * g.h || y > g.sol[q.i] + 8)) continue;
+      const y = q.type === 3 ? g.haut + q.y * (g.sol - g.haut) : g.sol + q.y;
+      if (y < g.haut || y > g.sol + 3) continue;
+
       if (q.type === 0) {
-        c.globalAlpha = k * 0.46;
+        c.globalAlpha = k * 0.43;
         rond(c, q.x, y, q.r * (1.6 - k), q.couleur);
       } else if (q.type === 1) {
         c.globalAlpha = MIN(1, k * 3);
@@ -2379,347 +1802,398 @@
       } else if (q.type === 2) {
         c.globalAlpha = MIN(1, k * 3);
         etoile(c, q.x, y, q.r * (0.7 + k), q.couleur, q.a);
-      } else if (q.type === 3) {
-        c.save();
-        c.globalAlpha = MIN(1, k * 4);
-        c.translate(q.x, y);
-        c.rotate(q.a);
-        const r = q.r;
-        c.beginPath();
-        c.moveTo(-r, -r * 0.5);
-        c.lineTo(r * 0.5, -r);
-        c.lineTo(r, r * 0.5);
-        c.lineTo(-r * 0.4, r);
-        c.closePath();
-        forme(c, q.couleur, ENCRE, 1.2);
-        ligne(c, -r * 0.6, -r * 0.3, r * 0.2, -r * 0.6, BLANC, 1);
-        c.restore();
       } else {
         c.save();
         c.globalAlpha = MIN(1, k * 4);
         c.translate(q.x + SIN(q.a) * 5, y);
         c.rotate(q.a);
         const w = q.r * (0.4 + ABS(COS(q.a)));
-        boite(c, -w * 0.5, -q.r, w, q.r * 2, 1, q.couleur);
+        rect(c, -w * 0.5, -q.r, w, q.r * 2, q.couleur);
         c.restore();
       }
     }
     c.restore();
   }
 
-  function celebration(c, fx, m, i, g, W) {
-    const age = m.age;
-    const sortie = doux((0.88 - age) / 0.16);
-    const entree = doux(age / 0.09);
-    const largeur = m.n >= 4 ? 221 : 192;
-    const x = borne(m.x, largeur * 0.58, W - largeur * 0.58);
-    const haut = g.haut + i * g.h;
-    const y = g.sol[i] - MIN(82, (g.sol[i] - haut) * 0.55);
-    const s = fx.reduit ? 1
-      : 0.65 + 0.35 * entree + 0.17 * SIN(age * 19) * (1 - doux(age / 0.45));
+  // Les six pictogrammes utilisent une silhouette commune de 40 unités.
+
+  function icone(c, type, x, y, s, couleur, fond) {
     c.save();
-    c.translate(x, y - (fx.reduit ? 0 : age * 10));
-    c.rotate(fx.reduit ? 0 : -0.07 + SIN(age * 15) * 0.025);
+    c.translate(x, y);
     c.scale(s, s);
-    c.globalAlpha = sortie * (fx.reduit ? 1 : MAX(0.15, entree));
 
-    for (let j = 0; j < 14; j++) {
-      const a = j * TAU / 14 + (fx.reduit ? 0 : age * 0.27);
-      const r = 1 + (fx.reduit ? 0 : SIN(age * 8 + j) * 0.09);
-      const xx = COS(a) * largeur * 0.51 * r;
-      const yy = SIN(a) * 34 * r;
-      etoile(c, xx, yy, 6.5 + 2 * SIN(j + age * 9), ENCRE, a);
-      etoile(c, xx, yy, 5 + 2 * SIN(j + age * 9),
-        j % 3 ? OR : BLANC, a);
-    }
+    switch (type) {
+      case 'pics':
+        for (let j = -1; j <= 1; j++) {
+          const xx = j * 13;
+          triangle(c, xx - 6, 12, xx, j ? -11 : -18,
+            xx + 6, 12, couleur, couleur, 1.6);
+        }
+        boite(c, -21, 12, 42, 6, 2, couleur);
+        break;
 
-    c.beginPath();
-    for (let j = 0; j < 32; j++) {
-      const a = j * TAU / 32;
-      const r = j % 2 ? 0.79 : 1;
-      const xx = COS(a) * largeur * 0.49 * r;
-      const yy = SIN(a) * 29 * r;
-      if (!j) c.moveTo(xx, yy);
-      else c.lineTo(xx, yy);
+      case 'presse':
+        boite(c, -5, -20, 10, 10, 1, couleur);
+        boite(c, -20, -12, 40, 15, 3, couleur);
+        ligne(c, -11, -7, -5, -4, fond, 2.5);
+        ligne(c, 11, -7, 5, -4, fond, 2.5);
+        for (let j = -1; j <= 1; j++) {
+          triangle(c, j * 12 - 5, 2, j * 12 + 5, 2, j * 12, 9, couleur);
+        }
+        boite(c, -20, 13, 40, 5, 2, couleur);
+        break;
+
+      case 'feu':
+        c.beginPath();
+        c.moveTo(-2, 19);
+        c.bezierCurveTo(-22, 17, -20, 0, -11, -10);
+        c.quadraticCurveTo(-11, -1, -5, 0);
+        c.quadraticCurveTo(2, -8, -1, -21);
+        c.quadraticCurveTo(14, -12, 12, 0);
+        c.lineTo(17, -5);
+        c.bezierCurveTo(23, 10, 13, 20, -2, 19);
+        c.closePath();
+        forme(c, couleur);
+        c.beginPath();
+        c.moveTo(-2, 15);
+        c.quadraticCurveTo(-10, 10, -3, 2);
+        c.lineTo(0, 6);
+        c.lineTo(4, -2);
+        c.quadraticCurveTo(12, 14, -2, 15);
+        forme(c, fond);
+        break;
+
+      case 'trappe':
+        ligne(c, -21, -10, -15, -10, couleur, 5);
+        ligne(c, 21, -10, 15, -10, couleur, 5);
+        ligne(c, -15, -10, -9, 9, couleur, 5);
+        ligne(c, 15, -10, 9, 9, couleur, 5);
+        rond(c, -15, -10, 4, couleur);
+        rond(c, 15, -10, 4, couleur);
+        ligne(c, 0, -18, 0, 11, couleur, 4);
+        triangle(c, -7, 7, 7, 7, 0, 18, couleur);
+        break;
+
+      case 'colle':
+        c.beginPath();
+        c.moveTo(-17, -13);
+        c.quadraticCurveTo(-13, -19, -6, -15);
+        c.quadraticCurveTo(2, -21, 8, -15);
+        c.quadraticCurveTo(18, -17, 19, -9);
+        c.lineTo(19, -4);
+        c.quadraticCurveTo(19, 2, 13, 1);
+        c.lineTo(13, 8);
+        c.quadraticCurveTo(13, 15, 8, 15);
+        c.quadraticCurveTo(3, 15, 3, 8);
+        c.lineTo(3, 1);
+        c.quadraticCurveTo(-1, -3, -4, 1);
+        c.lineTo(-4, 13);
+        c.quadraticCurveTo(-4, 20, -10, 19);
+        c.quadraticCurveTo(-15, 18, -15, 12);
+        c.lineTo(-15, 0);
+        c.quadraticCurveTo(-22, -4, -17, -13);
+        c.closePath();
+        forme(c, couleur);
+        ovale(c, -8, -9, 5, 2.3, fond);
+        rond(c, 16, 15, 3, couleur);
+        break;
+
+      case 'boulet':
+        rond(c, 4, 0, 17, couleur);
+        c.beginPath();
+        c.arc(4, 0, 11, PI * 1.12, PI * 1.56);
+        forme(c, null, fond, 3);
+        rond(c, 10, 6, 2.5, fond);
+        ligne(c, -22, -8, -15, -8, couleur, 3);
+        ligne(c, -25, 0, -17, 0, couleur, 3);
+        ligne(c, -22, 8, -15, 8, couleur, 3);
+        break;
     }
-    c.closePath();
-    forme(c, '#e94629', ENCRE, 3.5);
-    c.font = '900 35px Fredoka, sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.lineJoin = 'round';
-    c.lineWidth = 7;
-    c.strokeStyle = ENCRE;
-    c.strokeText(m.texte, 0, 3, largeur - 13);
-    c.fillStyle = '#a64c20';
-    c.fillText(m.texte, 0, 3, largeur - 13);
-    c.lineWidth = 5;
-    c.strokeText(m.texte, 0, -1, largeur - 13);
-    c.fillStyle = OR;
-    c.fillText(m.texte, 0, -1, largeur - 13);
-    etoile(c, -largeur * 0.39, -15, 6, BLANC, age);
-    etoile(c, largeur * 0.37, 13, 5, BLANC, -age);
     c.restore();
   }
 
-  // Les zones occupées sont exprimées dans le même repère que le dessin.
-  // Une bulle sans place libre reste invisible.
-  function obstacles(fx, p, g) {
-    const zones = [];
+  function commande(c, fx, P, k, g, H, t) {
     const M = racine.Mechant;
-    for (const P of p.pieges) {
-      const haut = g.haut + P.etage * g.h;
-      const sol = g.sol[P.etage];
-      const gauche = P.x - P.l / 2;
-      const droite = P.x + P.l / 2;
-      const tem = borne(P.x, 33, 327);
-      zones.push([tem - 34, haut + 5, tem + 34, haut + 31]);
-      zones.push([gauche - 3, sol - 14, droite + 3, sol + 18]);
-      if (P.type === 'presse') {
-        zones.push([gauche - 3, haut, droite + 3, basPresse(P, haut, sol) + 4]);
-      } else if (P.type === 'feu') {
-        const y = sol - MIN(67, (sol - haut) * 0.49);
-        zones.push([droite - 12, y - 32, droite + 59, y + 30]);
-        if (actif(P)) zones.push([gauche - 3, y - 6, droite + 3, sol]);
-      } else if (P.type === 'colle') {
-        const y = hauteurGrenouille(haut, sol);
-        zones.push([P.x - 33, y - 26, P.x + 33, y + 21]);
-        if (phase(P) === 1 || actif(P)) {
-          zones.push([P.x - 13, y, P.x + 13, sol]);
-          zones.push([gauche - 3, sol - 23, droite + 3, sol]);
-        }
-      } else if (P.type === 'boulet') {
-        zones.push([P.x - 30, sol - 63, P.x + 30, sol]);
-        const b = M.boulet(P);
-        if (b != null) {
-          const x = M.ecran(P.etage, b);
-          zones.push([x - M.RAYON - 3, sol - 2 * M.RAYON - 3,
-            x + M.RAYON + 3, sol]);
-        }
-      } else if (P.type === 'pics' && phase(P) !== 0) {
-        zones.push([gauche - 3, sol - 48, droite + 3, sol]);
-      } else if (P.type === 'trappe') {
-        zones.push([gauche - 3, sol - 5, droite + 3, sol + 42]);
-      }
-    }
+    const v = fx.pieges[k];
+    const pret = M.pret(P);
+    const jauge = borne(M.jauge(P));
+    const petit = H < 480;
+    const x = k ? 185 : 10;
+    const w = 165;
+    const h = H - g.boutons - 19;
+    const centre = x + w / 2;
+    const appui = v.appui > 0 ? SIN(PI * v.appui / 0.19) : 0;
+    const pulse = pret && !fx.reduit ? (1 + SIN(t * 4.5)) * 0.5 : 0;
+    const y = g.boutons + 7 + appui * 5;
+    const bonus = pret && v.pret > 0;
+    const couleur = pret ? BRUN : '#d6f1e7';
+    const fond = pret ? CORAIL : '#123d42';
 
-    zones.push([265, g.sol[2] - 33, 355, g.sol[2] + 3]);
-    for (const h of p.heros) {
-      const v = aspect(fx, h);
-      const sol = g.sol[h.etage];
-      const haut = g.haut + h.etage * g.h;
-      let x = M.ecran(h.etage, h.x);
-      let y = sol + v.decalage;
-      if (h.etat === 'vole') {
-        x = positionVol(v, h, p);
-        zones.push([x - 44, sol - 76, x + 44, sol + 5]);
-      } else if (h.etat === 'tombe') {
-        const u = borne(h.t / 0.45);
-        y = sol + g.h * (0.18 * u + 0.82 * u * u);
-        zones.push([x - 42, y - 64, x + 42, y + 10]);
-      } else if (h.etat === 'mort') {
-        zones.push([x - 55, haut, x + 55, sol + 5]);
-        if (h.cause === 'pics') {
-          const xx = x + (h.etage % 2 ? -34 : 34) * borne(h.t / 0.96);
-          zones.push([xx - 43, haut, xx + 43, sol + 5]);
-        }
-      } else {
-        const marge = h.esquive > 0 ? 127 : h.pvMax > 1 ? 78 : 66;
-        zones.push([x - 49, y - marge, x + 49, sol + 6]);
-      }
-    }
-    return zones;
-  }
-
-  function lignesBulle(c, b, limite) {
-    if (b.mesures[limite]) return b.mesures[limite];
-    const mots = b.texte.split(' ');
-    const lignes = [];
-    let courante = '';
-    let largeur = 0;
-    for (const mot of mots) {
-      const essai = courante ? courante + ' ' + mot : mot;
-      if (courante && c.measureText(essai).width > limite - 18) {
-        lignes.push(courante);
-        courante = mot;
-      } else {
-        courante = essai;
-      }
-    }
-    if (courante) lignes.push(courante);
-    for (const l of lignes) largeur = MAX(largeur, c.measureText(l).width);
-    const resultat = {
-      lignes,
-      w: MIN(limite, MAX(43, Math.ceil(largeur) + 18)),
-      h: lignes.length * 16 + 10
-    };
-    b.mesures[limite] = resultat;
-    return resultat;
-  }
-
-  function placerBulle(c, b, i, ancre, zones, g, W) {
-    const haut = g.haut + i * g.h;
-    const sol = g.sol[i];
-    let meilleur = null;
-    let score = Infinity;
-    for (const limite of [174, 138, 108, 84]) {
-      const taille = lignesBulle(c, b, limite);
-      if (taille.lignes.length > 3) continue;
-      const w = taille.w;
-      const h = taille.h;
-      for (let y = haut + 5; y + h + 11 < sol; y += 8) {
-        // Recherche des intervalles horizontaux libres sur toute la
-        // hauteur de la bulle, pointe et contour compris.
-        let x = 5;
-        while (x + w <= W - 5) {
-          let prochain = W - 5;
-          let fin = x;
-          for (const z of zones) {
-            if (z[3] < y - 3 || z[1] > y + h + 10) continue;
-            if (z[2] <= x - 3) continue;
-            if (z[0] <= x + 3) fin = MAX(fin, z[2] + 4);
-            else prochain = MIN(prochain, z[0] - 4);
-          }
-          if (fin > x) {
-            x = fin;
-            continue;
-          }
-          if (prochain - x >= w) {
-            const xx = borne(ancre - w / 2, x, prochain - w);
-            const cout = ABS(xx + w / 2 - ancre) * 0.45 +
-              (y - haut) * 0.35 + taille.lignes.length * 12;
-            if (cout < score) {
-              score = cout;
-              meilleur = { x: xx, y, w, h, lignes: taille.lignes };
-            }
-          }
-          if (prochain >= W - 5) break;
-          x = prochain + 5;
-        }
-      }
-    }
-    return meilleur;
-  }
-
-  function bulles(c, fx, p, g, W) {
-    if (!fx.bulles.some(Boolean)) return;
-    const zones = obstacles(fx, p, g);
     c.save();
-    c.font = POLICE;
+    boite(c, x, g.boutons + 13, w, h, 17,
+      pret ? '#9c301d' : '#06191b', NOIR, 2);
+
+    if (bonus) {
+      boite(c, x - 3, y - 3, w + 6, h + 6, 20, OR, BLANC, 2);
+    }
+
+    boite(c, x, y, w, h, 17, fond,
+      bonus ? BLANC : pret ? '#ff9862' : '#306165', 2.5);
+
+    if (!pret) {
+      c.save();
+      cheminBoite(c, x + 1, y + 1, w - 2, h - 2, 16);
+      c.clip();
+      const rempli = (w - 2) * jauge;
+      rect(c, x + 1, y + 1, rempli, h - 2, '#247b78');
+      if (rempli > 3 && rempli < w - 3) {
+        rect(c, x + rempli - 1, y + 1, 2, h - 2, '#66b6a4');
+      }
+      c.restore();
+    } else {
+      c.save();
+      c.globalAlpha = 0.28 + pulse * 0.22;
+      ligne(c, x + 18, y + 5, x + w - 18, y + 5, '#ffcf8e', 3);
+      c.restore();
+    }
+
+    const iconeY = y + h * (bonus ? 0.31 : 0.37);
+    const taille = (petit ? 0.9 : 1.18) *
+      (bonus ? 0.81 : 1) * (1 + pulse * 0.045);
+
+    icone(c, P.type, centre, iconeY, taille, couleur,
+      pret ? CORAIL : '#17494b');
+
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = couleur;
+    c.font = '900 ' + (petit ? 19 : 23) + 'px Fredoka, sans-serif';
+    c.fillText(M.TYPES[P.type].nom, centre,
+      y + h * (bonus ? 0.62 : 0.77), w - 18);
+
+    if (bonus) {
+      const yy = y + h * 0.85;
+      boite(c, centre - 42, yy - 10, 84, 20, 9, OR, BRUN, 1.6);
+      c.fillStyle = BRUN;
+      c.font = '900 15px Fredoka, sans-serif';
+      c.fillText('PRÊT !', centre, yy + 0.5, 75);
+      for (let d = -1; d <= 1; d += 2) {
+        etoile(c, centre + d * 57, yy, 5 + pulse, BLANC, t * 0.7);
+      }
+    } else if (v.bonus && !pret) {
+      // La recharge accélérée reste visible jusqu'au véritable retour à prêt.
+      for (let d = -1; d <= 1; d += 2) {
+        etoile(c, centre + d * 57, iconeY, 6, OR, t);
+      }
+    }
+
+    c.restore();
+  }
+
+  function disposition(g, H, fx) {
+    const petit = H < 480;
+    const normale = petit ? 1.21 : 1.61;
+    const disponible = g.sol - 122;
+    let limite = g.haut;
+    let taille = normale;
+    let annonce = null;
+
+    if (fx.multi) {
+      const hauteur = borne(disponible * 0.32, 20, 55);
+      const y = 122 + hauteur / 2;
+      limite = 122 + hauteur + 3;
+      taille = MIN(normale, MAX(0.65, (g.sol - limite - 2) / 52));
+      annonce = { y, hauteur };
+    }
+
+    return { taille, limite, annonce };
+  }
+
+  function celebration(c, fx, m, annonce) {
+    const age = m.age;
+    const compact = annonce.hauteur < 33;
+    const taille = MIN(40, annonce.hauteur * 0.76);
+    const largeur = compact ? 213 : m.n >= 4 ? 277 : 243;
+    const x = borne(m.x, largeur / 2 + 9, 351 - largeur / 2);
+    const y = annonce.y;
+    const entree = doux(age / 0.08);
+    const sortie = doux((1.08 - age) / 0.19);
+    const rebond = fx.reduit ? 1 :
+      0.86 + entree * 0.14 + SIN(age * 19) * 0.07 * (1 - doux(age / 0.4));
+
+    c.save();
+    decoupe(c, 0, 121, 360, annonce.hauteur + 2);
+    c.translate(x, y);
+    c.scale(rebond, rebond);
+    c.globalAlpha = sortie * (fx.reduit ? 1 : MAX(0.25, entree));
+
+    const rayon = annonce.hauteur * 0.47;
+    c.beginPath();
+    for (let j = 0; j < 32; j++) {
+      const a = j * TAU / 32;
+      const r = j % 2 ? 0.86 : 1;
+      const xx = COS(a) * largeur * 0.49 * r;
+      const yy = SIN(a) * rayon * r;
+      if (j) c.lineTo(xx, yy);
+      else c.moveTo(xx, yy);
+    }
+    c.closePath();
+    forme(c, '#e94629', ENCRE, compact ? 1.5 : 3);
+
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = '900 ' + taille + 'px Fredoka, sans-serif';
+    c.lineWidth = compact ? 3 : 6;
+    c.strokeStyle = ENCRE;
+    c.strokeText(m.texte, 0, 1, largeur - 28);
+    c.fillStyle = OR;
+    c.fillText(m.texte, 0, 1, largeur - 28);
+
+    for (let d = -1; d <= 1; d += 2) {
+      etoile(c, d * largeur * 0.465, -2,
+        compact ? 4 : 7, BLANC, age * 3);
+    }
+    c.restore();
+  }
+
+  function bulle(c, fx, p, g, s) {
+    const b = fx.bulle;
+    if (!b || b.age < 0 || fx.multi) return;
+
+    const h = p.heros.find(o => o.id === b.id);
+    if (!h) return;
+
+    const y = 126;
+    const bas = y + 38;
+    const sommetHeros = g.sol - 56 * s - 29;
+    if (bas + 8 >= sommetHeros) return;
+
+    // La place est réservée au-dessus de tous les mécanismes.
+    for (const P of p.pieges) {
+      if (P.type === 'presse' && bas + 6 >= MAX(g.haut, g.sol - 160 * (s / 1.61))) {
+        return;
+      }
+      if ((P.type === 'colle' || P.type === 'feu') &&
+          bas + 6 >= g.sol - 126 * (s / 1.61)) return;
+      if (P.type === 'boulet' && bas + 6 >= g.sol - 108) return;
+    }
+    for (const o of p.heros) {
+      if (o.etat === 'mort' && (o.cause === 'pics' || o.t > 0.45) &&
+          bas + 6 >= g.sol - 153) return;
+    }
+
+    c.save();
+    c.font = '700 15px Fredoka, sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
 
-    for (let i = 0; i < 3; i++) {
-      const b = fx.bulles[i];
-      if (!b || b.age < 0 || b.age >= b.duree || fx.multiples[i]) continue;
-      const h = p.heros.find(o => o.id === b.id);
-      if (!h || h.etage !== i) continue;
-      const ancre = borne(h.etat === 'vole'
-        ? positionVol(aspect(fx, h), h, p)
-        : racine.Mechant.ecran(i, h.x), 8, W - 8);
-      const place = placerBulle(c, b, i, ancre, zones, g, W);
-      if (!place) continue;
-      const { x, y, w, h: hauteur, lignes } = place;
-      const pointe = borne(ancre, x + 13, x + w - 13);
-      const d = ancre >= x + w / 2 ? 1 : -1;
-      const apparition = fx.reduit ? 1 : doux(b.age / 0.11);
-      const sortie = fx.reduit ? 1 : doux((b.duree - b.age) / 0.14);
-      c.globalAlpha = apparition * sortie;
-      boite(c, x + 1, y + 3, w, hauteur, 11, '#071e21');
-      boite(c, x, y, w, hauteur, 11, BLANC, ENCRE, 2.3);
-      c.beginPath();
-      c.moveTo(pointe - 5, y + hauteur - 1);
-      c.lineTo(pointe + d * 6, y + hauteur + 7);
-      c.lineTo(pointe + 5, y + hauteur - 1);
-      forme(c, BLANC, ENCRE, 2);
-      ligne(c, pointe - 4, y + hauteur - 1,
-        pointe + 4, y + hauteur - 1, BLANC, 3);
-      c.fillStyle = '#17383a';
-      for (let j = 0; j < lignes.length; j++) {
-        c.fillText(lignes[j], x + w / 2, y + 5 + (j + 0.5) * 16, w - 14);
-      }
-    }
+    const w = MIN(246, MAX(70, Math.ceil(c.measureText(b.texte).width) + 24));
+    const ancre = h.etat === 'vole' ? positionVol(aspect(fx, h), h, p) : h.x;
+    const x = borne(ancre - w / 2, 8, 352 - w);
+    const pointe = borne(ancre, x + 15, x + w - 15);
+
+    c.globalAlpha = fx.reduit ? 1 :
+      doux(b.age / 0.11) * doux((b.duree - b.age) / 0.15);
+
+    boite(c, x + 1, y + 3, w, 29, 12, NOIR);
+    boite(c, x, y, w, 29, 12, BLANC, ENCRE, 2.5);
+    triangle(c, pointe - 7, y + 27, pointe + 6, y + 27,
+      pointe + 3, y + 36, BLANC, ENCRE, 2);
+    ligne(c, pointe - 5, y + 27, pointe + 4, y + 27, BLANC, 3);
+
+    c.fillStyle = ENCRE;
+    c.fillText(b.texte, x + w / 2, y + 15, w - 16);
     c.restore();
   }
 
   function dessiner(ctx, fx, p, W, H, t) {
     const c = ctx;
     const g = geometrie(H);
-    const temps = fx.temps;
     const A = AMBIANCES[p.nuit - 1] || AMBIANCES[0];
+    const temps = fx.reduit ? 0 : Number.isFinite(t) ? t : fx.temps;
+    const d = disposition(g, H, fx);
+    const s = d.taille;
+    const echellePiege = H < 480 ? 0.77 : 1;
+    const content = p.etat === 'gagne';
+
     c.save();
     c.lineCap = 'round';
     c.lineJoin = 'round';
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
-    rect(c, 0, 0, W, H, A.fond);
+
+    decor(c, g, H, temps, A, p.nuit);
 
     c.save();
-    decoupe(c, 0, g.haut, W, H - g.haut);
-    let dx = 0;
-    let dy = 0;
-    if (!fx.reduit && fx.secousse > 0) {
-      const force = fx.force * borne(fx.secousse / 0.16);
-      dx = SIN(temps * 153) * force;
-      dy = COS(temps * 189) * force * 0.65;
+    decoupe(c, 0, g.haut, W, g.boutons - g.haut);
+
+    for (const P of p.pieges) {
+      if (P.type === 'boulet') {
+        bouletRepos(c, P, g, temps, fx.reduit, content);
+      }
     }
 
-    // Tous les fonds précèdent les éléments qui traversent un plancher.
-    for (let i = 0; i < 3; i++) {
-      const haut = g.haut + i * g.h;
-      const sol = g.sol[i];
-      c.save();
-      decoupe(c, 0, haut, W, g.h);
-      c.translate(dx, dy);
-      decor(c, i, haut, sol, temps, p.nuit, A);
-      c.restore();
-      assise(c, i, sol, A);
+    tresor(c, p, g.sol, temps);
+
+    for (const P of p.pieges) {
+      switch (P.type) {
+        case 'pics':
+          pics(c, P, g.sol, echellePiege, temps);
+          break;
+        case 'presse':
+          presse(c, P, g, echellePiege, content);
+          break;
+        case 'feu':
+          gargouille(c, P, g, echellePiege, temps, content);
+          break;
+        case 'trappe':
+          trappe(c, P, p, g.sol);
+          break;
+        case 'colle':
+          grenouille(c, P, g, echellePiege, temps, content);
+          break;
+      }
     }
 
-    tresor(c, p, g.sol[2], temps);
-
-    // Les personnages et les mécanismes passent aussi devant les bulles.
-    bulles(c, fx, p, g, W);
-
-    for (let k = 0; k < p.pieges.length; k++) {
-      dessinerPiege(c, fx, p, k, g, temps);
-    }
-
-    // Un premier dessin peut précéder le premier appel à avancer.
     let ordre = fx.ordre;
     if (ordre.length !== p.heros.length ||
         ordre.some(h => !p.heros.includes(h))) {
       ordre = p.heros.slice().sort((a, b) => b.id - a.id);
     }
 
+    c.save();
+    decoupe(c, 0, d.limite, W, MAX(1, g.sol - d.limite + 2));
+
     for (const h of ordre) {
-      if (h.etat === 'mort') dessinerHeros(c, fx, p, h, g, temps);
+      if (h.etat === 'mort') heros(c, fx, p, h, g, s, d.limite, temps);
     }
     for (const h of ordre) {
-      if (h.etat !== 'mort' && h.etat !== 'tombe') {
-        dessinerHeros(c, fx, p, h, g, temps);
-      }
+      if (h.etat !== 'mort') heros(c, fx, p, h, g, s, d.limite, temps);
     }
-    for (const h of ordre) {
-      if (h.etat === 'tombe') dessinerHeros(c, fx, p, h, g, temps);
-    }
+    c.restore();
 
     for (const P of p.pieges) {
-      if (P.type === 'boulet') boulet(c, P, g.sol[P.etage]);
+      if (P.type === 'boulet') bouletActif(c, P, g.sol);
     }
 
     effets(c, fx, g);
-    for (let i = 0; i < 3; i++) {
-      if (!fx.reduit && fx.flash[i] > 0) {
-        c.save();
-        c.globalAlpha = 0.17 * borne(fx.flash[i] / 0.09);
-        rect(c, 0, g.haut + i * g.h, W, g.h, '#ffe6ad');
-        c.restore();
-      }
-      if (fx.multiples[i]) celebration(c, fx, fx.multiples[i], i, g, W);
+    c.restore();
+
+    for (let k = 0; k < p.pieges.length; k++) {
+      liaison(c, p.pieges[k], k, g);
+      zone(c, p.pieges[k], g.sol, temps, fx.reduit);
     }
 
-    c.restore();
+    bulle(c, fx, p, g, s);
+
+    if (fx.multi && d.annonce) {
+      celebration(c, fx, fx.multi, d.annonce);
+    }
+
+    for (let k = 0; k < p.pieges.length; k++) {
+      commande(c, fx, p.pieges[k], k, g, H, temps);
+    }
+
     c.restore();
   }
 
