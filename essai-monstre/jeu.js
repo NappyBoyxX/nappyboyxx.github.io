@@ -41,12 +41,15 @@ let ac, sortie, bruit;
 function ouvrirSon() {
   try {
     if (!ac) {
+      // iPhone : « playback » fait passer le son même en mode silencieux.
+      try { navigator.audioSession.type = 'playback'; } catch { /* ailleurs qu'en Safari */ }
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      sortie = ac.createGain(); sortie.connect(ac.destination);
+      const limite = ac.createDynamicsCompressor(); limite.connect(ac.destination);
+      sortie = ac.createGain(); sortie.connect(limite);
       bruit = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
       const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    sortie.gain.value = r.son ? .8 : 0; ac.resume();
+    sortie.gain.value = r.son ? 1.6 : 0; ac.resume().catch(() => {});
   } catch { ac = null; }
 }
 function note(type, f0, f1, duree, vol, retard = 0, filtre = 0) {
@@ -60,8 +63,9 @@ function note(type, f0, f1, duree, vol, retard = 0, filtre = 0) {
   n.connect(g).connect(sortie); s.start(t); s.stop(t + duree + .05);
 }
 const sons = {
-  ronfle(k) { note('sawtooth', 52 + k * 40, 78 + k * 50, 1.3, .22, 0, 420); note('bruit', 0, 0, 1.3, .09, 0, 700); note('bruit', 0, 0, 1.2, .05, 1.7, 1500); },
-  grogne() { note('sawtooth', 130, 70, .5, .3, 0, 600); },
+  // Un haut-parleur de téléphone ne rend presque rien sous 300 Hz : il faut des harmoniques au-dessus.
+  ronfle(k) { for (let i = 0; i < 9; i++) note('sawtooth', 105 + i * 7 + k * 60, 95 + i * 7 + k * 60, .17, .12 + .035 * i, i * .13, 1500); note('bruit', 0, 0, 1.25, .16, 0, 1300); note('bruit', 0, 0, 1.2, .13, 1.7, 2600); },
+  grogne() { note('sawtooth', 210, 120, .6, .5, 0, 1800); note('sawtooth', 190, 95, .7, .4, .5, 1500); },
   bien() { [523, 659, 784].forEach((f, i) => note('triangle', f, f, .28, .3, i * .1)); },
   tic() { note('square', 900, 900, .05, .1); },
   chut() { note('bruit', 0, 0, .9, .35, 0, 5000); },
@@ -158,6 +162,7 @@ async function lancer(mode) {
   $('jouer').disabled = $('b-seul').disabled = false;
   try { await navigator.wakeLock?.request('screen'); } catch { /* pas permis ici */ }
   $('info').textContent = ok ? 'Le temps que je m’endorme. Monte le son.' : 'Pas de capteur de mouvement ici : frotte mon visage pour me secouer.';
+  if (ac && r.son) { ac.resume().catch(() => {}); sons.bien(); }
   joueurs = (solo() ? ['Toi'] : r.noms).map((n, i) => ({ nom: n.trim() || `Joueur ${i + 1}`, vies: VIES }));
   tour = donneur = Math.floor(Math.random() * joueurs.length);
   coucher();
@@ -254,6 +259,8 @@ function image(t) {
 /* ---------- Boutons ---------- */
 // Toucher l'écran fait un petit choc : on l'ignore un instant.
 addEventListener('pointerdown', () => sommeil.ignorer(.15), true);
+// iOS peut suspendre le son (fenêtre d'autorisation, appel) : chaque appui le relance.
+for (const x of ['pointerup', 'touchend', 'click']) addEventListener(x, () => { if (ac && r.son && ac.state !== 'running') ac.resume().catch(() => {}); }, true);
 $('sens').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; r.sens = b.dataset.v; garder(); reglages(); };
 $('b-reglages').onclick = reglages; $('ok').onclick = accueil; $('b-amis').onclick = () => aller('joueurs'); $('b-seul').onclick = () => lancer('solo');
 $('plus').onclick = () => { let n = r.noms.length + 1; while (r.noms.includes('Joueur ' + n)) n++; r.noms.push('Joueur ' + n); garder(); noms(); };
@@ -261,7 +268,7 @@ $('moins').onclick = () => { r.noms.pop(); garder(); noms(); };
 $('jouer').onclick = () => lancer('groupe'); $('couche').onclick = endormi; $('capt').onclick = reessayer; $('recu').onclick = donnerOrdre; $('fait').onclick = reussi;
 $('encore').onclick = () => { if ($('encore').dataset.fin && !solo()) joueurs.forEach((j) => { j.vies = VIES; }); coucher(); };
 $('quitter').onclick = accueil;
-$('son').onclick = () => { r.son = !r.son; garder(); ouvrirSon(); tel.classList.toggle('muet', !r.son); };
+$('son').onclick = () => { r.son = !r.son; garder(); ouvrirSon(); if (r.son) sons.bien(); tel.classList.toggle('muet', !r.son); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend(); if (enJeu() || phase === 'coucher') accueil(); } else if (r.son) ac?.resume(); });
 tel.classList.toggle('muet', !r.son);
 $('d-coucher').innerHTML = dessin({ geste: 'immobile' }); $('d-passe').innerHTML = dessin({ pose: 'passe' });
