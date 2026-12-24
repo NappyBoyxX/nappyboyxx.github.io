@@ -50,21 +50,24 @@ function dessiner(t, dt) {
 const reduit = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Son ---------- */
-let ac, sortie, bruit;
-function ouvrirSon() {
+let ac, sortie, bruit, refaire = false;
+function ouvrirSon(avecMicro = false) {
   try {
+    if (refaire) { ac?.close().catch(() => {}); ac = null; refaire = false; }
     if (!ac) {
+      finSon = 0;
       // iPhone : « playback » fait passer le son même en mode silencieux.
-      try { navigator.audioSession.type = 'playback'; } catch { /* ailleurs qu'en Safari */ }
+      session(avecMicro ? 'auto' : 'playback');
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const limite = ac.createDynamicsCompressor(); limite.connect(ac.destination);
       sortie = ac.createGain(); sortie.connect(limite);
       bruit = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
       const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    sortie.gain.value = r.son ? 1.6 : 0; ac.resume().catch(() => {});
+    sortie.gain.value = r.son ? (micro || avecMicro ? 2.6 : 1.6) : 0; ac.resume().catch(() => {});
   } catch { ac = null; }
 }
+const session = (t) => { try { navigator.audioSession.type = t; } catch { /* ailleurs qu'en Safari */ } };
 let finSon = 0; // le monstre n'écoute pas pendant ses propres bruits
 function note(type, f0, f1, duree, vol, retard = 0, filtre = 0) {
   if (!ac) return;
@@ -138,15 +141,17 @@ $('tete').addEventListener('pointermove', (e) => {
 /* ---------- Micro ---------- */
 // Seul le volume est lu, sur l'appareil : rien n'est enregistré ni envoyé.
 let micro = null, oreille = new Oreille();
-const session = (t) => { try { navigator.audioSession.type = t; } catch { /* ailleurs qu'en Safari */ } };
 async function ouvrirMicro() {
   if (micro || !r.micro || !ac || !navigator.mediaDevices?.getUserMedia) return;
-  session('play-and-record');
+  session('auto'); // « playback » interdit le micro ; « play-and-record » peut envoyer le son dans l'écouteur
   let abandon = false;
-  const demande = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+  // Sans annulation d'écho : sinon le téléphone passe en mode « appel » et baisse le son du jeu.
+  const demande = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   demande.then((f) => { if (abandon) f.getTracks().forEach((p) => p.stop()); }).catch(() => {});
   try {
     const flux = await Promise.race([demande, new Promise((_, non) => setTimeout(non, 15000))]);
+    // Le micro change la sortie audio du téléphone : un contexte ouvert avant peut rester muet, on en refait un.
+    refaire = true; ouvrirSon(true);
     const an = ac.createAnalyser(); an.fftSize = 2048;
     const entree = ac.createMediaStreamSource(flux), coupe = ac.createBiquadFilter();
     coupe.type = 'highpass'; coupe.frequency.value = 180; // frottements et chocs de la main
@@ -157,7 +162,7 @@ async function ouvrirMicro() {
 }
 function fermerMicro() {
   if (!micro) return;
-  micro.flux.getTracks().forEach((p) => p.stop()); micro.entree.disconnect(); micro = null; session('playback'); tel.classList.remove('bruit');
+  micro.flux.getTracks().forEach((p) => p.stop()); micro.entree.disconnect(); micro = null; refaire = true; session('playback'); tel.classList.remove('bruit');
 }
 let bruitVu = 0;
 function ecouter(dt) {
@@ -328,7 +333,7 @@ $('moins').onclick = () => { r.noms.pop(); garder(); noms(); };
 $('jouer').onclick = () => lancer('groupe'); $('couche').onclick = endormi; $('capt').onclick = reessayer; $('recu').onclick = donnerOrdre; $('fait').onclick = reussi; $('rate').onclick = () => { if (phase === 'ordre') reveil(); };
 $('encore').onclick = () => { if ($('encore').dataset.fin && !solo()) joueurs.forEach((j) => { j.vies = VIES; }); coucher(); };
 $('quitter').onclick = accueil;
-$('son').onclick = () => { r.son = !r.son; garder(); ouvrirSon(); if (r.son) sons.bien(); tel.classList.toggle('muet', !r.son); };
+$('son').onclick = () => { r.son = !r.son; garder(); if (micro) { sortie.gain.value = r.son ? 2.6 : 0; ac.resume().catch(() => {}); } else ouvrirSon(); if (r.son) sons.bien(); tel.classList.toggle('muet', !r.son); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { fermerMicro(); ac?.suspend(); if (enJeu() || phase === 'coucher') accueil(); } else if (r.son) ac?.resume(); });
 tel.classList.toggle('muet', !r.son);
 $('d-coucher').innerHTML = dessin({ geste: 'immobile' }); $('d-passe').innerHTML = dessin({ pose: 'passe' });
