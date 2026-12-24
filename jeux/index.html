@@ -9,7 +9,7 @@
 <link rel="icon" href="../img/meoklyx-rond.png">
 <meta property="og:title" content="Les jeux MEOKLYX">
 <meta property="og:description" content="Gratuits sur iPhone et Android. Bats mon score !">
-<meta property="og:image" content="http://meoklyx.com/img/og-meoklyx.jpg">
+<meta property="og:image" content="https://meoklyx.com/img/og-meoklyx.jpg">
 <style>
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;padding:32px 16px 40px;color:#fff;background:radial-gradient(circle at 50% -10%,#3b2f8f,#14163a 65%) fixed;font:500 17px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
@@ -60,6 +60,15 @@ footer a{color:#c9c6ee}
 <script>
 // Met en avant le magasin du téléphone qui visite la page.
 const u=navigator.userAgent;document.body.classList.add(/iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':'pc');
+
+// Compteur maison (www.meoklyx.com/clics, hébergement OVH) : seulement des totaux, ni cookie ni identifiant.
+// Pour ne pas compter ses propres visites : ouvrir une fois la page avec #moi à la fin de l'adresse.
+let moi=false;try{if(location.hash==='#moi')localStorage.setItem('moi','1');moi=!!localStorage.getItem('moi')}catch(e){}
+const src=/musical_ly|Bytedance|ByteLocale|TikTok/i.test(u)||/tiktok\.com/.test(document.referrer)?'tiktok':/youtube|youtu\.be/.test(document.referrer)?'youtube':'autre';
+// Relance si la connexion échoue (certificat OVH pas encore posé sur tous leurs serveurs) ; un échec n'atteint jamais le compteur, donc pas de doublon.
+const compte=(a,n=10)=>{if(!moi&&location.hostname==='meoklyx.com')fetch('https://www.meoklyx.com/clics/clic.php?a='+a+'&s='+src,{method:'POST',mode:'no-cors',keepalive:true}).catch(()=>{if(n>1)setTimeout(compte,150,a,n-1)})};
+compte('visite');
+document.querySelectorAll('.b a').forEach(l=>{const jeu=(l.closest('article').querySelector('img').getAttribute('src').match(/img\/([a-z-]+)\/icon/)||[])[1]||'chrono-escape';l.addEventListener('click',()=>compte(jeu+(l.classList.contains('app')?'.iphone':'.android')))});
 </script>
 </body>
 </html>
