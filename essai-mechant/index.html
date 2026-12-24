@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>C'est toi le méchant</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#0d2c30;--or:#ffd257;--corail:#ff5a36;--creme:#fff3dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#071a1d;color:var(--creme);font:500 18px/1.35 Fredoka,ui-rounded,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#tel{position:relative;height:100%;margin:auto;max-width:min(480px,69vh);background:var(--nuit);overflow:hidden;padding-top:env(safe-area-inset-top)}
+canvas{display:block;width:100%;height:100%}
+#barre{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 14px;pointer-events:none}
+#score{font-size:34px;font-weight:700;line-height:1}#mot{flex:1;font-size:16px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
+button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+#son{width:46px;height:46px;border-radius:50%;background:#071a1d99;display:grid;place-items:center}
+#son svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.muet .onde{display:none}
+#panneau{position:absolute;left:0;right:0;bottom:0;background:var(--creme);color:#1c2b2d;border-radius:30px 30px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px}
+h1{margin:0;font-size:36px;line-height:1.05;font-weight:700}p{margin:0}
+#jouer{background:var(--corail);color:#2a0a02;font-size:23px;font-weight:700;min-height:64px;border-radius:32px;margin-top:4px}
+#jouer:active{transform:scale(.98)}
+#aide{position:absolute;left:50%;transform:translateX(-50%);background:var(--creme);color:#1c2b2d;border-radius:18px;padding:7px 14px;font-weight:600;font-size:16px;white-space:nowrap;pointer-events:none}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="tel"><canvas id="vue" aria-label="Le donjon : touche un étage pour déclencher son piège"></canvas>
+ <div id="barre"><span id="score">0</span><span id="mot"></span><button id="son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onde" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button></div>
+ <div id="aide" hidden></div>
+ <div id="panneau"><h1 id="titre">C'est toi le méchant</h1><p id="texte">Un héros vient voler ton or. Touche un étage pour déclencher son piège au bon moment.</p><button id="jouer">Défendre mon or</button></div>
+</div>
+<script src="moteur.js?v=1"></script><script src="dessin.js?v=1"></script><script src="jeu.js?v=1"></script></body></html>
