@@ -8,33 +8,27 @@ try { r = { ...r, ...JSON.parse(localStorage.getItem(CLE)) }; } catch { /* pas d
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(r)); } catch { /* idem */ } };
 
 /* ---------- Visage ---------- */
-const YEUX = [[118, 205, 46, 15, 40], [282, 205, 46, 40, 70], [200, 128, 36, 70, 97]]; // x, y, rayon, s'ouvre de … à …
-$('yeux').innerHTML = YEUX.map(([x, y, q], i) => `<g clip-path="url(#c${i})"><circle cx="${x}" cy="${y}" r="${q}" fill="#fff8e6"/>
-  <g class="iris"><circle cx="${x}" cy="${y + 4}" r="${q * .5}" fill="#2a9d8f"/><circle cx="${x}" cy="${y + 4}" r="${q * .27}" fill="#131a3a"/><circle cx="${x - q * .15}" cy="${y - q * .1}" r="${q * .12}" fill="#fff"/></g>
-  <rect class="pau" x="${x - q}" y="${y - q}" width="${q * 2}" height="${q * 2}" fill="#d9592a"/></g>
-  <path class="cil" d="M${x - q} ${y + 2}q${q} ${q * .8} ${q * 2} 0" fill="none" stroke="#7d2811" stroke-width="7" stroke-linecap="round"/>`).join('');
-const paus = [...document.querySelectorAll('.pau')], cils = [...document.querySelectorAll('.cil')], iris = [...document.querySelectorAll('.iris')];
-const mele = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join()})`;
-let vue = 0; // agitation affichée, lissée
+const tete = $('tete'), monstre = $('monstre'), poses = [...monstre.querySelectorAll('img')];
+// Place l'image (2:3) pour que le visage, centré vers 31 % de sa hauteur, reste visible au-dessus du drap.
+const cadrer = () => {
+  const l = tete.clientWidth, v = tete.clientHeight + 20, H = Math.max(l * 1.5, v + 20);
+  monstre.style.height = H + 'px';
+  monstre.style.top = (v > H * .55 ? 0 : -Math.min(H - v, Math.max(0, H * .31 - v / 2))) + 'px';
+};
+const cadre = new ResizeObserver(cadrer); cadre.observe(tete);
+let vue = 0, pose = -1; // agitation affichée, lissée ; expression en cours
+const SEUILS = [28, 60]; // un œil s'ouvre, puis deux ; le troisième, c'est le réveil
 function dessiner(t, dt) {
-  const but = phase === 'reveil' ? 100 : sommeil.agitation;
+  const hurle = phase === 'reveil', but = hurle ? 100 : sommeil.agitation;
   vue += (but - vue) * Math.min(1, dt * 12);
-  const s = Math.sin(t * 2 * Math.PI / 3.6), k = vue / 100, hurle = phase === 'reveil';
-  $('corps').setAttribute('transform', `translate(0 ${-s * 4}) translate(200 400) scale(${1 + s * .008} ${1 + s * .018}) translate(-200 -400)`);
-  YEUX.forEach(([, , q, a, b], i) => {
-    const o = Math.max(0, Math.min(1, (vue - a) / (b - a)));
-    paus[i].setAttribute('transform', `translate(0 ${-o * q * 2})`);
-    cils[i].style.opacity = o > .04 ? 0 : 1;
-    iris[i].setAttribute('transform', `translate(${Math.sin(t * 1.3) * q * .25 * o} 0)`);
-  });
-  $('p1').setAttribute('stop-color', mele([255, 154, 77], [240, 62, 50], k));
-  $('p2').setAttribute('stop-color', mele([226, 96, 44], [160, 20, 34], k));
-  $('trou').setAttribute('rx', hurle ? 92 : 26 + s * 6); $('trou').setAttribute('ry', hurle ? 62 : 15 + s * 8);
-  $('dents').setAttribute('transform', hurle ? 'translate(200 262) scale(3) translate(-200 -297)' : 'translate(0 3)');
-  $('langue').setAttribute('transform', hurle ? 'translate(200 340) scale(2.2) translate(-200 -322)' : `translate(200 326) scale(${.7 + s * .12}) translate(-200 -330)`);
-  const g = vue > 30 ? 0 : .55 + s * .45;
-  $('bulle').setAttribute('transform', `translate(212 252) scale(${g}) translate(-212 -252)`);
+  // Un peu de marge au retour, pour que l'œil ne clignote pas autour du seuil.
+  const p = hurle ? 3 : SEUILS.filter((s, i) => vue > s - (pose > i && pose < 3 ? 8 : 0)).length;
+  if (p !== pose) { pose = p; poses.forEach((im, i) => im.classList.toggle('la', i <= p)); $('zzz').style.opacity = p ? 0 : 1; }
+  const s = Math.sin(t * 2 * Math.PI / 3.6), k = vue / 100, tremble = hurle || reduit ? 0 : Math.max(0, k - .3) * 7;
+  monstre.style.transform = `translate(${Math.sin(t * 61) * tremble}px,${Math.cos(t * 53) * tremble}px) scale(${1.02 + s * .008},${1.02 + s * .016})`;
+  $('rouge').style.opacity = hurle ? .75 : Math.max(0, k - .25) * .9;
 }
+const reduit = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- Son ---------- */
 let ac, sortie, bruit;
@@ -128,7 +122,6 @@ const MENUS = ['accueil', 'joueurs', 'reglages'];
 function aller(p) {
   phase = p; depuis = 0; souris = null;
   document.querySelectorAll('section').forEach((s) => s.classList.toggle('ici', s.id === 's-' + p));
-  $('monstre').setAttribute('preserveAspectRatio', MENUS.includes(p) ? 'xMidYMax meet' : 'xMidYMax slice'); // dans les menus, on le voit en entier
   $('drap').scrollTop = 0; $('quitter').hidden = p === 'accueil'; $('b-reglages').hidden = p !== 'accueil';
   tel.classList.remove('reve'); sommeil.reve = false;
 }
