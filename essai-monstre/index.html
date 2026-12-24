@@ -49,11 +49,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-o
 #scores span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #chut{position:absolute;left:0;right:0;top:11%;text-align:center;font-size:30px;line-height:1.1;font-weight:700;color:#fff;background:#b3262b;padding:14px;display:none;transform:rotate(-3deg) scaleX(1.04)}
 .reve #chut{display:block}
+#bruit{position:absolute;left:50%;top:calc(16px + var(--haut));transform:translateX(-50%);background:#b3262b;border-radius:20px;padding:7px 16px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none;z-index:2}
+.bruit #bruit{opacity:1}
 #haut{position:absolute;top:calc(10px + var(--haut));left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
 #haut button{width:48px;padding:0;display:grid;place-items:center;background:#0d1436aa}
 #haut svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .muet .onde{display:none}
 #s-coucher .gros{margin-top:0}
+#juger .gros{flex:2;margin:0}#rate{border-radius:32px;background:#b3262b;font-weight:600;font-size:19px}#juger:not(:has(button:not([hidden]))){display:none}
 #s-joueurs .gros{position:sticky;bottom:0;box-shadow:0 0 0 10px var(--drap)}
 [hidden]{display:none!important}
 #drap:has(#s-accueil.ici),#drap:has(#s-reglages.ici){min-height:0}
@@ -99,6 +102,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-o
   <img src="img/1-dort.webp" alt=""><img src="img/2-un-oeil.webp" alt=""><img src="img/3-deux-yeux.webp" alt=""><img src="img/4-hurle.webp" alt="">
  </div><div id="rouge"></div><div id="zzz" aria-hidden="true"><b>z</b><b>z</b><b>z</b></div></div>
  <div id="chut">Chut ! Il rêve.<br>Plus personne ne bouge.</div>
+ <div id="bruit">J’entends du bruit…</div>
  <div id="drap" aria-live="polite">
   <section id="s-accueil">
    <h1>Le monstre qui dort</h1>
@@ -108,16 +112,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--lune);outline-o
   </section>
   <section id="s-joueurs"><h2>Qui joue ?</h2><div id="noms"></div>
    <div class="rang"><button id="moins">Retirer</button><button id="plus">Ajouter</button></div>
-   <p class="note">Trois réveils et tu as perdu. Jouez au-dessus d’un canapé ou d’un tapis.</p>
+   <p class="note">Trois réveils et tu as perdu. Il sent les secousses et il entend les rires. Jouez au-dessus d’un canapé.</p>
    <button class="gros" id="jouer">C’est parti</button></section>
   <section id="s-reglages"><h2>Son sommeil</h2>
    <div class="rang" id="sens"><button data-v="doux">Lourd</button><button data-v="normal">Normal</button><button data-v="nerveux">Léger</button></div>
-   <p class="note" id="t-sens"></p><button class="gros" id="ok">C’est bon</button></section>
+   <p class="note" id="t-sens"></p>
+   <h2>Ses oreilles</h2><div class="rang" id="micro"><button data-v="oui">Il entend</button><button data-v="non">Il est sourd</button></div>
+   <p class="note">Avec le micro, les rires et le bruit le réveillent. Le son n’est ni enregistré ni envoyé.</p><button class="gros" id="ok">C’est bon</button></section>
   <section id="s-coucher"><h2>Couche-moi à plat, l’écran vers le ciel.</h2><div class="dessin" id="d-coucher"></div><p class="note" id="info">Le temps que je m’endorme.</p><button class="second" id="capt" hidden><span>Activer le capteur</span></button><button class="gros" id="couche" hidden>Il est couché</button></section>
   <section id="s-passe"><h2 id="t-passe"></h2><div class="dessin" id="d-passe"></div><button class="gros" id="recu"></button></section>
-  <section id="s-ordre"><p id="qui"></p><h2 id="t-ordre"></h2><div class="dessin" id="d-ordre"></div><div id="jauge"><i></i></div><div id="geste"><i></i><span>Je sens quand c’est bon</span></div><button class="gros" id="fait">C’est fait</button></section>
+  <section id="s-ordre"><p id="qui"></p><h2 id="t-ordre"></h2><div class="dessin" id="d-ordre"></div><div id="jauge"><i></i></div><div id="geste"><i></i><span>Je sens quand c’est bon</span></div><div class="rang" id="juger"><button id="rate"></button><button class="gros" id="fait">C’est fait</button></div></section>
   <section id="s-bien"><h2 id="t-bien"></h2><p id="s-texte"></p></section>
   <section id="s-reveil"><h2 id="t-reveil"></h2><p id="r-texte"></p><div id="scores"></div><button class="gros" id="encore"></button></section>
  </div>
 </div>
-<script src="moteur.js?v=6"></script><script src="dessins.js?v=6"></script><script src="jeu.js?v=6"></script></body></html>
+<script src="moteur.js?v=7"></script><script src="dessins.js?v=7"></script><script src="jeu.js?v=7"></script></body></html>

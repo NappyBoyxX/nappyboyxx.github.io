@@ -26,6 +26,26 @@
     get reveille() { return this.agitation >= 100; }
   }
 
+  // Oreille : volume en dB (0 = maximum du micro). On compare au bruit habituel de la pièce.
+  const ECOUTES = { // marge au-dessus de la pièce, volume minimal, sévérité
+    rire: [12, -50, 7], // au moindre rire
+    normal: [22, -38, 4.5], // parler doucement passe, rire fort ou crier non
+    voix: [34, -24, 4.5], // l'ordre demande de parler : seuls les cris comptent
+  };
+  class Oreille {
+    constructor() { this.piece = null; }
+    /** Points d'agitation à ajouter pour ce volume pendant dt secondes. */
+    entendre(db, dt, mode = 'normal') {
+      db = Math.max(-90, db);
+      if (this.piece == null) this.piece = db;
+      const [marge, mini, force] = ECOUTES[mode] ?? ECOUTES.normal;
+      const trop = db - Math.max(this.piece + marge, mini);
+      // La pièce s'apprend vite quand c'est calme, lentement quand c'est bruyant.
+      this.piece += (db - this.piece) * Math.min(1, (db < this.piece ? 4 : 0.12) * dt);
+      return trop > 0 ? Math.min(20, trop) * force * dt : 0;
+    }
+  }
+
   // Repère : écran vers le ciel z = +9,8 ; téléphone debout y = +9,8.
   const tenir = (test, duree) => () => {
     let t = 0;
@@ -77,18 +97,18 @@
     { texte: 'Fais-moi faire une roulade complète, tout doucement.', geste: 'roulade', temps: 20 },
     { texte: 'Fais-moi passer derrière ton dos, d’une main à l’autre.', pose: 'dos', temps: 16 },
     { texte: 'Lève-toi, puis rassieds-toi.', pose: 'leve', temps: 14 },
-    { texte: 'Tiens-moi au-dessus de ta tête et compte jusqu’à cinq.', pose: 'haut', temps: 16 },
+    { texte: 'Tiens-moi au-dessus de ta tête et compte jusqu’à cinq.', ecoute: 'voix', pose: 'haut', temps: 16 },
     { texte: 'Fais cinq pas en me gardant bien à plat.', pose: 'pas', temps: 18 },
-    { texte: 'Tiens-moi avec deux doigts et récite l’alphabet jusqu’à J.', pose: 'doigts', temps: 18 },
+    { texte: 'Tiens-moi avec deux doigts et récite l’alphabet jusqu’à J.', ecoute: 'voix', pose: 'doigts', temps: 18 },
     { texte: 'Fais-moi passer sous ta jambe.', pose: 'jambe', temps: 16 },
-    { texte: 'Pose-moi à plat sur le dos de ta main et compte jusqu’à cinq.', pose: 'main', temps: 18 },
-    { texte: 'Tiens-toi sur une jambe et compte jusqu’à sept.', pose: 'unpied', temps: 18 },
-    { texte: 'Chante-moi une berceuse. Sans rire.', pose: 'chante', temps: 20 },
+    { texte: 'Pose-moi à plat sur le dos de ta main et compte jusqu’à cinq.', ecoute: 'voix', pose: 'main', temps: 18 },
+    { texte: 'Tiens-toi sur une jambe et compte jusqu’à sept.', ecoute: 'voix', pose: 'unpied', temps: 18 },
+    { texte: 'Chante-moi une berceuse. Si tu ris, je me réveille.', rire: true, ecoute: 'voix', pose: 'chante', temps: 20 },
     { texte: 'Échange ta place avec la personne à ta gauche.', pose: 'place', temps: 18 },
     { texte: 'Garde-moi dans une main et touche ton pied avec l’autre.', pose: 'pied', temps: 14 },
     { texte: 'Raconte-moi ta journée en chuchotant.', pose: 'chuchote', temps: 20 },
     { texte: 'Tiens-moi entre tes deux poignets, sans les doigts.', pose: 'poignets', temps: 16 },
-    { texte: 'Fais ta pire grimace à la personne en face. Si tu ris, tant pis pour toi.', pose: 'grimace', temps: 16 },
+    { texte: 'Fais ta pire grimace à la personne en face. Si tu ris, je me réveille.', rire: true, ecoute: 'rire', pose: 'grimace', temps: 16 },
     { texte: 'Tout le monde glisse un doigt sous moi. Soulevez-moi ensemble.', pose: 'tous', temps: 22, min: 3 },
     { texte: 'Mets-toi à genoux, puis relève-toi.', pose: 'genoux', temps: 18 },
   ];
@@ -106,5 +126,5 @@
     };
   }
 
-  racine.Moteur = { Sommeil, GESTES, ORDRES, SENSIBILITES, paquet };
+  racine.Moteur = { Sommeil, Oreille, ECOUTES, GESTES, ORDRES, SENSIBILITES, paquet };
 })(globalThis);

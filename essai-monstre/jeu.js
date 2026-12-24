@@ -1,9 +1,9 @@
 {
-const { Sommeil, GESTES, paquet } = Moteur, { dessin } = Dessins;
+const { Sommeil, Oreille, GESTES, paquet } = Moteur, { dessin } = Dessins;
 const $ = (i) => document.getElementById(i);
 const tel = $('tel');
 const CLE = 'monstre.v1', VIES = 3;
-let r = { mode: 'groupe', sens: 'normal', son: true, noms: ['Joueur 1', 'Joueur 2', 'Joueur 3'], record: 0 };
+let r = { mode: 'groupe', sens: 'normal', son: true, micro: true, noms: ['Joueur 1', 'Joueur 2', 'Joueur 3'], record: 0 };
 try { r = { ...r, ...JSON.parse(localStorage.getItem(CLE)) }; } catch { /* pas de sauvegarde ici */ }
 const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(r)); } catch { /* idem */ } };
 
@@ -65,8 +65,10 @@ function ouvrirSon() {
     sortie.gain.value = r.son ? 1.6 : 0; ac.resume().catch(() => {});
   } catch { ac = null; }
 }
+let finSon = 0; // le monstre n'écoute pas pendant ses propres bruits
 function note(type, f0, f1, duree, vol, retard = 0, filtre = 0) {
   if (!ac) return;
+  if (r.son) finSon = Math.max(finSon, ac.currentTime + retard + duree);
   const t = ac.currentTime + retard, g = ac.createGain();
   let s;
   if (type === 'bruit') { s = ac.createBufferSource(); s.buffer = bruit; s.loop = true; } else { s = ac.createOscillator(); s.type = type; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + duree); }
@@ -77,7 +79,7 @@ function note(type, f0, f1, duree, vol, retard = 0, filtre = 0) {
 }
 const sons = {
   // Un haut-parleur de téléphone ne rend presque rien sous 300 Hz : il faut des harmoniques au-dessus.
-  ronfle(k) { for (let i = 0; i < 9; i++) note('sawtooth', 105 + i * 7 + k * 60, 95 + i * 7 + k * 60, .17, .12 + .035 * i, i * .13, 1500); note('bruit', 0, 0, 1.25, .16, 0, 1300); note('bruit', 0, 0, 1.2, .13, 1.7, 2600); },
+  ronfle(k) { for (let i = 0; i < 9; i++) note('sawtooth', 105 + i * 7 + k * 60, 95 + i * 7 + k * 60, .17, .12 + .035 * i, i * .13, 1500); note('bruit', 0, 0, 1.25, .16, 0, 1300); if (!micro) note('bruit', 0, 0, 1.2, .13, 1.7, 2600); },
   grogne() { note('sawtooth', 210, 120, .6, .5, 0, 1800); note('sawtooth', 190, 95, .7, .4, .5, 1500); },
   bien() { [523, 659, 784].forEach((f, i) => note('triangle', f, f, .28, .3, i * .1)); },
   tic() { note('square', 900, 900, .05, .1); },
@@ -133,6 +135,43 @@ $('tete').addEventListener('pointermove', (e) => {
   souris = { x: e.clientX, y: e.clientY, t };
 });
 
+/* ---------- Micro ---------- */
+// Seul le volume est lu, sur l'appareil : rien n'est enregistré ni envoyé.
+let micro = null, oreille = new Oreille();
+const session = (t) => { try { navigator.audioSession.type = t; } catch { /* ailleurs qu'en Safari */ } };
+async function ouvrirMicro() {
+  if (micro || !r.micro || !ac || !navigator.mediaDevices?.getUserMedia) return;
+  session('play-and-record');
+  let abandon = false;
+  const demande = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+  demande.then((f) => { if (abandon) f.getTracks().forEach((p) => p.stop()); }).catch(() => {});
+  try {
+    const flux = await Promise.race([demande, new Promise((_, non) => setTimeout(non, 15000))]);
+    const an = ac.createAnalyser(); an.fftSize = 2048;
+    const entree = ac.createMediaStreamSource(flux), coupe = ac.createBiquadFilter();
+    coupe.type = 'highpass'; coupe.frequency.value = 180; // frottements et chocs de la main
+    entree.connect(coupe).connect(an);
+    micro = { flux, entree, an, tampon: new Float32Array(2048) }; oreille = new Oreille();
+  } catch { abandon = true; session('playback'); }
+  ac.resume().catch(() => {});
+}
+function fermerMicro() {
+  if (!micro) return;
+  micro.flux.getTracks().forEach((p) => p.stop()); micro.entree.disconnect(); micro = null; session('playback'); tel.classList.remove('bruit');
+}
+let bruitVu = 0;
+function ecouter(dt) {
+  if (!micro) return;
+  bruitVu = Math.max(0, bruitVu - dt);
+  if (sommeil.sourd <= 0 && ac.currentTime > finSon + .25 && (enJeu() || phase === 'coucher')) {
+    micro.an.getFloatTimeDomainData(micro.tampon);
+    let s = 0; for (const v of micro.tampon) s += v * v;
+    const n = oreille.entendre(10 * Math.log10(s / micro.tampon.length + 1e-9), dt, phase === 'ordre' ? ordre.ecoute : 'normal');
+    if (n > 0 && enJeu()) { sommeil.monter(n); bruitVu = .6; }
+  }
+  tel.classList.toggle('bruit', bruitVu > 0 && enJeu());
+}
+
 /* ---------- Partie ---------- */
 let joueurs = [], tour = 0, donneur = 0, faits = 0, piocher, ordre, suivi, reste, reveA, calme = 0, depuis = 0, tics = 0;
 const solo = () => r.mode === 'solo';
@@ -145,6 +184,7 @@ function aller(p) {
   tel.classList.remove('reve'); sommeil.reve = false;
 }
 function accueil() {
+  fermerMicro();
   aller('accueil'); sommeil.agitation = 0; tel.classList.remove('hurle');
   $('record').textContent = r.record ? `Record : ${r.record}` : '';
 }
@@ -153,6 +193,7 @@ function reglages() {
   if (phase !== 'reglages') aller('reglages');
   $('sens').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === r.sens));
   $('t-sens').textContent = SOMMEILS[r.sens];
+  $('micro').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.v === 'oui') === r.micro));
 }
 function noms() {
   $('moins').disabled = r.noms.length <= 2; $('plus').disabled = r.noms.length >= 8;
@@ -171,6 +212,7 @@ async function reessayer() {
 async function lancer(mode) {
   r.mode = mode; garder(); ouvrirSon(); verrouiller(); $('jouer').disabled = $('b-seul').disabled = true;
   const ok = await demanderCapteur();
+  await ouvrirMicro();
   $('jouer').disabled = $('b-seul').disabled = false;
   try { await navigator.wakeLock?.request('screen'); } catch { /* pas permis ici */ }
   $('info').textContent = ok ? 'Le temps que je m’endorme. Monte le son.' : 'Pas de capteur de mouvement ici : frotte mon visage pour me secouer.';
@@ -180,6 +222,7 @@ async function lancer(mode) {
   coucher();
 }
 function coucher() {
+  ouvrirMicro(); // rouvert s'il a été coupé pendant une pause
   sommeil = new Sommeil(r.sens); faits = 0; calme = 0;
   piocher = paquet({ solo: solo(), joueurs: joueurs.length, sansCap: capteur.vu && capteur.cap == null });
   tel.classList.remove('hurle'); aller('coucher'); $('couche').hidden = $('capt').hidden = capteur.vu;
@@ -199,6 +242,8 @@ function donnerOrdre() {
   $('t-ordre').textContent = ordre.texte;
   $('d-ordre').innerHTML = dessin(ordre);
   $('geste').hidden = !suivi; $('geste').firstChild.style.transform = 'scaleX(0)'; $('fait').hidden = !!suivi;
+  // Un défi se juge entre amis : « raté » réveille le monstre pour de bon.
+  $('rate').hidden = !!ordre.geste; $('rate').textContent = ordre.rire ? 'Ça a ri !' : 'Raté !';
 }
 function reussi() {
   if (phase !== 'ordre') return;
@@ -248,6 +293,7 @@ function mesure(m) {
 let avant = performance.now(), souffle = 0;
 function image(t) {
   const dt = Math.min(.1, Math.max(0, (t - avant) / 1000)); avant = t; depuis += dt;
+  ecouter(dt);
   if (enJeu()) {
     sommeil.temps(dt);
     if (reveA != null && phase === 'ordre' && !sommeil.reve && depuis > reveA) { reveA = null; tel.classList.add('reve'); sons.chut(); sommeil.ignorer(1); depuis = 0; sommeil.reve = true; }
@@ -265,7 +311,8 @@ function image(t) {
   else if (phase === 'bien' && depuis > 1.5) { if (solo()) donnerOrdre(); else { donneur = tour; tour = (tour + 1) % joueurs.length; passer(); } }
   else if (phase === 'reveil' && depuis > 1.2) $('encore').disabled = false;
   const s = t / 1000, n = Math.floor(s / 3.6);
-  if (n !== souffle) { souffle = n; if (phase !== 'reveil' && !MENUS.includes(phase)) sommeil.agitation > 45 ? sons.grogne() : sons.ronfle(sommeil.agitation / 100); }
+  // Avec le micro, il ronfle une fois sur deux, et se tait quand il guette un rire.
+  if (n !== souffle) { souffle = n; if (phase !== 'reveil' && !MENUS.includes(phase) && !(micro && (n % 2 || (phase === 'ordre' && ordre.ecoute === 'rire')))) sommeil.agitation > 45 ? sons.grogne() : sons.ronfle(sommeil.agitation / 100); }
   dessiner(s, dt); requestAnimationFrame(image);
 }
 /* ---------- Boutons ---------- */
@@ -274,14 +321,15 @@ addEventListener('pointerdown', () => sommeil.ignorer(.15), true);
 // iOS peut suspendre le son (fenêtre d'autorisation, appel) : chaque appui le relance.
 for (const x of ['pointerup', 'touchend', 'click']) addEventListener(x, () => { if (ac && r.son && ac.state !== 'running') ac.resume().catch(() => {}); }, true);
 $('sens').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; r.sens = b.dataset.v; garder(); reglages(); };
+$('micro').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; r.micro = b.dataset.v === 'oui'; garder(); reglages(); };
 $('b-reglages').onclick = reglages; $('ok').onclick = accueil; $('b-amis').onclick = () => aller('joueurs'); $('b-seul').onclick = () => lancer('solo');
 $('plus').onclick = () => { let n = r.noms.length + 1; while (r.noms.includes('Joueur ' + n)) n++; r.noms.push('Joueur ' + n); garder(); noms(); };
 $('moins').onclick = () => { r.noms.pop(); garder(); noms(); };
-$('jouer').onclick = () => lancer('groupe'); $('couche').onclick = endormi; $('capt').onclick = reessayer; $('recu').onclick = donnerOrdre; $('fait').onclick = reussi;
+$('jouer').onclick = () => lancer('groupe'); $('couche').onclick = endormi; $('capt').onclick = reessayer; $('recu').onclick = donnerOrdre; $('fait').onclick = reussi; $('rate').onclick = () => { if (phase === 'ordre') reveil(); };
 $('encore').onclick = () => { if ($('encore').dataset.fin && !solo()) joueurs.forEach((j) => { j.vies = VIES; }); coucher(); };
 $('quitter').onclick = accueil;
 $('son').onclick = () => { r.son = !r.son; garder(); ouvrirSon(); if (r.son) sons.bien(); tel.classList.toggle('muet', !r.son); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { ac?.suspend(); if (enJeu() || phase === 'coucher') accueil(); } else if (r.son) ac?.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { fermerMicro(); ac?.suspend(); if (enJeu() || phase === 'coucher') accueil(); } else if (r.son) ac?.resume(); });
 tel.classList.toggle('muet', !r.son);
 $('d-coucher').innerHTML = dessin({ geste: 'immobile' }); $('d-passe').innerHTML = dessin({ pose: 'passe' });
 noms(); accueil(); requestAnimationFrame(image);
