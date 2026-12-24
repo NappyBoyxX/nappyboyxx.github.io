@@ -26,22 +26,17 @@ h1{margin:0;font-size:36px;line-height:1.05;font-weight:700}p{margin:0}
 #panneau{max-height:88%;overflow-y:auto}
 #gain{display:flex;gap:6px;height:52px}#gain svg{width:52px;height:52px}
 svg.e path{fill:#1c2b2d22}svg.e.oui path{fill:#f5a300}
-#nuits{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#nuits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #nuits button{background:#12393d;color:var(--creme);border-radius:14px;min-height:58px;padding:4px 0;font-weight:700;font-size:20px;line-height:1.1}
 #nuits button[disabled]{background:#1c2b2d1f;color:#1c2b2d80;cursor:default}#nuits button[aria-current]{background:var(--corail);color:#2a0a02}
 #nuits span{display:flex;justify-content:center;height:16px}#nuits svg{width:15px;height:15px}#nuits svg.e path{fill:#ffffff38}#nuits svg.e.oui path{fill:var(--or)}
-#choix{display:grid;gap:8px}#choix button{background:#12393d;color:var(--creme);border-radius:18px;min-height:64px;padding:8px 16px;text-align:left;font-size:16px;line-height:1.25}#choix b{display:block;font-size:19px;color:var(--or)}
-#choix:empty,#nuits:empty,#gain:empty{display:none}
-#grinces button{position:absolute;left:1.8%;width:48px;height:48px;border-radius:50%;background:#071a1dcc;border:2px solid var(--or);color:var(--or);display:grid;place-items:center;padding:0;--k:1}
-#grinces button::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(#0000 calc(var(--k)*360deg),#071a1dcc 0)}
-#grinces svg{width:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#nuits:empty,#gain:empty{display:none}
 #aide{position:absolute;left:50%;transform:translateX(-50%);background:var(--creme);color:#1c2b2d;border-radius:18px;padding:7px 14px;font-weight:600;font-size:16px;white-space:nowrap;pointer-events:none}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="tel"><canvas id="vue" aria-label="Le donjon : touche un étage pour déclencher son piège"></canvas>
  <div id="barre"><span id="score">0</span><span id="mot"></span><button id="son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onde" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button></div>
  <div id="aide" hidden></div>
- <div id="grinces"></div>
- <div id="panneau"><h1 id="titre"></h1><div id="gain"></div><p id="texte"></p><div id="nuits"></div><div id="choix"></div><button id="jouer"></button><button id="autre" class="second"></button></div>
+ <div id="panneau"><h1 id="titre"></h1><div id="gain"></div><p id="texte"></p><div id="nuits"></div><button id="jouer"></button><button id="autre" class="second"></button></div>
 </div>
-<script src="moteur.js?v=2"></script><script src="dessin.js?v=2"></script><script src="jeu.js?v=2"></script></body></html>
+<script src="moteur.js?v=3"></script><script src="dessin.js?v=3"></script><script src="jeu.js?v=3"></script></body></html>
