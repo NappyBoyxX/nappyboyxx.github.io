@@ -29,8 +29,8 @@
   // Oreille : volume en dB (0 = maximum du micro). On compare au bruit habituel de la pièce.
   const ECOUTES = { // marge au-dessus de la pièce, volume minimal, sévérité
     rire: [12, -50, 7], // au moindre rire
-    normal: [22, -38, 4.5], // parler doucement passe, rire fort ou crier non
-    voix: [34, -24, 4.5], // l'ordre demande de parler : seuls les cris comptent
+    normal: [30, -22, 4.5], // parler normalement passe, rire fort ou crier non
+    voix: [36, -14, 8], // l'ordre demande de parler : seuls les cris comptent
   };
   class Oreille {
     constructor() { this.piece = null; }
@@ -106,7 +106,7 @@
     { texte: 'Chante-moi une berceuse. Si tu ris, je me réveille.', rire: true, ecoute: 'voix', pose: 'chante', temps: 20 },
     { texte: 'Échange ta place avec la personne à ta gauche.', pose: 'place', temps: 18 },
     { texte: 'Garde-moi dans une main et touche ton pied avec l’autre.', pose: 'pied', temps: 14 },
-    { texte: 'Raconte-moi ta journée en chuchotant.', pose: 'chuchote', temps: 20 },
+    { texte: 'Raconte-moi ta journée en chuchotant.', ecoute: 'voix', pose: 'chuchote', temps: 20 },
     { texte: 'Tiens-moi entre tes deux poignets, sans les doigts.', pose: 'poignets', temps: 16 },
     { texte: 'Fais ta pire grimace à la personne en face. Si tu ris, je me réveille.', rire: true, ecoute: 'rire', pose: 'grimace', temps: 16 },
     { texte: 'Tout le monde glisse un doigt sous moi. Soulevez-moi ensemble.', pose: 'tous', temps: 22, min: 3 },
