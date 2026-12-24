@@ -35,7 +35,8 @@
   const sons = {
     pics: () => { note('square', 900, 2600, 0.09, 0.16); note('bruit', 5200, 2600, 0.12, 0.7); for (let i = 0; i < 3; i++) note('triangle', 2600 + i * 420, 2400 + i * 400, 0.25, 0.1, 0.03 + i * 0.012); },
     presse: () => { note('sawtooth', 700, 330, 0.17, 0.16); note('bruit', 900, 320, 0.28, 1.5, 0.17); note('square', 360, 170, 0.2, 0.5, 0.17); note('triangle', 1250, 1180, 0.4, 0.14, 0.18); note('bruit', 2600, 3600, 0.35, 0.22, 0.4); },
-    mort: (h, k) => { if (k) { note('bruit', 600, 1500, 0.12, 0.9); note('triangle', 900, 340, 0.3, 0.3, 0.04); } else note('triangle', 700, 1900, 0.35, 0.22); cri(h.type); },
+    mamie: () => { syllabe(420, 760, 0.5, 2.2, VOYELLES[0], 0, 30); note('triangle', 1500, 420, 0.6, 0.25, 0.15); note('bruit', 500, 800, 1.6, 1.4, 0.72); note('square', 420, 300, 0.25, 0.4, 0.72); }, colere: () => [440, 554, 659, 880].forEach((f, i) => note('sawtooth', f, f * 1.02, 0.18, 0.16, i * 0.07)),
+    mort: (h, k) => { if (k === 1) { note('bruit', 600, 1500, 0.12, 0.9); note('triangle', 900, 340, 0.3, 0.3, 0.04); } else note('triangle', 700, 1900, 0.35, 0.22); cri(h.type); },
     touche: () => { note('square', 1700, 900, 0.1, 0.24); note('triangle', 2300, 2200, 0.5, 0.28); note('bruit', 4200, 2000, 0.12, 0.7); },
     multi: (n) => [659, 831, 988, 1319, 1661, 1976].slice(0, n + 1).forEach((f, i) => { note('triangle', f, f, 0.26, 0.42, i * 0.055); note('square', f * 2, f * 2, 0.12, 0.07, i * 0.055); }),
     piece: () => { const f = hasard([1319, 1480, 1568]); note('square', f, f, 0.05, 0.09); note('square', f * 1.335, f * 1.335, 0.16, 0.09, 0.05); },
