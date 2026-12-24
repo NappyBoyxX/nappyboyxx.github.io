@@ -5,38 +5,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--nuit:#0d2c30;--or:#ffd257;--corail:#ff5a36;--creme:#fff3dc}
+:root{color-scheme:dark;--or:#ffd257;--corail:#ff5a36;--creme:#fff3dc;--encre:#14202a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:#071a1d;color:var(--creme);font:500 18px/1.35 Fredoka,ui-rounded,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
-#tel{position:relative;height:100%;margin:auto;max-width:min(480px,69vh);background:var(--nuit);overflow:hidden;padding-top:env(safe-area-inset-top)}
+body{background:#04161a;color:var(--creme);font:500 17px/1.3 Fredoka,ui-rounded,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#tel{position:relative;height:100%;margin:auto;max-width:min(480px,66vh);background:#0a2e36;overflow:hidden}
 canvas{display:block;width:100%;height:100%}
-#barre{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 14px;pointer-events:none}
-#score{white-space:nowrap;font-size:30px;font-weight:700;line-height:1}#mot{flex:1;font-size:16px}
+#barre{position:absolute;top:env(safe-area-inset-top);left:0;right:0;height:64px;display:flex;align-items:center;gap:8px;padding:0 12px;pointer-events:none}
+.pieces{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:700;line-height:1}.pieces img{width:32px;height:32px;object-fit:contain}
+#barre .pieces{background:#04161ab3;border-radius:22px;padding:5px 14px 5px 6px}#barre .pieces.plus{animation:plus .18s}@keyframes plus{50%{transform:scale(1.14)}}
+#reste{flex:1;height:14px;border-radius:8px;background:#04161ab3;padding:3px;margin:0 4px}#reste i{display:block;height:100%;width:0;border-radius:6px;background:var(--or);transition:width .3s}
 button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
-#son{width:46px;height:46px;border-radius:50%;background:#071a1d99;display:grid;place-items:center}
-#son svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.muet .onde{display:none}
-#panneau{position:absolute;left:0;right:0;bottom:0;background:var(--creme);color:#1c2b2d;border-radius:30px 30px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px}
-h1{margin:0;font-size:36px;line-height:1.05;font-weight:700}p{margin:0}
-#jouer{background:var(--corail);color:#2a0a02;font-size:23px;font-weight:700;min-height:64px;border-radius:32px;margin-top:4px}
+#son{width:44px;height:44px;border-radius:50%;background:#04161ab3;display:grid;place-items:center;padding:0}
+#son svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.muet .onde{display:none}
+#panneau{position:absolute;left:0;right:0;bottom:0;max-height:72%;overflow-y:auto;background:var(--creme);color:#1c2b2d;border-radius:30px 30px 0 0;border-top:4px solid var(--encre);padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;animation:monte .35s cubic-bezier(.2,1.3,.5,1)}
+@keyframes monte{from{transform:translateY(60%)}}
+.tete{display:flex;justify-content:space-between;align-items:center;gap:10px}.tete .pieces{flex:none}.tete .pieces:empty{display:none}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;text-wrap:balance}p{margin:0;text-wrap:pretty}
+#gain{display:flex;gap:4px;height:50px}#gain svg{width:50px;height:50px}svg.e path{fill:#1c2b2d22}svg.e.oui path{fill:#f5a300}
+#gain:empty,#boutique:empty,#texte:empty{display:none}
+#boutique{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#boutique button{background:#12454c;color:var(--creme);border:3px solid var(--encre);border-radius:18px;padding:8px 4px;display:grid;justify-items:center;gap:3px;align-content:space-between;line-height:1.12;font-size:14px;min-height:148px}
+#boutique img{height:42px;max-width:84px;object-fit:contain}#boutique b{font-size:17px}
+#boutique .prix{display:flex;align-items:center;gap:4px;background:var(--or);color:#2a1c00;font-weight:700;font-size:18px;border-radius:14px;padding:2px 10px 2px 5px;min-height:28px}#boutique .prix img{height:22px}
+#boutique button[disabled]{cursor:default;background:#1c2b2d22;color:#1c2b2dbb;border-color:#1c2b2d33}#boutique button[disabled] .prix{background:#1c2b2d1c;color:#1c2b2dbb}
+#boutique button:not([disabled]):active{transform:scale(.96)}
+#jouer{background:var(--corail);color:#2a0a02;font-size:23px;font-weight:700;min-height:62px;border-radius:31px;border:3px solid var(--encre)}
 #jouer:active{transform:scale(.98)}
-.second{background:#1c2b2d18;color:#1c2b2d;min-height:50px;border-radius:25px;font-weight:600}
-#panneau{max-height:88%;overflow-y:auto}
-#gain{display:flex;gap:6px;height:52px}#gain svg{width:52px;height:52px}
-svg.e path{fill:#1c2b2d22}svg.e.oui path{fill:#f5a300}
-#nuits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#nuits button{background:#12393d;color:var(--creme);border-radius:14px;min-height:58px;padding:4px 0;font-weight:700;font-size:20px;line-height:1.1}
-#nuits button[disabled]{background:#1c2b2d1f;color:#1c2b2d80;cursor:default}#nuits button[aria-current]{background:var(--corail);color:#2a0a02}
-#nuits span{display:flex;justify-content:center;height:16px}#nuits svg{width:15px;height:15px}#nuits svg.e path{fill:#ffffff38}#nuits svg.e.oui path{fill:var(--or)}
-#nuits:empty,#gain:empty{display:none}
-#aide{position:absolute;left:50%;transform:translateX(-50%);background:var(--creme);color:#1c2b2d;border-radius:18px;padding:7px 14px;font-weight:600;font-size:16px;white-space:nowrap;pointer-events:none}
 [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
-<div id="tel"><canvas id="vue" aria-label="Le donjon : touche un étage pour déclencher son piège"></canvas>
- <div id="barre"><span id="score">0</span><span id="mot"></span><button id="son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onde" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button></div>
- <div id="aide" hidden></div>
- <div id="panneau"><h1 id="titre"></h1><div id="gain"></div><p id="texte"></p><div id="nuits"></div><button id="jouer"></button><button id="autre" class="second"></button></div>
+<div id="tel"><canvas id="vue" aria-label="La salle au trésor : touche à gauche pour les pics, à droite pour la presse"></canvas>
+ <div id="barre"><span class="pieces"><img src="img/piece.webp" alt="Pièces"><span id="score">0</span></span><span id="reste"><i></i></span><button id="son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onde" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button></div>
+ <div id="panneau" hidden><h1 id="titre"></h1><div id="gain"></div><p id="texte"></p><div id="boutique"></div><button id="jouer"></button></div>
 </div>
-<script src="moteur.js?v=4"></script><script src="dessin.js?v=4"></script><script src="jeu.js?v=4"></script></body></html>
+<script src="moteur.js?v=5"></script><script src="dessin.js?v=5"></script><script src="son.js?v=5"></script><script src="jeu.js?v=5"></script></body></html>

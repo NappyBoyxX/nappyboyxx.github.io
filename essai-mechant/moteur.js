@@ -1,82 +1,90 @@
-// Règles de « C'est toi le méchant », essai à un seul couloir. Sans affichage.
-// Les héros vont de gauche à droite vers l'or. Deux pièges : 0 à gauche, 1 à droite. On touche le côté qu'on veut déclencher.
+// Règles de « C'est toi le méchant », la nuit complète. Sans affichage : l'état est un objet simple, qu'un robot peut copier.
+// Les héros vont de gauche à droite vers l'or. Deux pièges : 0 à gauche (pics), 1 à droite (presse).
 (function (racine) {
-  const LARGEUR = 360, OR = 3, RAYON = 34, XG = 112, XD = 248;
-  // l : largeur de la zone ; delai avant l'effet ; actif : durée ; recharge depuis l'appui.
+  const LARGEUR = 360, OR = 3, XG = 108, XD = 246;
   const TYPES = {
-    pics: { nom: 'Pics', l: 96, delai: 0.08, actif: 0.25, recharge: 2.2, tue: true },
-    presse: { nom: 'Presse', l: 100, delai: 0.2, actif: 0.16, recharge: 2.2, tue: true },
-    feu: { nom: 'Gargouille', l: 112, delai: 0.25, actif: 0.45, recharge: 2.1, tue: true },
-    trappe: { nom: 'Trappe', l: 100, delai: 0.05, actif: 0.3, recharge: 2.4, tue: true },
-    colle: { nom: 'Colle', l: 116, delai: 0.1, actif: 1.8, recharge: 3.6 }, // ralentit : ceux de derrière les rattrapent
-    boulet: { nom: 'Boulet', l: 60, delai: 0.35, actif: 1.35, recharge: 6, tue: true, v: 270 }, // roule de la droite vers la gauche, sur tout le couloir
+    pics: { nom: 'Pics', l: 92, delai: 0.08, actif: 0.25, recharge: 2.2 },
+    presse: { nom: 'Presse', l: 96, delai: 0.18, actif: 0.18, recharge: 2.2 },
   };
+  // r : demi-largeur touchée par un piège ; or : pièces lâchées.
   const HEROS = {
-    naif: { nom: 'Le naïf', pv: 1, allure: 1 },
-    trouillard: { nom: 'Le trouillard', pv: 1, allure: 0.95, pause: true }, // s'arrête un instant devant chaque piège
-    fonceur: { nom: 'Le fonceur', pv: 1, allure: 1.6 }, // rattrape les autres
-    costaud: { nom: 'Le costaud', pv: 2, allure: 0.75 }, // deux coups
+    naif: { nom: 'Le naïf', pv: 1, allure: 1, r: 0, or: 2 },
+    trouillard: { nom: 'Le trouillard', pv: 1, allure: 0.95, r: 0, or: 2, pause: true },
+    fonceur: { nom: 'Le fonceur', pv: 1, allure: 1.6, r: 0, or: 3 },
+    costaud: { nom: 'Le costaud', pv: 2, allure: 0.75, r: 6, or: 5 },
+    tresor: { nom: 'Le porteur de trésor', pv: 1, allure: 1.75, r: 0, or: 25 },
+    chef: { nom: 'Sire Gontran le Doré', pv: 9, allure: 0.42, r: 26, or: 60 },
   };
-  // vagues : [secondes après l'arrivée précédente, héros].
-  const NUITS = [
-    { nom: 'Pics et presse', v: 62, pieges: ['pics', 'presse'], vagues: [] },
-    { nom: 'Colle et feu', v: 54, pieges: ['colle', 'feu'], vagues: [] },
-    { nom: 'Trappe et boulet', v: 88, pieges: ['trappe', 'boulet'], vagues: [] },
+  const L = { n: 'naif', t: 'trouillard', f: 'fonceur', c: 'costaud', o: 'tresor', C: 'chef' };
+  // Quatre actes. Une lettre = un héros ; espace = un vrai répit ; sans espace, ils se suivent de près.
+  const ACTES = [
+    { nom: 'Les curieux', v: 60, serre: 0.5, repit: 3, troupe: 'n nn nf nnn o nn' },
+    { nom: 'Les malins', v: 66, serre: 0.5, repit: 2.8, troupe: 'tn nnf cn nff o tnn cnf' },
+    { nom: 'La foule !', v: 70, serre: 0.3, repit: 2.9, troupe: 'nnnn fnf nnnnn o cnn nnfnnf nnnntn', foule: true },
+    { nom: 'Sire Gontran le Doré', v: 72, serre: 0.45, repit: 3.4, troupe: 'nn C nn nf nnn tn nf nnn fnf nn nnn', chef: true },
   ];
-  const L = { n: 'naif', t: 'trouillard', f: 'fonceur', c: 'costaud' };
-  // Une lettre = un héros ; une espace = un vrai répit ; sans espace, ils se suivent de près.
-  const TROUPES = ['n nn nf nnn tn nnf c nnnn nfnf', 'nn nf nnn tn nff nnn nntf nnnf', 'nnn cnf nfnf ctn ffnf ccn tnfnf cnfcf nfnfnf'];
-  const RYTHME = [[0.5, 3.1], [0.6, 3.1], [0.45, 2.8]];
-  NUITS.forEach((N, k) => { let r = 0; for (const c of TROUPES[k]) if (c === ' ') r = RYTHME[k][1]; else { N.vagues.push([N.vagues.length ? r || RYTHME[k][0] : 0, L[c]]); r = 0; } });
+  // Achats, gardés d'une partie à l'autre. f reçoit les réglages et le niveau acheté.
+  const ACHATS = {
+    pics: { nom: 'Pics', textes: ['Zone plus large', 'Encore plus large', 'Tapis entier de pics'], prix: [60, 140, 260], f: (d, n) => { d.pieges[0].l += 14 * n; } },
+    presse: { nom: 'Presse', textes: ['Se recharge plus vite', 'Encore plus vite', 'Presse infernale'], prix: [60, 140, 260], f: (d, n) => { d.pieges[1].recharge *= 0.8 ** n; } },
+    coffre: { nom: 'Coffre', textes: ['Un coffre de plus', 'Encore un coffre'], prix: [100, 250], f: (d, n) => { d.or += n; } },
+  };
+  const BONUS = [0, 0, 5, 12, 25]; // pièces en plus pour 2, 3, 4 victimes ou davantage
   const alea = (p) => { p.graine = (p.graine * 1664525 + 1013904223) >>> 0; return p.graine / 4294967296; };
-  const vitesse = (p, h) => NUITS[p.nuit - 1].v * HEROS[h.type].allure;
-  /** Part de recharge, de 0 à 1. Un coup groupé rend le piège prêt dès qu'il a fini de frapper. */
   const jauge = (P) => Math.min(1, P.t / (P.victimes >= 2 ? P.delai + P.actif + 0.12 : P.recharge));
   const pret = (P) => jauge(P) >= 1;
-  /** Centre du boulet à l'écran, ou null s'il ne roule pas. */
-  const boulet = (P) => (P.type === 'boulet' && P.t >= P.delai && P.t < P.delai + P.actif ? LARGEUR + 5 - (P.t - P.delai) * P.v : null);
+  const vitesse = (p, h) => ACTES[p.acte].v * HEROS[h.type].allure * (h.type === 'chef' && h.pv <= 4 ? 1.35 : 1);
+  function vagues(k) { const A = ACTES[k], o = []; let r = 0; for (const c of A.troupe) if (c === ' ') r = A.repit; else { o.push([o.length ? r || A.serre : 0, L[c]]); r = 0; } return o; }
 
-  function creer({ graine = Date.now() >>> 0, nuit = 1 } = {}) {
-    const N = NUITS[nuit - 1];
-    return { graine, nuit, etat: 'joue', t: 0, or: OR, orMax: OR, total: N.vagues.length, entres: 0, morts: 0, attente: 0.8, ids: 0, heros: [], evts: [],
-      pieges: N.pieges.map((type, k) => ({ type, ...TYPES[type], x: k ? XD : XG, t: 99, victimes: 0 })) };
+  function creer({ graine = Date.now() >>> 0, achats = {}, acte = 0 } = {}) {
+    const p = { graine, etat: 'annonce', acte, t: 0, or: OR, pieces: 0, morts: 0, record: 0, ids: 0, heros: [], evts: [], pieges: ['pics', 'presse'].map((type, k) => ({ type, ...TYPES[type], x: k ? XD : XG, t: 99, victimes: 0 })) };
+    equiper(p, achats, {}); p.orMax = p.or; entamer(p, acte); return p;
   }
-  /** Déclenche le piège k (0 gauche, 1 droite). Rend false s'il recharge encore. */
+  /** Applique les achats ; avant : ceux déjà appliqués à cette partie. */
+  function equiper(p, achats, avant) {
+    p.pieges.forEach((P) => Object.assign(P, TYPES[P.type])); const d = { pieges: p.pieges, or: 0 };
+    for (const k in achats) ACHATS[k].f(d, achats[k]);
+    const plus = (achats.coffre ?? 0) - (avant.coffre ?? 0); p.or += plus; p.orMax = (p.orMax ?? 0) + plus;
+  }
+  function entamer(p, k) { p.acte = k; p.etat = 'annonce'; p.t = 0; p.vagues = vagues(k); p.total = p.vagues.length; p.entres = 0; p.attente = 0; p.heros = []; p.evts.push(['acte', k]); }
   function tirer(p, k) {
     const P = p.pieges[k]; if (p.etat !== 'joue' || !P || !pret(P)) return false;
     P.t = 0; P.victimes = 0; p.evts.push(['tir', k]); return true;
   }
+  const gagner = (p, n, x) => { p.pieces += n; p.evts.push(['pieces', n, x]); };
   function frapper(p, h, k) {
-    const P = p.pieges[k]; h.pv--; h.touche = P.t; P.victimes++;
-    if (h.pv > 0) { h.sonne = 0.5; h.abri = 0.7; p.evts.push(['touche', h.id, k]); } else { h.etat = 'mort'; h.t = 0; h.cause = P.type; p.morts++; p.evts.push(['mort', h.id, k]); }
-    if (P.victimes >= 2) p.evts.push(['multi', P.victimes, k]);
+    const P = p.pieges[k], H = HEROS[h.type]; h.pv--; P.victimes++;
+    if (h.pv > 0) {
+      h.sonne = h.type === 'chef' ? 0.6 : 0.5; h.abri = 0.75; if (h.type === 'chef') h.x -= 34; p.evts.push(['touche', h.id, k]);
+      if (h.type === 'chef' && h.pv === 4) p.evts.push(['rage', h.id]);
+    } else { h.etat = 'mort'; h.t = 0; h.cause = P.type; p.morts++; p.evts.push(['mort', h.id, k]); gagner(p, H.or, h.x); }
+    if (P.victimes >= 2) { p.record = Math.max(p.record, P.victimes); p.evts.push(['multi', P.victimes, k]); const b = BONUS[Math.min(4, P.victimes)] - BONUS[Math.min(4, P.victimes - 1)]; if (b) gagner(p, b, P.x); }
   }
   function avancerHeros(p, h, dt) {
     h.t += dt; if (h.etat !== 'marche') return;
-    for (const c of ['colle', 'sonne', 'abri', 'pause']) h[c] = Math.max(0, h[c] - dt);
-    if (HEROS[h.type].pause) p.pieges.forEach((P, k) => { if (!h.vus.includes(k) && P.type !== 'boulet' && h.x > P.x - P.l / 2 - 14) { h.vus.push(k); h.pause = 0.5 + alea(p) * 0.6; p.evts.push(['doute', h.id, k]); } });
-    if (h.sonne <= 0 && h.pause <= 0) h.x += vitesse(p, h) * (h.colle > 0 ? 0.25 : 1) * dt;
-    for (let k = 0; k < 2 && h.etat === 'marche'; k++) {
-      const P = p.pieges[k]; if (P.t < P.delai || P.t >= P.delai + P.actif) continue;
-      const dedans = P.type === 'boulet' ? Math.abs(boulet(P) - h.x) < RAYON : Math.abs(h.x - P.x) < P.l / 2;
-      if (!dedans) continue;
-      if (P.type === 'colle') { if (h.colle <= 0) p.evts.push(['colle', h.id, k]); h.colle = 0.3; } else if (h.abri <= 0) frapper(p, h, k);
-    }
-    if (h.etat === 'marche' && h.x > LARGEUR + 12) { h.etat = 'vole'; h.t = 0; p.or = Math.max(0, p.or - 1); p.evts.push(['vole', h.id]); }
+    const H = HEROS[h.type]; for (const c of ['sonne', 'abri', 'pause']) h[c] = Math.max(0, h[c] - dt);
+    if (H.pause) p.pieges.forEach((P, k) => { if (!h.vus.includes(k) && h.x > P.x - P.l / 2 - 14) { h.vus.push(k); h.pause = 0.5 + alea(p) * 0.6; p.evts.push(['doute', h.id, k]); } });
+    if (h.sonne <= 0 && h.pause <= 0) h.x += vitesse(p, h) * dt;
+    for (let k = 0; k < 2 && h.etat === 'marche'; k++) { const P = p.pieges[k]; if (P.t >= P.delai && P.t < P.delai + P.actif && h.abri <= 0 && Math.abs(h.x - P.x) < P.l / 2 + H.r) frapper(p, h, k); }
+    if (h.etat === 'marche' && h.x > LARGEUR - 14) { h.etat = 'vole'; h.t = 0; p.or = Math.max(0, p.or - (h.type === 'chef' ? 9 : 1)); p.evts.push(['vole', h.id]); }
   }
   function avancer(p, dt) {
     p.t += dt; for (const P of p.pieges) P.t += dt;
+    if (p.etat === 'annonce') { if (p.t > 1.7) { p.etat = 'joue'; p.t = 0; } return; }
     if (p.etat !== 'joue') return;
-    const N = NUITS[p.nuit - 1]; p.attente -= dt;
-    if (p.entres < p.total && !p.heros.length && p.entres) p.attente = Math.min(p.attente, 0.7); // couloir vide : on n'attend pas
+    p.attente -= dt;
+    if (p.entres < p.total && !p.heros.length && p.entres) p.attente = Math.min(p.attente, 0.6);
+    const chef = p.heros.find((h) => h.type === 'chef'), tombe = ACTES[p.acte].chef && !chef && p.entres > 2 || chef?.etat === 'mort';
+    if (tombe && p.entres < p.total) { p.entres = p.total; } // chef vaincu : sa troupe s'enfuit
     if (p.entres < p.total && p.attente <= 0) {
-      const type = N.vagues[p.entres][1], pv = HEROS[type].pv, h = { id: ++p.ids, type, pv, pvMax: pv, etat: 'marche', t: 0, x: -24, pause: 0, colle: 0, sonne: 0, abri: 0, vus: [], cause: '' };
-      p.heros.push(h); p.entres++; p.evts.push(['entre', h.id]); p.attente = p.entres < p.total ? N.vagues[p.entres][0] : 0;
+      const type = p.vagues[p.entres][1], pv = HEROS[type].pv, h = { id: ++p.ids, type, pv, pvMax: pv, etat: 'marche', t: 0, x: type === 'chef' ? -50 : -24, pause: 0, sonne: 0, abri: 0, vus: [], cause: '' };
+      p.heros.push(h); p.entres++; p.evts.push(['entre', h.id]); p.attente = p.entres < p.total ? p.vagues[p.entres][0] : 0;
     }
     for (const h of p.heros) avancerHeros(p, h, dt);
-    p.heros = p.heros.filter((h) => !(h.etat === 'mort' && h.t > 1.2) && !(h.etat === 'vole' && h.t > 1.2));
-    if (p.or <= 0) { p.etat = 'fini'; p.t = 0; p.evts.push(['fini']); } else if (p.entres === p.total && !p.heros.length) { p.etat = 'gagne'; p.t = 0; p.evts.push(['gagne']); }
+    p.heros = p.heros.filter((h) => !((h.etat === 'mort' && h.t > (h.type === 'chef' ? 2.4 : 1.2)) || (h.etat === 'vole' && h.t > 1)));
+    if (p.or <= 0) { p.etat = 'perdu'; p.t = 0; p.evts.push(['perdu']); } else if (p.entres === p.total && !p.heros.length) { p.etat = p.acte === ACTES.length - 1 ? 'gagne' : 'pause'; p.t = 0; p.evts.push([p.etat]); }
   }
-  const etoiles = (p) => Math.max(1, Math.min(3, p.or));
-  racine.Mechant = { LARGEUR, OR, RAYON, TYPES, HEROS, NUITS, creer, tirer, avancer, vitesse, jauge, pret, boulet, etoiles };
+  const suivre = (p) => entamer(p, p.acte + 1);
+  const etoiles = (p) => Math.max(1, Math.min(3, 3 - (p.orMax - p.or)));
+  racine.Mechant = { LARGEUR, OR, TYPES, HEROS, ACTES, ACHATS, creer, equiper, suivre, tirer, avancer, vitesse, jauge, pret, etoiles };
 })(globalThis);
