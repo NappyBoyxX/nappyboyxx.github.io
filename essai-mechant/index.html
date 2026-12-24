@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 button:focus-visible{outline:3px solid var(--or);outline-offset:3px}
 #son{width:44px;height:44px;border-radius:50%;background:#04161ab3;display:grid;place-items:center;padding:0}
 #son svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.muet .onde{display:none}
-#panneau{position:absolute;left:0;right:0;bottom:0;max-height:72%;overflow-y:auto;background:var(--creme);color:#1c2b2d;border-radius:30px 30px 0 0;border-top:4px solid var(--encre);padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;animation:monte .35s cubic-bezier(.2,1.3,.5,1)}
+#panneau{position:absolute;left:0;right:0;bottom:0;max-height:84%;overflow-y:auto;background:var(--creme);color:#1c2b2d;border-radius:30px 30px 0 0;border-top:4px solid var(--encre);padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;animation:monte .35s cubic-bezier(.2,1.3,.5,1)}
 @keyframes monte{from{transform:translateY(60%)}}
 .tete{display:flex;justify-content:space-between;align-items:center;gap:10px}.tete .pieces{flex:none}.tete .pieces:empty{display:none}
 h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;text-wrap:balance}p{margin:0;text-wrap:pretty}
@@ -31,13 +31,24 @@ h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;text-wrap:balance}p{
 #boutique .prix{display:flex;align-items:center;gap:4px;background:var(--or);color:#2a1c00;font-weight:700;font-size:18px;border-radius:14px;padding:2px 10px 2px 5px;min-height:28px}#boutique .prix img{height:22px}
 #boutique button[disabled]{cursor:default;background:#1c2b2d22;color:#1c2b2dbb;border-color:#1c2b2d33}#boutique button[disabled] .prix{background:#1c2b2d1c;color:#1c2b2dbb}
 #boutique button:not([disabled]):active{transform:scale(.96)}
+#tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tuiles button{position:relative;background:#12454c;color:var(--creme);border:3px solid var(--encre);border-radius:18px;padding:8px 4px 9px;display:grid;justify-items:center;gap:2px;font-weight:700;font-size:16px;line-height:1.15}#tuiles img{height:46px;max-width:80px;object-fit:contain}#tuiles small{font-weight:500;font-size:14px}
+#tuiles button:active{transform:scale(.96)}#tuiles .neuf::after{content:'';position:absolute;top:-6px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--corail);border:3px solid var(--creme)}
+#cartes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#cartes div{background:#12454c;color:var(--creme);border-radius:14px;padding:5px 2px 6px;display:grid;justify-items:center;align-content:end;gap:2px;font-size:12.500px;line-height:1.1;text-align:center;font-weight:600}
+#cartes img{height:56px;max-width:92%;object-fit:contain}#cartes .r{background:#8c3b6b}#cartes .o{background:#a86a00}#cartes .non{background:#1c2b2d1f;color:#1c2b2daa}#cartes .non img{filter:brightness(0);opacity:.32}
+#semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}#semaine div{position:relative;aspect-ratio:1/1.250;background:#1c2b2d18;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px}#semaine img{width:88%}#semaine .suivant{background:var(--or)}
+#prochain{display:flex;align-items:center;gap:12px;background:#12454c;color:var(--creme);border-radius:18px;padding:8px 14px;line-height:1.25}#prochain img{height:74px;filter:brightness(0) drop-shadow(0 0 5px #ff7a4d)}
+#don{display:flex;align-items:center;gap:12px;background:#ffd25780;border-radius:18px;padding:6px 14px;font-weight:600;line-height:1.2}#don img{height:58px}
+#tuiles:empty,#cartes:empty,#semaine:empty,#prochain:empty,#don:empty{display:none}
+#retour{background:#1c2b2d18;color:#1c2b2d;min-height:48px;border-radius:24px;font-weight:600}
 #jouer{background:var(--corail);color:#2a0a02;font-size:23px;font-weight:700;min-height:62px;border-radius:31px;border:3px solid var(--encre)}
 #jouer:active{transform:scale(.98)}
+#panneau{touch-action:pan-y}@media(max-height:640px){#cartes img{height:40px}#cartes div{font-size:12px;padding:3px 2px 4px}#panneau{gap:8px;padding-top:14px;max-height:92%}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div id="tel"><canvas id="vue" aria-label="La salle au trésor : touche à gauche pour les pics, à droite pour la presse"></canvas>
  <div id="barre"><span class="pieces"><img src="img/piece.webp" alt="Pièces"><span id="score">0</span></span><span id="reste"><i></i></span><button id="son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="onde" d="M16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></svg></button></div>
- <div id="panneau" hidden><h1 id="titre"></h1><div id="gain"></div><p id="texte"></p><div id="boutique"></div><button id="jouer"></button></div>
+ <div id="panneau" hidden><h1 id="titre"></h1><div id="gain"></div><p id="texte"></p><div id="don"></div><div id="semaine"></div><div id="cartes"></div><div id="boutique"></div><div id="prochain"></div><div id="tuiles"></div><button id="jouer"></button><button id="retour" hidden>Retour</button></div>
 </div>
-<script src="moteur.js?v=6"></script><script src="dessin.js?v=6"></script><script src="son.js?v=6"></script><script src="jeu.js?v=6"></script></body></html>
+<script src="moteur.js?v=7"></script><script src="dessin.js?v=7"></script><script src="son.js?v=7"></script><script src="jeu.js?v=7"></script></body></html>

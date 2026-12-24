@@ -20,7 +20,7 @@
 
   function evenement(fx, e, p) {
     const [n, a, b] = e, sol = fx.g?.sol ?? 480, trouver = (id) => p.heros.find((h) => h.id === id);
-    if (n === 'acte') fx.annonce = { t: 0, titre: M.ACTES[a].nom, sous: `Vague ${a + 1} sur ${M.ACTES.length}` };
+    if (n === 'acte') fx.annonce = { t: 0, titre: p.actes[a].nom, sous: p.defi !== null ? 'Défi du jour' : `Vague ${a + 1} sur ${p.actes.length}` };
     if (n === 'tir') { fx.piedPresse = 0; const P = p.pieges[a]; fx['appui' + a] = 0.16; if (a === 0) { secouer(fx, 3); gerbe(fx, P.x, sol, 6, POUSSIERE, 140); } else fx.choc = P.delai; }
     if (n === 'mort') {
       const h = trouver(a), P = p.pieges[b]; if (!h) return; const gros = h.type === 'chef';
@@ -35,7 +35,7 @@
     if (n === 'multi') { fx.textes = fx.textes.filter((x) => !x.multi); secouer(fx, 6 + a * 2.5); if (a >= 3) fx.eclair = 0.35; texte(fx, { multi: 1, x: 180, y: (sol + fx.g.balcon) / 2 - 6, texte: a === 2 ? 'DOUBLÉ !' : a === 3 ? 'TRIPLÉ !' : `CARNAGE x${a} !`, taille: a === 2 ? 42 : a === 3 ? 50 : 46, couleur: a >= 4 ? '#ff7a4d' : '#ffd257', vie: 1.05 }); fx['eclat' + b] = 0.5; if (a >= 3) parler(fx, a >= 4 ? 'Oh oui ! Encore !' : 'Ça, c’est mon petit !', 2, 1.6); else if (!fx.bulle) { fx.humeur = 2; fx.humeurFin = fx.t + 1; } }
     if (n === 'pieces') { const k = min(12, 1 + floor(a / 2)); for (let i = 0; i < k; i++) if (fx.vols.length < 60) fx.vols.push({ x: b, y: sol - 45, vx: (random() - 0.5) * 260, vy: -200 - random() * 200, t: -random() * 0.12, valeur: a / k }); }
     if (n === 'vole') { fx.eclat3 = 0.8; secouer(fx, 7); parler(fx, ['Mon or ! Au voleur !', 'Rends-moi ça, morveux !', 'Tu dors ou quoi ?!'][floor(random() * 3)], 3, 2); }
-    if (n === 'entre') { const h = trouver(a); if (h?.type === 'tresor') parler(fx, 'Un sac plein d’or ! Attrape-le !', 2, 2.2); if (h?.type === 'chef') { secouer(fx, 8); parler(fx, 'Gontran ! Encore toi !', 3, 2.4); } }
+    if (n === 'entre') { const h = trouver(a); if (h?.rare) parler(fx, h.rare === 2 ? 'En or massif ! Ne le rate pas !' : 'Mais… c’est quoi ce déguisement ?', 2, 2.4); else if (h?.type === 'tresor') parler(fx, 'Un sac plein d’or ! Attrape-le !', 2, 2.2); if (h?.type === 'chef') { secouer(fx, 8); parler(fx, 'Gontran ! Encore toi !', 3, 2.4); } }
     if (n === 'colere') { parler(fx, 'Je vois rouge ! Touche-moi, vite !', 3, 3); fx.eclat2 = 0.6; secouer(fx, 6); }
     if (n === 'mamie') { parler(fx, 'BOULET !', 3, 1.4); secouer(fx, 5); }
     if (n === 'rage') { secouer(fx, 12); texte(fx, { x: 180, y: (sol + fx.g.balcon) / 2 - 20, texte: 'IL EST FURIEUX !', taille: 34, couleur: '#ff7a4d', vie: 1.2 }); parler(fx, 'Il fonce ! Vite !', 4, 2); }
@@ -71,21 +71,21 @@
   function ecrire(c, t, x, y, taille, couleur, bord = ENCRE, ep = taille / 5) { c.font = `700 ${taille}px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; if (bord) { c.strokeStyle = bord; c.lineWidth = ep; c.strokeText(t, x, y); } c.fillStyle = couleur; c.fillText(t, x, y); }
 
   function heros(c, fx, p, h, g) {
-    const t = fx.t, haut = HAUT[h.type], base = h.type, chef = base === 'chef', H = M.HEROS[base], x = h.x + (h.dx ?? 0), sol = g.sol + 4;
+    const t = fx.t, haut = HAUT[h.type] * (h.rare === 1 ? 1.12 : 1), chef = h.type === 'chef', H = M.HEROS[h.type], ridicule = h.rare === 1 && images[h.type + '_r']?.width, base = h.type + (h.rare === 2 && images[h.type + 'O3']?.width ? 'O' : ''), panique = ridicule ? h.type + '_r' : base + 3, x = h.x + (h.dx ?? 0), sol = g.sol + 4;
     if (h.etat === 'mort') {
       if (chef) { const u = min(1, h.t / 0.35); pose(c, 'chef3', x, sol - sin(u * Math.PI) * 40, haut * 0.86, { a: sin(h.t * 22) * 0.05 * max(0, 1 - h.t) }); return; }
-      if (h.cause === 'presse') { const u = min(1, h.t / 0.06), rebond = h.t < 0.4 ? 0.1 * sin(h.t * 40) * (1 - h.t / 0.4) : 0; pose(c, base + 3, x, sol, haut, { sx: 1 + 0.55 * u, sy: max(0.06, 1 - 0.9 * u + rebond), alpha: min(1, (1.2 - h.t) * 3) }); return; }
-      const k = fx.corps.get(h.id); pose(c, base + 3, x, sol + (k?.y ?? 0), haut, { a: k?.a ?? 0, alpha: min(1, (1.2 - h.t) * 4) }); return;
+      if (h.cause === 'presse') { const u = min(1, h.t / 0.06), rebond = h.t < 0.4 ? 0.1 * sin(h.t * 40) * (1 - h.t / 0.4) : 0; pose(c, panique, x, sol, haut, { sx: 1 + 0.55 * u, sy: max(0.06, 1 - 0.9 * u + rebond), alpha: min(1, (1.2 - h.t) * 3) }); return; }
+      const k = fx.corps.get(h.id); pose(c, panique, x, sol + (k?.y ?? 0), haut, { a: k?.a ?? 0, alpha: min(1, (1.2 - h.t) * 4) }); return;
     }
-    if (h.etat === 'vole') { pose(c, 'coffre1', x + h.t * 110 + 6, sol - haut * 0.75 - abs(sin(h.t * 14)) * 5, 30); pose(c, base + (floor(h.t * 9) % 2 + 1), x + h.t * 110, sol - abs(sin(h.t * 14)) * 5, haut); return; }
+    if (h.etat === 'vole') { pose(c, 'coffre1', x + h.t * 110 + 6, sol - haut * 0.75 - abs(sin(h.t * 14)) * 5, 30); pose(c, ridicule ? panique : images[base + '_1']?.width ? base + '_' + (floor(h.t * 14) % 4 + 1) : base + (floor(h.t * 9) % 2 + 1), x + h.t * 110, sol - abs(sin(h.t * 14)) * 5, haut); return; }
     const allure = M.vitesse(p, h) / 60, arret = h.sonne > 0 || h.pause > 0, u = t * 9 * Math.sqrt(allure) + h.id * 1.7, saut = arret ? 0 : abs(sin(u)) * (chef ? 4 : 6);
     const no = h.sonne > 0 && !chef ? 3 : chef ? (h.pv <= 4 ? 2 : 1) : floor(u / Math.PI) % 2 + 1;
     c.fillStyle = '#06181c55'; c.beginPath(); c.ellipse(x, sol - 1, haut * 0.3 * (1 - saut / 30), 4.5, 0, 0, PI2); c.fill();
     if (H.allure > 1.5) { c.strokeStyle = '#fff3dc88'; c.lineWidth = 2.5; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const y = sol - 18 - i * 20, d = (t * 160 + i * 23) % 26; c.beginPath(); c.moveTo(x - 38 - d, y); c.lineTo(x - 52 - d, y); c.stroke(); } }
-    if (base === 'tresor') { c.save(); c.translate(x, sol - 60); c.rotate(t); c.fillStyle = '#ffd25730'; for (let i = 0; i < 8; i++) { c.rotate(PI2 / 8); c.beginPath(); c.moveTo(0, 0); c.lineTo(-9, -66); c.lineTo(9, -66); c.fill(); } c.restore(); }
+    if (h.type === 'tresor' || h.rare) { c.save(); c.translate(x, sol - 60); c.rotate(t); c.fillStyle = h.rare === 1 ? '#ff9bd23a' : h.rare === 2 ? '#ffe48a66' : '#ffd25730'; for (let i = 0; i < 8; i++) { c.rotate(PI2 / 8); c.beginPath(); c.moveTo(0, 0); c.lineTo(-9, -66); c.lineTo(9, -66); c.fill(); } c.restore(); }
     const tremble = h.pause > 0 ? sin(t * 60) * 1.4 : h.sonne > 0 ? sin(t * 50) * 3 : 0, ecrase = arret ? 0 : cos(u * 2) * 0.035;
-    const M4 = no !== 3 && images[base + '_1']?.width ? base + '_' + (arret ? 2 : floor(u / Math.PI * 2) % 4 + 1) : null, mult = M4 ? images[M4].height / images[base + '_1'].height : 1;
-    pose(c, M4 ?? base + no, x + tremble, sol - (M4 ? saut * 0.35 : saut), haut * mult, { sx: 1 + ecrase, sy: 1 - ecrase, a: arret ? 0 : sin(u) * (M4 ? 0.03 : 0.055), alpha: h.abri > 0 && floor(t * 18) % 2 ? 0.55 : 1 });
+    const M4 = !ridicule && no !== 3 && images[base + '_1']?.width ? base + '_' + (arret ? 2 : floor(u / Math.PI * 2) % 4 + 1) : null, mult = M4 ? images[M4].height / images[base + '_1'].height : 1;
+    pose(c, ridicule ? panique : M4 ?? base + no, x + tremble, sol - (M4 ? saut * 0.35 : saut), haut * mult, { sx: 1 + ecrase, sy: 1 - ecrase, a: arret ? 0 : sin(u) * (M4 ? 0.03 : 0.055), alpha: h.abri > 0 && floor(t * 18) % 2 ? 0.55 : 1 });
     if (h.pause > 0) ecrire(c, '?', x + 14, sol - haut - 12 + sin(t * 8) * 2, 24, '#fff3dc');
     if (h.pvMax > 1 && !chef) for (let i = 0; i < h.pvMax; i++) { c.fillStyle = i < h.pv ? '#ff5a36' : '#14202a'; c.strokeStyle = ENCRE; c.lineWidth = 2; boite(c, x - h.pvMax * 7 + i * 14, sol - haut - 13, 12, 7, 3); c.fill(); c.stroke(); }
   }
@@ -135,7 +135,7 @@
     if (f) c.drawImage(f, g.x0, g.y0, 1024 * g.s, 1536 * g.s);
     c.fillStyle = '#062a33'; c.fillRect(-10, g.sol + 330 * g.s, W + 20, H); // sous l'image, quand l'écran est très haut
     const lueur = 0.1 + 0.05 * sin(t * 7) + 0.03 * sin(t * 17); c.save(); c.globalCompositeOperation = 'lighter'; for (const X of [212, 817]) { const x = g.x0 + X * g.s, y = g.y0 + 690 * g.s, G = c.createRadialGradient(x, y, 0, x, y, 95); G.addColorStop(0, `rgba(255,170,60,${lueur * 1.8})`); G.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = G; c.fillRect(x - 95, y - 95, 190, 190); } c.restore();
-    if (p.acte === 3 || p.or === 1) { c.fillStyle = `rgba(120,10,20,${0.1 + 0.05 * sin(t * 4)})`; c.fillRect(-10, -10, W + 20, g.sol + 10); }
+    if (p.actes[p.acte].chef || p.or === 1) { c.fillStyle = `rgba(120,10,20,${0.1 + 0.05 * sin(t * 4)})`; c.fillRect(-10, -10, W + 20, g.sol + 10); }
     if (p.colere >= 1) { c.save(); c.translate(146, g.balcon - 60); c.rotate(t * 0.6); c.fillStyle = '#ff5a3659'; for (let k = 0; k < 10; k++) { c.rotate(PI2 / 10); c.beginPath(); c.moveTo(0, 0); c.lineTo(-16, -150); c.lineTo(16, -150); c.fill(); } c.restore(); }
     balcon(c, fx, p, g); if (!fx.sansJauge) colere(c, fx, p, g);
     // Zones au sol

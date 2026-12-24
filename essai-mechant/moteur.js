@@ -21,8 +21,27 @@
     { nom: 'Les curieux', v: 60, serre: 0.5, repit: 3, troupe: 'n nn nf nnn o nn' },
     { nom: 'Les malins', v: 66, serre: 0.5, repit: 2.8, troupe: 'tn nnf cn nff o tnn cnf' },
     { nom: 'La foule !', v: 73, serre: 0.3, repit: 2.9, troupe: 'nnnn fnf nnnnn o cnnf nnfnnf cnntfn nnnntnf', foule: true },
-    { nom: 'Sire Gontran le Doré', v: 75, serre: 0.45, repit: 3.4, troupe: 'nnn C nn nf nnn tn cnf nnn fnf nn nnn cnf nnn', chef: true },
+    { nom: 'Sire Gontran le Doré', v: 75, serre: 0.45, repit: 3.4, troupe: 'nnn C nn nf nnn tn cnf nnn fnf nn nnn cnf nnn nnf cnn', chef: true, pvChef: 13 },
   ];
+  // Défi du jour : une vague courte avec une règle folle. vite : allure ; coffres : au départ ; colere : jauge pleine au départ.
+  const DEFIS = [
+    { nom: 'Tous pressés !', regle: 'Que des fonceurs.', v: 70, serre: 0.4, repit: 2.3, troupe: 'ff fff ff ffff fff ffff fffff' },
+    { nom: 'Dernier coffre', regle: 'Un seul coffre à défendre. Aucune erreur !', v: 60, serre: 0.5, repit: 3, troupe: 'nn nnn tn nnf nnn cn nnnn', coffres: 1 },
+    { nom: 'Ruée vers l’or', regle: 'Des porteurs de trésor partout.', v: 62, serre: 0.55, repit: 2.6, troupe: 'o nn oo no oo non ooo' },
+    { nom: 'Les gros bras', regle: 'Que des armures : deux coups chacun.', v: 92, serre: 0.7, repit: 3.4, troupe: 'c cc cn cc ccn cc ccc' },
+    { nom: 'Mamie voit rouge', regle: 'Sa colère est déjà pleine. Et ils sont très nombreux.', v: 92, serre: 0.26, repit: 2.2, troupe: 'nnnnn nnnnnn fnfnf nnnnnnn cnnnn nnnnnnnn', colere: 1 },
+    { nom: 'Donjon hanté', regle: 'Que des trouillards, imprévisibles.', v: 112, serre: 0.5, repit: 2, troupe: 'tt ttt tt tttt ttt tttt' },
+    { nom: 'La revanche', regle: 'Gontran revient, tout seul et très pressé.', v: 70, serre: 0.5, repit: 3, troupe: 'C', chef: true },
+  ];
+  // Tirage des versions rares : 1 = ridicule, 2 = en or.
+  const RARES = { ridicule: 0.055, or: 0.018, pieces: [0, 8, 40] };
+  /** Pièces ramassées par Mamie pendant l'absence : dix par heure, douze heures au plus. */
+  const basDeLaine = (depuis, maintenant) => (depuis > 0 && maintenant > depuis ? Math.floor(Math.min(12, (maintenant - depuis) / 36e5) * 10) : 0);
+  // Carte de sept tampons, un par défi gagné : elle ne se perd jamais, même si on saute des jours.
+  const TAMPONS = [40, 50, 60, 80, 100, 120, 200];
+  const jour = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const defiDuJour = (cle) => { const [a, m, j] = cle.split('-').map(Number); return Math.round(Date.UTC(a, m - 1, j) / 864e5) % DEFIS.length; };
+
   // Achats, gardés d'une partie à l'autre. f reçoit les réglages et le niveau acheté.
   const ACHATS = {
     pics: { nom: 'Pics', textes: ['Zone plus large', 'Encore plus large', 'Tapis entier de pics'], prix: [60, 140, 260], f: (d, n) => { d.pieges[0].l += 14 * n; d.pieges[0].niv = n; } },
@@ -35,12 +54,12 @@
   const alea = (p) => { p.graine = (p.graine * 1664525 + 1013904223) >>> 0; return p.graine / 4294967296; };
   const jauge = (P) => Math.min(1, P.t / (P.victimes >= 2 ? P.delai + P.actif + 0.12 : P.recharge));
   const pret = (P) => jauge(P) >= 1;
-  const vitesse = (p, h) => ACTES[p.acte].v * HEROS[h.type].allure * (h.type === 'chef' && h.pv <= 4 ? 1.35 : 1);
-  function vagues(k) { const A = ACTES[k], o = []; let r = 0; for (const c of A.troupe) if (c === ' ') r = A.repit; else { o.push([o.length ? r || A.serre : 0, L[c]]); r = 0; } return o; }
+  const vitesse = (p, h) => p.actes[p.acte].v * HEROS[h.type].allure * (h.type === 'chef' && h.pv <= 4 ? 1.35 : 1);
+  function vagues(A) { const o = []; let r = 0; for (const c of A.troupe) if (c === ' ') r = A.repit; else { o.push([o.length ? r || A.serre : 0, L[c]]); r = 0; } return o; }
 
-  function creer({ graine = Date.now() >>> 0, achats = {}, acte = 0 } = {}) {
-    const p = { graine, etat: 'annonce', acte, t: 0, or: OR, pieces: 0, colere: 0, boulet: null, morts: 0, record: 0, ids: 0, heros: [], evts: [], pieges: ['pics', 'presse'].map((type, k) => ({ type, ...TYPES[type], x: k ? XD : XG, t: 99, victimes: 0 })) };
-    equiper(p, achats, {}); p.orMax = p.or; entamer(p, acte); return p;
+  function creer({ graine = Date.now() >>> 0, achats = {}, acte = 0, defi = null, garanti = 0 } = {}) {
+    const D = defi === null ? null : DEFIS[defi], p = { actes: D ? [D] : ACTES, defi, garanti, graine, etat: 'annonce', acte, t: 0, or: OR, pieces: 0, colere: 0, boulet: null, morts: 0, record: 0, ids: 0, heros: [], evts: [], pieges: ['pics', 'presse'].map((type, k) => ({ type, ...TYPES[type], x: k ? XD : XG, t: 99, victimes: 0 })) };
+    equiper(p, achats, {}); if (D?.coffres) p.or = D.coffres; if (D?.colere) p.colere = 1; p.orMax = p.or; entamer(p, acte); return p;
   }
   /** Applique les achats ; avant : ceux déjà appliqués à cette partie. */
   function equiper(p, achats, avant) {
@@ -48,7 +67,7 @@
     for (const k in achats) ACHATS[k].f(d, achats[k]);
     const plus = (achats.coffre ?? 0) - (avant.coffre ?? 0); p.or += plus; p.orMax = (p.orMax ?? 0) + plus;
   }
-  function entamer(p, k) { p.acte = k; p.etat = 'annonce'; p.t = 0; p.vagues = vagues(k); p.total = p.vagues.length; p.entres = 0; p.attente = 0; p.heros = []; p.boulet = null; p.evts.push(['acte', k]); }
+  function entamer(p, k) { p.acte = k; p.etat = 'annonce'; p.t = 0; p.vagues = vagues(p.actes[k]); p.total = p.vagues.length; p.entres = 0; p.attente = 0; p.heros = []; p.boulet = null; p.evts.push(['acte', k]); }
   function tirer(p, k) {
     const P = p.pieges[k]; if (p.etat !== 'joue' || !P || !pret(P)) return false;
     P.t = 0; P.victimes = 0; p.evts.push(['tir', k]); return true;
@@ -64,8 +83,8 @@
       if (B.victimes >= 2) p.evts.push(['multi', B.victimes, 2]);
     }
   }
-  function toucher(p, h, cause, k) { const chef = h.type === 'chef', avant = h.pvAvant ?? h.pvMax; h.sonne = chef ? 0.6 : 0.5; h.abri = 0.75; if (chef) h.x -= 34; p.evts.push(['touche', h.id, k]); if (chef && h.pv <= 4 && avant > 4) p.evts.push(['rage', h.id]); h.pvAvant = h.pv; }
-  function tuer(p, h, cause, k) { h.etat = 'mort'; h.t = 0; h.cause = cause; p.morts++; p.evts.push(['mort', h.id, k]); gagner(p, HEROS[h.type].or, h.x); }
+  function toucher(p, h, cause, k) { const chef = h.type === 'chef', avant = h.pvAvant ?? h.pvMax; h.sonne = chef ? 0.6 : 0.5; h.abri = 0.75; if (chef) h.x -= 18; p.evts.push(['touche', h.id, k]); if (chef && h.pv <= 4 && avant > 4) p.evts.push(['rage', h.id]); h.pvAvant = h.pv; }
+  function tuer(p, h, cause, k) { h.etat = 'mort'; h.t = 0; h.cause = cause; p.morts++; p.evts.push(['mort', h.id, k]); gagner(p, HEROS[h.type].or + RARES.pieces[h.rare ?? 0], h.x); }
   const gagner = (p, n, x) => { p.pieces += n; p.evts.push(['pieces', n, x]); };
   function frapper(p, h, k) {
     const P = p.pieges[k]; h.pv--; P.victimes++; if (h.pv > 0) toucher(p, h, P.type, k); else tuer(p, h, P.type, k);
@@ -88,15 +107,15 @@
     const chef = p.heros.find((h) => h.type === 'chef'), tombe = chef?.etat === 'mort';
     if (tombe && p.entres < p.total) { p.entres = p.total; } // chef vaincu : sa troupe s'enfuit
     if (p.entres < p.total && p.attente <= 0) {
-      const type = p.vagues[p.entres][1], pv = HEROS[type].pv, h = { id: ++p.ids, type, pv, pvMax: pv, etat: 'marche', t: 0, x: type === 'chef' ? -50 : -24, pause: 0, sonne: 0, abri: 0, vus: [], cause: '' };
-      p.heros.push(h); p.entres++; p.evts.push(['entre', h.id]); p.attente = p.entres < p.total ? p.vagues[p.entres][0] : 0;
+      const type = p.vagues[p.entres][1], pv = type === 'chef' ? p.actes[p.acte].pvChef ?? HEROS.chef.pv : HEROS[type].pv, z = type === 'chef' ? 1 : alea(p), rare = type === 'chef' ? 0 : p.garanti ? p.garanti : z < RARES.or ? 2 : z < RARES.or + RARES.ridicule ? 1 : 0, h = { id: ++p.ids, type, rare, pv, pvMax: pv, etat: 'marche', t: 0, x: type === 'chef' ? -50 : -24, pause: 0, sonne: 0, abri: 0, vus: [], cause: '' };
+      if (type !== 'chef') p.garanti = 0; p.heros.push(h); p.entres++; p.evts.push(['entre', h.id]); p.attente = p.entres < p.total ? p.vagues[p.entres][0] : 0;
     }
     for (const h of p.heros) avancerHeros(p, h, dt);
     rouler(p, dt);
     p.heros = p.heros.filter((h) => !((h.etat === 'mort' && h.t > (h.type === 'chef' ? 2.4 : 1.2)) || (h.etat === 'vole' && h.t > 1)));
-    if (p.or <= 0) { p.etat = 'perdu'; p.t = 0; p.evts.push(['perdu']); } else if (p.entres === p.total && !p.heros.length) { p.etat = p.acte === ACTES.length - 1 ? 'gagne' : 'pause'; p.t = 0; p.evts.push([p.etat]); }
+    if (p.or <= 0) { p.etat = 'perdu'; p.t = 0; p.evts.push(['perdu']); } else if (p.entres === p.total && !p.heros.length) { p.etat = p.acte === p.actes.length - 1 ? 'gagne' : 'pause'; p.t = 0; p.evts.push([p.etat]); }
   }
   const suivre = (p) => entamer(p, p.acte + 1);
   const etoiles = (p) => Math.max(1, Math.min(3, 3 - (p.orMax - p.or)));
-  racine.Mechant = { LARGEUR, OR, TYPES, HEROS, ACTES, ACHATS, COLERE, creer, mamie, equiper, suivre, tirer, avancer, vitesse, jauge, pret, etoiles };
+  racine.Mechant = { LARGEUR, OR, TYPES, HEROS, ACTES, ACHATS, COLERE, DEFIS, RARES, TAMPONS, basDeLaine, jour, defiDuJour, creer, mamie, equiper, suivre, tirer, avancer, vitesse, jauge, pret, etoiles };
 })(globalThis);
