@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex"><meta name="theme-color" content="#2a1a5e"><title>Encore !</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#1c1145;font-family:ui-rounded,'SF Pro Rounded','Segoe UI',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#jeu{position:relative;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,#5b3cc4,#2a1a5e 75%)}
+#mot{height:58px;display:grid;place-items:center;text-align:center;font-size:19px;font-weight:800;line-height:1.15}
+#plateau{position:relative;flex:1;min-height:0}.case{position:absolute;padding:2px}.case i{display:grid;place-items:center;width:100%;height:100%;border-radius:12px;background:#ffffff24;box-shadow:inset 0 -4px #0002;font-style:normal;font-size:22px}.case.pair i{background:#ffffff38}.case.fin i{background:#ffd23f}.case.cible i{background:#ff4d6d;animation:bat .5s infinite alternate}@keyframes bat{to{transform:scale(1.12)}}
+.pion{position:absolute;display:grid;place-items:center;transition:left .16s,top .16s;z-index:3}.pion b{position:relative;width:var(--t);height:var(--t);border-radius:50% 50% 44% 44%;background:var(--c);box-shadow:inset 0 -6px #0003,inset 0 4px #fff5,0 4px 8px #0006;display:block}.pion b::before,.pion b::after{content:'';position:absolute;top:32%;width:24%;height:30%;border-radius:50%;background:radial-gradient(circle at 60% 60%,#1c1145 45%,#fff 50%)}.pion b::before{left:20%}.pion b::after{right:20%}
+.pion.actif{z-index:5}.pion.actif b{outline:3px solid #fff;animation:saut .5s infinite alternate}@keyframes saut{to{transform:translateY(-5px)}}.pion.vole{transition:left .6s cubic-bezier(.3,-.4,.6,1),top .6s cubic-bezier(.3,-.6,.6,1);z-index:9}.pion.vole b{animation:tourne .6s linear}@keyframes tourne{to{transform:rotate(-720deg)}}.pion span{position:absolute;bottom:88%;font-size:28px;animation:bulle 1.3s forwards;pointer-events:none}@keyframes bulle{0%{transform:scale(0)}20%{transform:scale(1.25)}80%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+#jeu.choc{animation:choc .3s}@keyframes choc{25%{transform:translate(-9px,5px)}50%{transform:translate(8px,-6px)}75%{transform:translate(-5px,3px)}}
+#bas{display:flex;gap:12px;align-items:stretch;height:112px;margin-top:8px}button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#de{flex:none;width:112px;border-radius:26px;background:#fff;box-shadow:0 7px #c9c2e8,0 12px 20px #0005;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:16px;transition:background .2s}#de:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px #c9c2e8}#de i{margin:auto;width:20px;height:20px;border-radius:50%;background:var(--c,#2a1a5e);opacity:0}#de i.on{opacity:1}#de.roule{animation:roule .32s}@keyframes roule{50%{transform:translateY(-26px) rotate(200deg) scale(1.1)}100%{transform:rotate(360deg)}}#de.rate{background:#ff4d6d}#de.appel{animation:appel .7s infinite alternate}@keyframes appel{to{transform:scale(1.06)}}
+#stop{flex:1;border-radius:26px;background:#19c37d;box-shadow:0 7px #0e8a57,0 12px 20px #0005;font-size:28px;font-weight:900;line-height:1.05}#stop small{display:block;font-size:17px;font-weight:700}#stop:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px #0e8a57}#stop.ecrase{background:#ff4d6d;box-shadow:0 7px #b32743}button:disabled{opacity:.38;cursor:default}#de:disabled{opacity:1}
+button:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
+@media(max-height:620px){#bas{height:88px}#de{width:88px;padding:11px}#de i{width:16px;height:16px}#mot{height:46px;font-size:16px}}
+</style></head><body><main id="jeu"><div id="mot" aria-live="polite"></div><div id="plateau"></div><div id="bas"><button id="de" aria-label="Lancer le dé"></button><button id="stop"></button></div></main>
+<script src="moteur.js?v=1"></script><script>
+const E = Encore, $ = (i) => document.getElementById(i), COL = 5, LIG = 8, dors = (ms) => new Promise((k) => setTimeout(k, ms / vitesse)); let vitesse = 1;
+const J = [{ nom: 'Toi', c: '#2f9bff' }, { nom: 'Gégé', c: '#ff5a3c', a: 6 }, { nom: 'Mimi', c: '#ffc21a', a: 9 }, { nom: 'Toto', c: '#33c46b', a: 14 }];
+let p, occupe = true, partie = 0, victoires = 0, premier = 0;
+// --- son
+let ac; const ouvrir = () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); try { navigator.audioSession.type = 'playback'; } catch {} ac.resume().catch(() => {}); } catch {} };
+function note(f0, f1, d, v = 0.2, r = 0, type = 'triangle') { if (ac?.state !== 'running') return; const t = ac.currentTime + r, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); }
+const son = { de: () => [0, .06, .13, .21].forEach((r) => note(900 + Math.random() * 700, 500, .04, .16, r, 'square')), pas: (k) => note(440 * 2 ** (Math.min(k, 24) / 12), 460 * 2 ** (Math.min(k, 24) / 12), .1, .22), rate: () => { note(420, 330, .22, .25, 0, 'sawtooth'); note(330, 200, .45, .25, .2, 'sawtooth'); }, boum: () => { note(700, 180, .3, .5, 0, 'square'); note(500, 1700, .5, .25, .08); }, garde: () => { note(660, 660, .1, .25); note(990, 990, .22, .25, .09); }, gagne: () => [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, f, .3, .3, i * .1)) };
+const vibre = (x) => { try { navigator.vibrate?.(x); } catch {} };
+// --- plateau : un serpent, du bas vers le haut
+const lieu = (n) => { const k = Math.min(Math.max(n - 1, 0), E.CASES - 1), l = Math.floor(k / COL), c = l % 2 ? COL - 1 - (k % COL) : k % COL; return n ? [c, LIG - 1 - l] : [0, LIG]; };
+const H = LIG + 0.95;
+$('plateau').innerHTML = Array.from({ length: E.CASES }, (_, i) => { const [c, l] = lieu(i + 1); return `<div class="case ${i % 2 ? 'pair' : ''} ${i + 1 === E.CASES ? 'fin' : ''}" style="left:${c * 20}%;top:${l / H * 100}%;width:20%;height:${100 / H}%"><i>${i + 1 === E.CASES ? '👑' : ''}</i></div>`; }).join('') + J.map((j) => `<div class="pion" style="--c:${j.c}"><b></b></div>`).join('');
+const cases = [...document.querySelectorAll('.case')], pions = [...document.querySelectorAll('.pion')];
+$('de').innerHTML = '<i></i>'.repeat(9); const POINTS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }, face = (d) => [...$('de').children].forEach((e, i) => e.classList.toggle('on', POINTS[d].includes(i)));
+function placer(ou = p.pos.map((x, i) => (i === p.tour ? E.ici(p) : x))) {
+  const b = $('plateau').getBoundingClientRect(), t = Math.min(b.width / COL, b.height / H) * 0.66;
+  pions.forEach((e, i) => { const memes = ou.map((x, k) => k).filter((k) => ou[k] === ou[i]), r = memes.indexOf(i), [c, l] = lieu(ou[i]); const large = ou[i] ? 1 : COL / 4, x = ou[i] ? c : r === -1 ? 0 : i * large, d = ou[i] && memes.length > 1 ? (r - (memes.length - 1) / 2) * 0.3 : 0; e.style.cssText += `;--t:${t}px;left:${(x + d) * 20}%;top:${l / H * 100}%;width:${large * 20}%;height:${100 / H}%`; });
+}
+const dit = (h) => { $('mot').innerHTML = h; }, humeur = (i, x) => { const s = document.createElement('span'); s.textContent = x; pions[i].append(s); setTimeout(() => s.remove(), 1300); };
+function voir() {
+  const moi = p.tour === 0 && p.gagnant < 0, libre = moi && !occupe, c = E.cibles(p); pions.forEach((e, i) => e.classList.toggle('actif', i === p.tour && p.gagnant < 0)); cases.forEach((e, i) => e.classList.toggle('cible', c.some((k) => p.pos[k] === i + 1)));
+  $('de').style.setProperty('--c', J[p.tour].c); $('de').disabled = !libre; $('de').classList.toggle('appel', libre && !p.total); $('stop').disabled = !(libre && p.total); $('stop').classList.toggle('ecrase', moi && c.length > 0);
+  $('stop').innerHTML = !moi ? `<small>${J[p.tour].nom} joue</small>` : !p.total ? '<small>Touche le dé</small>' : c.length ? `STOP<small>${c.length > 1 ? `j’en écrase ${c.length} !` : `j’écrase ${J[c[0]].nom} !`}</small>` : `STOP<small>je garde +${p.total}</small>`;
+}
+async function lancer() {
+  const moi = p.tour, d = 1 + Math.floor(Math.random() * 6), de = $('de'); occupe = true; voir(); de.classList.remove('roule', 'appel'); void de.offsetWidth; de.classList.add('roule'); son.de(); await dors(170); face(d); await dors(170); de.classList.remove('roule');
+  const avant = E.ici(p), r = E.lancer(p, d);
+  if (r.type === 'perdu') { de.classList.add('rate'); son.rate(); if (!moi) vibre([60, 40, 60]); dit(r.perdu ? `Un 1 ! ${moi ? J[moi].nom + ' perd' : 'Tu perds'} ${r.perdu} cases` : 'Un 1 ! Tour perdu'); humeur(moi, '😱'); placer(p.pos); await dors(850); de.classList.remove('rate'); return; }
+  const but = p.gagnant >= 0 ? E.CASES : E.ici(p); for (let x = avant + 1; x <= but; x++) { const ou = [...p.pos]; ou[moi] = x; placer(ou); son.pas(x - p.pos[moi]); await dors(85); }
+}
+async function arreter() {
+  const moi = p.tour; occupe = true; const r = E.arreter(p); if (!r) return; if (!r.ecrases.length) { son.garde(); placer(p.pos); return dors(260); }
+  son.boum(); vibre(120); r.ecrases.forEach((i) => { pions[i].classList.add('vole'); humeur(i, '😡'); }); humeur(moi, '😂'); placer(p.pos); cases.forEach((e) => e.classList.remove('cible')); $('jeu').classList.add('choc');
+  dit(r.ecrases.includes(0) ? `${J[moi].nom} t’a écrasé ! Venge-toi` : `BOUM ! ${J[r.ecrases[0]].nom} retourne au départ<br>${moi ? J[moi].nom + ' rejoue' : 'Tu rejoues !'}`); await dors(900); $('jeu').classList.remove('choc'); pions.forEach((e) => e.classList.remove('vole'));
+}
+async function suite(k = partie) {
+  while (k === partie) {
+    if (p.gagnant >= 0) { const g = p.gagnant; if (!g) victoires++; voir(); son[g ? 'rate' : 'gagne'](); humeur(g, '👑'); dit(g ? `${J[g].nom} gagne…` : `Tu gagnes ! 👑 ${victoires}`); $('stop').className = ''; $('stop').disabled = false; $('stop').innerHTML = g ? 'REVANCHE' : 'ENCORE !'; return; }
+    if (p.tour === 0) { occupe = false; voir(); if (!p.total) dit('Double un pion + STOP = écrasé !<br>Mais un 1, et tu perds ton tour'); return; }
+    if (!p.total && !p.lancers) dit(`${J[p.tour].nom} joue`); voir(); await dors(p.total ? 230 : 320); if (k !== partie) return; await (E.veutArreter(p, J[p.tour].a) ? arreter() : lancer());
+  }
+}
+function neuve() { partie++; p = E.creer(4, premier); premier = (premier + 1) % 4; face(6); placer(); suite(); }
+$('de').onclick = async () => { ouvrir(); if (occupe || p.tour || p.gagnant >= 0) return; await lancer(); suite(); };
+$('stop').onclick = async () => { ouvrir(); if (p.gagnant >= 0) return neuve(); if (occupe || p.tour || !p.total) return; await arreter(); suite(); };
+addEventListener('resize', () => placer()); neuve();
+if (['localhost', '127.0.0.1'].includes(location.hostname)) globalThis.__essai = { etat: () => ({ ...p, occupe, victoires }), vite: (v) => { vitesse = v; }, mettre: (x) => { Object.assign(p, x); placer(); voir(); } };
+</script></body></html>
