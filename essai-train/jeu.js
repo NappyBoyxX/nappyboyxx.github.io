@@ -14,53 +14,67 @@ const vibre = (d) => { try { navigator.vibrate?.(d); } catch { /* absent */ } };
 // Écran plein : fond, contenu, et un seul gros bouton.
 function ecran(html, bouton, suite, { decor = 'wagon', sombre = false } = {}) {
   voile.className = sombre ? 'sombre' : ''; voile.style.backgroundImage = fond(decor); voile.innerHTML = html + `<button class="gros" id="suite">${bouton}</button>`; voile.hidden = false;
-  $('haut').hidden = $('bas').hidden = bulle.hidden = $('aide').hidden = true; $('suite').onclick = () => { Son.ouvrir(); suite(); };
+  $('haut').hidden = $('bas').hidden = bulle.hidden = true; $('suite').onclick = () => { Son.ouvrir(); suite(); };
 }
 const graineDuJour = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 function accueil() {
   n = null; Son.rouler(false); const fait = memo.tampons.includes(graineDuJour()), joue = Object.keys(memo.vus).length;
-  ecran(`<h1 class="haut">Le dernier<br>train</h1><p>Un voyageur ment. À toi de trouver lequel.</p>`, 'Monter à bord', () => commencer(false), { decor: 'accueil' });
+  ecran(`<h1 class="haut">Le dernier<br>train</h1><p>Tu es le contrôleur.<br>Bon billet : il monte.<br>Mauvais billet : il reste.</p>`, 'Monter à bord', () => commencer(false), { decor: 'accueil' });
   if (joue) { voile.insertAdjacentHTML('beforeend', `<button class="second" id="dujour">Nuit du jour ${fait ? '✓' : ''} · ${memo.tampons.length} tampon${memo.tampons.length > 1 ? 's' : ''}</button><button class="second" id="voirAlbum">Voyageurs et fins</button>`); $('dujour').onclick = () => { Son.ouvrir(); commencer(true); }; $('voirAlbum').onclick = album; }
 }
 function album() {
   const ids = Object.keys(T.GENS), fins = Object.keys(T.FINS);
   ecran(`<h2>Voyageurs</h2><div id="album">${ids.map((i) => `<div class="${memo.vus[i] ? '' : 'vide'}"><span${memo.vus[i] ? ` style="background-image:url(&quot;${image(i)}&quot;)"` : ''}></span>${memo.vus[i] ? T.GENS[i].nom.split(' ')[0] : '?'}</div>`).join('')}</div><h2>Fins</h2><p>${fins.map((f) => (memo.fins[f] ? T.FINS[f].titre : '???')).join('<br>')}</p>`, 'Retour', accueil, { sombre: true });
 }
-function commencer(duJour) { jour = duJour; n = T.creer(duJour ? graineDuJour() : memo.premiere ? Math.floor(Math.random() * 2 ** 31) : 20); memo.premiere = true; garder(); gare(); }
+function commencer(duJour) { jour = duJour; n = T.creer(duJour ? graineDuJour() : memo.guide ? Math.floor(Math.random() * 2 ** 31) : 20, !duJour && !memo.guide); gare(); }
+// Un exemple juste et un exemple faux valent mieux qu'une phrase.
+const EXEMPLES = [
+  () => '<div><em>14 janvier</em><strong>✓ Il monte</strong></div><div class="faux"><em>13 janvier</em><strong>✗ Il reste</strong></div>',
+  () => ['1 valise', '1 violon'].map((b, i) => `<div class="${i ? 'faux' : ''}"><span style="background-image:url(&quot;${image('firmin')}&quot;);background-size:auto 100%"></span><em>${b}</em><strong>${i ? '✗ Il reste' : '✓ Il monte'}</strong></div>`).join(''),
+  () => [0, 1].map((i) => `<div class="${i ? 'faux' : ''}"><span class="${i ? '' : 'souffle'}" style="background-image:url(&quot;${image('casimir')}&quot;)"></span>${i ? 'Pas de buée' : 'De la buée'}<strong>${i ? '✗ Une Ombre' : '✓ Il monte'}</strong></div>`).join(''),
+];
 function gare() {
   const g = T.GARES[n.gare]; Son.rouler(false); Son.sons.sifflet(); scene.className = 'g' + n.gare;
-  ecran(`<p style="margin-bottom:4px">${g.heure} · ${g.nom}</p><h2>${g.regle}</h2><p>${g.detail}</p>`, 'Ouvrir la porte', () => { T.ouvrir(n); Son.sons.porte(); voile.hidden = true; barre(); presenter(); }, { decor: 'quai' });
+  ecran(`<p style="margin-bottom:4px">${g.heure} · ${g.nom}</p><h2>${g.regle}</h2>${EXEMPLES[n.gare] ? `<div class="exemples">${EXEMPLES[n.gare]()}</div>` : ''}<p>${g.detail}</p>`, 'Ouvrir la porte', () => { T.ouvrir(n); Son.sons.porte(); voile.hidden = true; barre(); presenter(); }, { decor: 'quai' });
 }
 function barre() {
   $('haut').hidden = false; $('lampes').innerHTML = [0, 1, 2].map((i) => `<i style="background-image:url(&quot;${LAMPE(i < n.lampes)}&quot;)"></i>`).join(''); $('lampes').ariaLabel = `${n.lampes} lampes sur 3`;
-  $('ligne').innerHTML = n.phase === 'finale' ? '<b>Dernier tunnel</b>Une Ombre est parmi eux' : `<b>${T.GARES[n.gare].nom} · ${T.DATE}</b>Terminus ${T.TERMINUS}`;
+  $('ligne').innerHTML = n.phase === 'finale' ? '<b>Dernier tunnel</b>Une Ombre est parmi eux' : `<b>Ce soir : ${T.DATE}</b>Gare ${T.GARES[n.gare].nom === 'Les Aulnes' ? 'des Aulnes' : `de ${T.GARES[n.gare].nom}`}`;
   $('lanterne').innerHTML = `Lanterne<br>${n.huile} / 3`;
 }
-function dire(id, texte) { bulle.textContent = texte; bulle.hidden = false; Son.voix(id, texte); }
+function dire(id, texte) { bulle.textContent = texte; bulle.className = ''; bulle.hidden = false; Son.voix(id, texte); }
 function montrer(v) { moi = v; gens.innerHTML = corps(v.id); gens.style.transform = ''; gens.classList.remove('arrive'); void gens.offsetWidth; gens.classList.add('arrive'); memo.vus[v.id] = 1; attente = 0.4; nuages = []; }
+// Première nuit : le conseil remplace la phrase du voyageur, et il bouge du bon côté.
+function conseil(v) {
+  const c = { '0.0': ['Son billet est du <b>14 janvier</b>, comme ce soir. C’est bon !<br><b>Glisse Odile vers la droite →</b>', 'd'], '0.1': [`Son billet est du <b>${v.billet.date}</b>. Ce n’est pas ce soir !<br><b>← Glisse vers la gauche</b>`, 'g'], '0.2': ['À toi ! Le billet est-il du <b>14 janvier</b> ?'], '1.0': ['Le billet dit <b>1 trousse</b>, et elle tient une trousse. C’est bon !', 'd'], '1.1': [`Le billet dit <b>${v.billet.bagage}</b>. C’est bien ce que tu vois ?`], '2.0': ['Regarde sa bouche. <b>Vois-tu de la buée ?</b><br>Un doute ? Appuie sur Lanterne.'] }[`${n.gare}.${n.rang}`];
+  if (!n.guide || !c) return false; bulle.innerHTML = c[0]; bulle.className = 'conseil'; bulle.hidden = false; if (c[1]) gens.firstChild.classList.add('pousse-' + c[1]); return true;
+}
 function presenter() {
-  const v = T.actuel(n), b = v.billet; occupe = false; scene.querySelector('.fond').style.backgroundImage = fond('quai'); document.body.classList.remove('finale'); montrer(v); dire(v.id, v.dit); garder();
-  $('bas').hidden = false; $('billet').hidden = false; $('rang').hidden = true; $('billet').innerHTML = [['Nom', b.nom], ['Arrivée', b.vers], ['Date', b.date], ['Bagage', b.bagage]].map(([t, x]) => `<div><small>${t}</small><b>${x}</b></div>`).join('');
-  $('refuser').hidden = $('parler').hidden = false; $('accepter').textContent = 'Laisser monter'; $('lanterne').disabled = !n.huile;
-  const premier = n.gare === 0 && n.rang === 0 && !memo.appris; $('aide').hidden = !premier; $('aide').textContent = '← refuser · glisse · laisser monter →';
+  const v = T.actuel(n), b = v.billet; occupe = false; scene.querySelector('.fond').style.backgroundImage = fond('quai'); document.body.classList.remove('finale'); montrer(v); if (!conseil(v)) dire(v.id, v.dit); garder();
+  $('bas').hidden = $('billet').hidden = false; $('rang').hidden = true; $('billet').innerHTML = `<div class="plein">Billet : ${b.nom}</div>` + [['Date', b.date], ...(n.gare ? [['Bagage', b.bagage]] : [])].map(([t, x]) => `<div><small>${t}</small><b>${x}</b></div>`).join('');
+  $('refuser').hidden = false; $('accepter').textContent = 'Monter →'; $('lanterne').hidden = n.gare < 2; $('lanterne').disabled = !n.huile;
 }
 function decider(monte) {
-  if (occupe || n?.phase !== 'quai') return; occupe = true; memo.appris = 1; $('aide').hidden = true; bulle.hidden = true; Son.sons[monte ? 'poincon' : 'refus'](); vibre(18);
+  if (occupe || n?.phase !== 'quai') return; occupe = true; bulle.hidden = true; Son.sons[monte ? 'poincon' : 'refus'](); vibre(18);
   gens.style.transition = 'transform .32s ease-in,opacity .32s'; gens.style.transform = monte ? 'translate(70%,8%) scale(1.25)' : 'translate(-80%,-4%) scale(.7)'; gens.style.opacity = 0; tampon(monte ? 1 : -1);
-  setTimeout(() => { gens.style.transition = gens.style.opacity = ''; tampon(0); moi = null; T.decider(n, monte); if (n.phase === 'depart') { Son.rouler(true); evenement(0); } else presenter(); }, 380);
+  setTimeout(() => {
+    gens.innerHTML = ''; gens.style.transition = gens.style.opacity = ''; tampon(0); moi = null; const e = T.decider(n, monte);
+    if (e.carte) return carte(e, suivant);
+    $('verdict').innerHTML = `<b>✓ ${e.ombre || !monte ? 'Bien vu !' : 'Oui !'}</b>${e.texte}`; $('verdict').hidden = false; Son.sons.juste(); setTimeout(() => { $('verdict').hidden = true; suivant(); }, 1300);
+  }, 380);
 }
+function suivant() { if (n.phase === 'quai') { voile.hidden = true; barre(); presenter(); } else if (n.phase === 'gare') gare(); else if (n.phase === 'finale') finale(); else fin(); }
 const tampon = (x) => { $('oui').style.opacity = Math.max(0, x); $('non').style.opacity = Math.max(0, -x); };
-function evenement(i) {
-  const e = n.evenements[i]; if (!e) { T.continuer(n); return n.phase === 'gare' ? gare() : n.phase === 'finale' ? finale() : fin(); }
-  if (e.perte) { Son.sons.verre(); vibre([40, 40, 80]); } else Son.sons.page();
-  ecran(`<div class="portrait corps ${e.ombre ? 'revele' : ''}">${corps(e.id).replace(/^<div class="corps">|<\/div>$/g, '')}</div>${e.perte ? `<h2>Il te reste ${e.lampes} lampe${e.lampes > 1 ? 's' : ''}</h2>` : ''}<p>${e.texte}</p>`, 'Continuer', () => evenement(i + 1), { sombre: true });
+function carte(e, suite) {
+  if (!e.juste) { Son.sons.verre(); vibre([40, 40, 80]); } else Son.sons.page();
+  ecran(`<div class="portrait corps ${e.ombre ? 'revele' : ''}">${corps(e.id).replace(/^<div class="corps">|<\/div>$/g, '')}</div>${e.juste ? '' : '<h2>✗ Raté</h2>'}<p>${e.texte}${e.juste ? '' : `<br>Une lampe s’éteint : ${n.lampes ? `il t’en reste ${n.lampes}` : 'c’était la dernière'}.`}</p>`, 'Continuer', suite, { sombre: true });
 }
 function finale() {
   Son.rouler(true); const aide = n.innocent ? `<p>Anselme te souffle : « ${T.GENS[n.innocent].nom} est bien vivant${['odile', 'lison', 'sorel', 'eleonore', 'vasseur'].includes(n.innocent) ? 'e' : ''}. »</p>` : '';
-  ecran(`<h2>Le tunnel a pris quelqu’un</h2><p>Une Ombre a volé la place d’un voyageur. Elle connaît son visage, mais mal son histoire. Rappelle-toi ce qu’ils t’ont dit sur le quai.</p>${aide}`, 'Parcourir le wagon', () => { voile.hidden = true; document.body.classList.add('finale'); scene.querySelector('.fond').style.backgroundImage = fond('wagon'); $('bas').hidden = $('rang').hidden = false; $('billet').hidden = $('refuser').hidden = $('parler').hidden = true; $('accepter').textContent = 'Accuser'; occupe = false; barre(); suspect(n.suspects.find((s) => s.id !== n.innocent)); }, { sombre: true });
+  ecran(`<h2>Trouve l’Ombre cachée</h2><p>Dans le tunnel, une Ombre a pris la place d’un voyageur. Elle a son visage, mais <b>se trompe sur son histoire</b>.</p><p>Compare ce que chacun dit avec ton carnet, puis accuse.</p>${aide}`, 'Entrer dans le wagon', () => { voile.hidden = true; document.body.classList.add('finale'); scene.querySelector('.fond').style.backgroundImage = fond('wagon'); $('bas').hidden = $('rang').hidden = $('billet').hidden = $('lanterne').hidden = false; $('refuser').hidden = true; $('accepter').textContent = 'C’est l’Ombre !'; occupe = false; barre(); suspect(n.suspects.find((s) => s.id !== n.innocent)); }, { sombre: true });
 }
 function suspect(v) {
-  choisi = v; montrer(v); dire(v.id, T.parole(n, v)); $('lanterne').disabled = !n.huile || v.eclaire;
+  choisi = v; montrer(v); dire(v.id, `« ${T.parole(n, v)} »`); $('billet').innerHTML = `<div class="plein">Ton carnet : sur le quai, ${T.GENS[v.id].nom.split(' ')[0]} a dit<br><i>« ${T.GENS[v.id].dit} »</i></div>`; $('lanterne').disabled = !n.huile || v.eclaire;
   $('rang').innerHTML = n.suspects.map((s) => `<button aria-label="${T.GENS[s.id].nom}" aria-pressed="${s === v}" class="${s.id === n.innocent || (s.eclaire && s.id !== n.ombre) ? 'sur' : ''}"><span style="background-image:url(&quot;${image(s.id)}&quot;)"></span></button>`).join('');
   [...$('rang').children].forEach((b, i) => { b.onclick = () => { if (!occupe) { Son.sons.page(); suspect(n.suspects[i]); } }; });
 }
@@ -72,10 +86,10 @@ function eclairer() {
 }
 function accuser() {
   if (occupe) return; occupe = true; const v = choisi; bulle.hidden = true; T.accuser(n, v.id); const c = gens.firstChild;
-  if (v.id === n.ombre) { c.classList.add('revele'); Son.sons.ombre(); vibre(150); } else Son.sons.refus(); setTimeout(fin, 1700);
+  if (v.id === n.ombre) { c.classList.add('revele'); Son.sons.ombre(); vibre(150); } else Son.sons.refus(); setTimeout(fin, 1700); // le visage volé se défait avant l'écran de fin
 }
 function fin() {
-  const f = T.FINS[n.fin], bon = n.etoiles > 0, coupable = n.fin === 'ombre' ? ` L’Ombre avait pris le visage de ${T.GENS[n.ombre].nom}.` : ''; memo.fins[n.fin] = 1; if (jour && !memo.tampons.includes(graineDuJour())) memo.tampons.push(graineDuJour()); garder(); moi = null; Son.rouler(false); if (bon) Son.sons.gagne();
+  const f = T.FINS[n.fin], bon = n.etoiles > 0, coupable = n.fin === 'ombre' ? ` L’Ombre avait pris le visage de ${T.GENS[n.ombre].nom}.` : ''; memo.fins[n.fin] = 1; if (n.fin !== 'noir') memo.guide = 1; if (jour && !memo.tampons.includes(graineDuJour())) memo.tampons.push(graineDuJour()); garder(); moi = null; Son.rouler(false); if (bon) Son.sons.gagne();
   ecran(`<div class="etoiles" role="img" aria-label="${n.etoiles} étoiles sur 3">${[1, 2, 3].map((i) => (i <= n.etoiles ? '★' : '<s>★</s>')).join('')}</div><h2>${f.titre}</h2><p>${f.texte}${coupable}</p>`, 'Autre nuit', () => commencer(false), { decor: bon ? 'aube' : 'noir' });
   voile.insertAdjacentHTML('beforeend', '<button class="second" id="retour">Accueil</button>'); $('retour').onclick = accueil;
 }
@@ -86,7 +100,8 @@ scene.addEventListener('pointerdown', (e) => { if (n?.phase === 'quai' && !occup
 scene.addEventListener('pointermove', (e) => { if (depuis === null || occupe) return; const d = e.clientX - depuis; gens.style.transform = `translateX(${d}px) rotate(${d / 40}deg)`; tampon(Math.max(-1, Math.min(1, d / 90))); });
 const lache = (e) => { if (depuis === null) return; const d = e.type === 'pointercancel' ? 0 : e.clientX - depuis; depuis = null; if (occupe) return; if (Math.abs(d) > 90) decider(d > 0); else { gens.style.transform = ''; tampon(0); } };
 scene.addEventListener('pointerup', lache); scene.addEventListener('pointercancel', lache);
-$('refuser').onclick = () => decider(false); $('accepter').onclick = () => (n.phase === 'finale' ? accuser() : decider(true)); $('lanterne').onclick = eclairer; $('parler').onclick = () => { const v = T.actuel(n); if (v && !occupe) dire(v.id, v.reponse); };
+$('refuser').onclick = () => decider(false); // un appui vaut un glissement
+ $('accepter').onclick = () => (n.phase === 'finale' ? accuser() : decider(true)); $('lanterne').onclick = eclairer;
 const icone = () => { $('son').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#f2b95c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/>${memo.son ? '<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`; };
 $('son').onclick = () => { memo.son = !memo.son; Son.regler(memo.son); Son.ouvrir(); garder(); icone(); };
 document.addEventListener('visibilitychange', () => (document.hidden ? Son.pauser() : Son.reprendre()));

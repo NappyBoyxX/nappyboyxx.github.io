@@ -22,6 +22,7 @@
   function voix(id, texte) { const n = Math.min(12, Math.round(texte.length / 6)); for (let i = 0; i < n; i++) { const f = TON[id] * (0.9 + Math.random() * 0.25); note('triangle', f, f * 1.06, 0.09, 0.22, i * 0.085, 0.015); note('sine', f * 3, f * 3.1, 0.07, 0.06, i * 0.085, 0.015); } }
   const sons = {
     poincon: () => { note('bruit', 3000, 1500, 0.06, 0.9); note('square', 1400, 700, 0.05, 0.2, 0.05); }, refus: () => { note('bruit', 700, 350, 0.18, 0.9); note('triangle', 330, 220, 0.25, 0.3); },
+    juste: () => { note('triangle', 784, 784, 0.18, 0.25); note('triangle', 1175, 1175, 0.4, 0.25, 0.1); },
     lanterne: () => { note('bruit', 900, 3200, 0.5, 0.35, 0, 0.2); note('sine', 660, 880, 0.7, 0.2, 0.1, 0.2); }, ombre: () => { [311, 329, 466].forEach((f) => note('sawtooth', f, f * 0.94, 1.4, 0.09, 0, 0.3)); note('bruit', 2400, 500, 1.1, 0.4, 0, 0.3); },
     vivant: () => { note('sine', 784, 784, 0.6, 0.2, 0.4); note('sine', 988, 988, 0.8, 0.2, 0.52); }, verre: () => { for (let i = 0; i < 6; i++) note('triangle', 2200 + Math.random() * 2600, 1900, 0.22, 0.18, i * 0.035); note('bruit', 5200, 1800, 0.35, 0.6); },
     sifflet: () => { [622, 740, 932].forEach((f) => { note('triangle', f * 0.97, f, 0.35, 0.22, 0, 0.05); note('triangle', f * 0.97, f * 0.95, 1.2, 0.22, 0.45, 0.06); }); note('bruit', 2200, 1800, 1.5, 0.2, 0, 0.1); },

@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #lampes{display:flex;gap:2px}#lampes i{width:26px;height:36px;background:center/contain no-repeat;transition:.4s}
 #ligne{flex:1;text-align:center;font-size:13px;line-height:1.3}#ligne b{display:block;font-size:17px;color:var(--or)}
 .rond{width:44px;height:44px;border-radius:50%;background:#0b1424cc;border:1px solid #f2b95c66;display:grid;place-items:center;flex:none}.rond svg{width:22px;height:22px}
-#gens{position:absolute;left:0;right:0;bottom:20%;height:59%;display:flex;justify-content:center;align-items:flex-end;will-change:transform}
+#gens{position:absolute;left:0;right:0;bottom:16%;height:62%;display:flex;justify-content:center;align-items:flex-end;will-change:transform}
 #gens .corps{position:relative;height:100%;aspect-ratio:.72;transition:filter .3s}
 .corps img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;transition:opacity .35s;pointer-events:none}.corps .o{opacity:0}.corps.revele .o{opacity:1}.corps.revele .v{opacity:0}.corps.lueur{filter:brightness(1.3) sepia(.25) drop-shadow(0 0 26px #ffb84d)}
 #gens.arrive{animation:arrive .5s ease-out}@keyframes arrive{from{transform:translateY(30px) scale(.86);opacity:0}}
@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .tampon{position:absolute;z-index:6;top:38%;padding:8px 16px;border:4px solid;border-radius:10px;font-size:26px;font-weight:700;opacity:0;pointer-events:none;background:#050a13b0}#oui{right:20px;color:#9fdc8f;transform:rotate(9deg)}#non{left:20px;color:#ff9582;transform:rotate(-9deg)}
 #bas{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:0 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#050a1300,#050a13f2 34%)}
 #billet{position:relative;max-width:440px;margin:0 auto 10px;background:var(--papier);color:var(--encre);border-radius:8px;padding:10px 20px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;box-shadow:0 8px 22px #000a;-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
-#billet div{min-width:0}#billet small{display:block;font-size:13px;color:#7a5c3c}#billet b{font-size:clamp(15px,2.2vh,17px);line-height:1.2}
+#billet div{min-width:0}#billet small{display:block;font-size:13px;color:#7a5c3c}#billet b{font-size:clamp(18px,2.7vh,22px);line-height:1.2}
 #gestes{display:flex;gap:8px;max-width:440px;margin:auto}#gestes button{flex:1;min-height:54px;border-radius:14px;font-size:15px;line-height:1.15;background:#1b2a44;border:1px solid #ffffff22}#gestes #refuser{background:#6d2a22}#gestes #accepter{background:#2f5d3a}#gestes button:disabled{opacity:.4}#gestes button:active{transform:scale(.96)}
 #voile{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));background:center/cover no-repeat var(--nuit)}
 #voile::before{content:'';position:absolute;inset:0;background:linear-gradient(#050a1355,#050a1300 34%,#050a13e6 72%)}#voile.sombre::before{background:#050a13cc}#voile>*{position:relative}
@@ -33,16 +33,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .etoiles{font-size:38px;letter-spacing:8px;color:var(--or);margin-bottom:8px}.etoiles s{text-decoration:none;color:#ffffff38}
 #album{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:420px;margin-bottom:18px}#album div{font-size:13px;line-height:1.2}#album span,#rang span{display:block;aspect-ratio:1;border-radius:12px;background:#1b2a44 center 6%/150% no-repeat;border:1px solid #f2b95c55;margin-bottom:4px}#album .vide{color:#f3e4c399}#album .vide span{background:#1b2a4488;border-style:dashed}
 #rang{display:flex;gap:8px;justify-content:center;max-width:440px;margin:0 auto 10px}#rang button{flex:1;max-width:72px;padding:0}#rang span{margin:0}#rang [aria-pressed=true] span{border:3px solid var(--or)}#rang .sur span{opacity:.35}
-.finale #gens{bottom:15%}.finale .fond{filter:none!important}
-#aide{position:absolute;z-index:7;left:0;right:0;top:56%;text-align:center;font-size:17px;pointer-events:none;text-shadow:0 2px 8px #000,0 0 3px #000}
-@media(max-height:640px){#gens{height:50%;bottom:28%}#bulle{top:58px;left:10px;right:10px;padding:7px 12px;font-size:15px;line-height:1.25}#gestes button{font-size:14px}#bas{padding-left:10px;padding-right:10px}#billet{padding:6px 20px;margin-bottom:6px}#gestes button{min-height:46px}#voile p{font-size:16px}}
+.finale #gens{bottom:27%;height:52%}.finale .fond{filter:none!important}
+#bulle.conseil{background:var(--or);font-size:clamp(17px,2.5vh,20px)}
+.pousse-d{animation:pd 1.3s ease-in-out infinite}.pousse-g{animation:pg 1.3s ease-in-out infinite}@keyframes pd{50%{transform:translateX(22px)}}@keyframes pg{50%{transform:translateX(-22px)}}
+#verdict{position:absolute;z-index:8;left:24px;right:24px;top:36%;max-width:380px;margin:auto;padding:16px;border-radius:18px;background:#1f5a34f2;text-align:center;font-size:18px;line-height:1.35;box-shadow:0 8px 30px #000a}#verdict b{display:block;font-size:26px}
+#billet .plein{grid-column:1/-1;font-size:15px;color:#7a5c3c}#billet i{font-size:17px;line-height:1.35}
+.exemples{display:flex;gap:14px;justify-content:center;width:100%;max-width:400px;margin-bottom:16px}.exemples>div{flex:1;border-radius:14px;padding:10px 8px;background:#0b1424d9;border:3px solid #5fae6e;font-size:16px;line-height:1.25}.exemples>.faux{border-color:#cf5a45}.exemples strong{display:block;font-size:18px;margin-top:6px;color:#9fdc8f}.exemples .faux strong{color:#ff9582}.exemples em{display:block;font-style:normal;background:var(--papier);color:var(--encre);border-radius:6px;padding:7px 4px;font-weight:700}.exemples span{position:relative;display:block;height:min(17vh,150px);margin-bottom:6px;background:center top/auto 170% no-repeat}.exemples .souffle::after{content:'';position:absolute;left:52%;top:28%;width:44px;height:28px;border-radius:50%;background:radial-gradient(#f4f9ffe0,#f4f9ff00 70%)}
+@media(max-height:640px){#gens{height:54%;bottom:21%}#bulle{top:58px;left:10px;right:10px;padding:7px 12px;font-size:15px;line-height:1.25}#gestes button{font-size:14px}#bas{padding-left:10px;padding-right:10px}#billet{padding:6px 20px;margin-bottom:6px}#gestes button{min-height:46px}#voile p{font-size:16px}}
 @media(max-width:380px){#haut{padding-left:10px;padding-right:10px;gap:6px}#lampes i{width:20px;height:30px}#ligne{font-size:12px}#ligne b{font-size:15px}}
 .finale #gestes #accepter{background:#6d2a22}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><main id="jeu">
 <div id="scene"><div class="fond"></div><div id="gens"></div><canvas id="air"></canvas></div>
 <header id="haut" hidden><div id="lampes" role="img"></div><div id="ligne"></div><button class="rond" id="son" aria-label="Son"></button></header>
-<div id="bulle" hidden aria-live="polite"></div><div class="tampon" id="non">RESTE À QUAI</div><div class="tampon" id="oui">MONTE</div><div id="aide" hidden></div>
-<footer id="bas" hidden><div id="rang" hidden></div><div id="billet"></div><div id="gestes"><button id="refuser">Refuser</button><button id="parler">Parler</button><button id="lanterne"></button><button id="accepter">Laisser monter</button></div></footer>
+<div id="bulle" hidden aria-live="polite"></div><div class="tampon" id="non">RESTE À QUAI</div><div class="tampon" id="oui">MONTE</div><div id="verdict" hidden role="status"></div>
+<footer id="bas" hidden><div id="rang" hidden></div><div id="billet"></div><div id="gestes"><button id="refuser">← Refuser</button><button id="lanterne"></button><button id="accepter">Monter →</button></div></footer>
 <section id="voile"></section>
-</main><script src="moteur.js"></script><script src="images.js"></script><script src="son.js"></script><script src="jeu.js"></script></body></html>
+</main><script src="moteur.js?v=2"></script><script src="images.js?v=2"></script><script src="son.js?v=2"></script><script src="jeu.js?v=2"></script></body></html>
