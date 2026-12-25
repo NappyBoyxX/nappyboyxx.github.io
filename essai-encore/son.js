@@ -1,14 +1,14 @@
 // Bruitages, petits cris des monstres et musique, tout en WebAudio.
 (function (racine) {
-  let ac, sortie, bruit, actif = true, prochain = 0, pas = 0;
+  let ac, sortie, bruit, actif = true, airs = true, prochain = 0, pas = 0;
   function ouvrir() {
     try {
       if (!ac) { try { navigator.audioSession.type = 'playback'; } catch { /* ailleurs qu'en Safari */ } ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.connect(ac.destination); sortie = ac.createGain(); sortie.connect(c); bruit = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; setInterval(musique, 60); }
-      sortie.gain.value = actif ? 1 : 0; ac.resume().catch(() => {});
+      ac.resume().catch(() => {});
     } catch { ac = null; }
   }
-  function note(type, f0, f1, d, v, r = 0) {
-    if (!ac || !actif || ac.state !== 'running') return; const t = ac.currentTime + r, g = ac.createGain(); let s;
+  function note(type, f0, f1, d, v, r = 0, air = false) {
+    if (!ac || !(air ? airs : actif) || ac.state !== 'running') return; const t = ac.currentTime + r, g = ac.createGain(); let s;
     if (type === 'bruit') { s = ac.createBufferSource(); s.buffer = bruit; s.loop = true; const q = ac.createBiquadFilter(); q.type = 'bandpass'; q.frequency.setValueAtTime(f0, t); q.frequency.exponentialRampToValueAtTime(f1, t + d); s.connect(q).connect(g); } else { s = ac.createOscillator(); s.type = type; s.frequency.setValueAtTime(f0, t); s.frequency.exponentialRampToValueAtTime(f1, t + d); s.connect(g); }
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(sortie); s.start(t); s.stop(t + d + 0.02);
   }
@@ -24,8 +24,8 @@
   };
   const AIR = [0, null, 4, 7, null, 4, 9, null, 7, null, 4, 2, null, 4, 0, null, 5, null, 9, 12, null, 9, 7, null, 4, null, 7, 2, null, 4, 0, null], BASSE = [0, 7, 0, 7, 5, 9, 0, 7];
   function musique() {
-    if (!ac || ac.state !== 'running' || !actif) { prochain = 0; return; } if (prochain < ac.currentTime) prochain = ac.currentTime + 0.05;
-    while (prochain < ac.currentTime + 0.18) { const r = prochain - ac.currentTime, a = AIR[pas % 32]; if (a !== null) note('sine', 523 * 2 ** (a / 12), 523 * 2 ** (a / 12), 0.22, 0.09, r); if (pas % 2 === 0) note('triangle', 262 * 2 ** (BASSE[(pas / 4 | 0) % 8] / 12), 262 * 2 ** (BASSE[(pas / 4 | 0) % 8] / 12), 0.14, 0.08, r); if (pas % 4 === 2) note('bruit', 6500, 5500, 0.04, 0.1, r); prochain += 0.16; pas++; }
+    if (!ac || ac.state !== 'running' || !airs) { prochain = 0; return; } if (prochain < ac.currentTime) prochain = ac.currentTime + 0.05;
+    while (prochain < ac.currentTime + 0.18) { const r = prochain - ac.currentTime, a = AIR[pas % 32]; if (a !== null) note('sine', 523 * 2 ** (a / 12), 523 * 2 ** (a / 12), 0.22, 0.09, r, true); if (pas % 2 === 0) note('triangle', 262 * 2 ** (BASSE[(pas / 4 | 0) % 8] / 12), 262 * 2 ** (BASSE[(pas / 4 | 0) % 8] / 12), 0.14, 0.08, r, true); if (pas % 4 === 2) note('bruit', 6500, 5500, 0.04, 0.1, r, true); prochain += 0.16; pas++; }
   }
-  racine.Son = { ouvrir, sons, regler: (v) => { actif = v; if (sortie) sortie.gain.value = v ? 1 : 0; }, pauser: () => ac?.suspend(), reprendre: () => ac?.resume().catch(() => {}) };
+  racine.Son = { ouvrir, sons, regler: (bruits, musique) => { actif = bruits; airs = musique; }, pauser: () => ac?.suspend(), reprendre: () => ac?.resume().catch(() => {}) };
 })(globalThis);
