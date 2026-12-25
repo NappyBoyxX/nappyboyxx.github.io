@@ -17,6 +17,7 @@
     de: () => [0, 0.07, 0.15, 0.26].forEach((r) => { note('bruit', 2600, 1500, 0.05, 0.7, r); note('square', 700 + Math.random() * 400, 420, 0.04, 0.1, r); }),
     pas: (k) => { const f = 440 * 2 ** ([0, 2, 4, 7, 9][k % 5] / 12 + Math.floor(k / 5)); note('triangle', Math.min(f, 2600), Math.min(f, 2600), 0.14, 0.26); },
     rate: () => { note('sawtooth', 460, 340, 0.2, 0.18); note('sawtooth', 340, 180, 0.5, 0.18, 0.2); }, bond: () => { note('sine', 260, 1300, 0.42, 0.4); note('triangle', 390, 1950, 0.4, 0.15, 0.03); }, garde: () => { note('triangle', 660, 660, 0.12, 0.3); note('triangle', 990, 990, 0.25, 0.3, 0.09); },
+    monte: () => { note('sine', 90, 220, 0.5, 0.5); note('bruit', 300, 700, 0.5, 0.35); }, vengeance: () => [392, 523, 659, 784].forEach((f, i) => note('square', f, f, 0.2, 0.12, i * 0.08)),
     boum: () => { note('bruit', 900, 260, 0.4, 1.4); note('square', 520, 150, 0.25, 0.4); note('triangle', 400, 1900, 0.6, 0.25, 0.1); },
     cri: (i) => { for (let k = 0; k < 6; k++) note('sawtooth', TON[i] * (2.2 - k * 0.12), TON[i] * (1.7 - k * 0.12), 0.1, 0.12, 0.05 + k * 0.1); }, rire: (i) => { for (let k = 0; k < 5; k++) note('triangle', TON[i] * 1.5, TON[i] * 1.1, 0.09, 0.3, 0.25 + k * 0.12); },
     gagne: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => note('triangle', f, f, 0.35, 0.35, i * 0.11)), bouton: () => note('triangle', 520, 880, 0.1, 0.3),
