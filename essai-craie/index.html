@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Craie</title>
+<meta name="claude:search" content="Jeu mobile de tower defense où l'on trace au doigt, à la craie, la route que suivent les monstres. Plus elle serpente près des tours, plus ils prennent de coups, mais la craie est limitée. Tableau noir vert, dessins d'enfant à la craie. Premier essai du geste.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#8a5a34;color:#f7f3e6;font:20px/1.15 'Gochi Hand','Chalkboard SE','Segoe Print',casual,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#jeu{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header,footer{flex:none;display:flex;align-items:center;gap:12px;padding:6px 14px}
+header{height:52px;font-size:26px;justify-content:space-between}
+#coeurs{color:#ffd0c9}
+#aire{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+footer{height:104px;flex-wrap:wrap;align-content:center;row-gap:6px}
+#mot{flex:1 0 100%;height:24px;font-size:20px;text-align:center;white-space:nowrap}
+#baton{flex:1;height:26px;border-radius:6px;background:#6b4224;box-shadow:inset 0 3px 5px #3f240f88;overflow:hidden}
+#craie{height:100%;width:100%;border-radius:6px;background:linear-gradient(#fffdf4 0 45%,#ddd6c2 80%,#b9b09a);transform-origin:left}
+#baton.peu #craie{background:linear-gradient(#ffd9c4 0 45%,#ff9d70 80%,#d46b40)}
+button{font:inherit;color:inherit;border:0;height:48px;padding:0 16px;border-radius:12px;background:#6b4224;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+#son{width:48px;padding:0;font-size:18px}
+#go{min-width:104px;font-size:28px;background:#ffd84d;color:#3b2a10;box-shadow:0 4px 0 #b98d16}
+#go:active{transform:translateY(3px);box-shadow:0 1px 0 #b98d16}
+#go.non-pret{background:#6b4224;color:#c9a685;box-shadow:none}
+#fin{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1d3f33e8;text-align:center;font-size:24px;padding:20px}
+#fin.vu{display:flex}#fin b{font-size:64px;line-height:1;font-weight:400}#fin button{background:#ffd84d;color:#3b2a10;font-size:30px;height:60px;padding:0 32px}
+@keyframes non{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.non{animation:non .12s 3}
+@media(max-height:620px){header{height:44px}footer{height:92px;row-gap:2px}}
+@media(prefers-reduced-motion:reduce){.non{animation:none}}
+@media(max-width:340px){#mot{font-size:18px}}
+</style></head><body>
+<main id="jeu">
+<header><span id="vague">Vague 1</span><span id="coeurs" aria-label="Vies"></span><button id="son">Son</button></header>
+<div id="aire"><canvas id="toile"></canvas><div id="fin"><span>Le château est tombé à la vague</span><b id="score">1</b><span id="record"></span><button id="rejouer">Rejouer</button></div></div>
+<footer><div id="mot" role="status"></div><button id="effacer">Effacer</button><div id="baton" aria-label="Craie restante"><div id="craie"></div></div><button id="go" class="non-pret">Lancer</button></footer>
+</main>
+<script src="moteur.js?v=1"></script>
+<script src="jeu.js?v=1"></script>
+</body></html>
