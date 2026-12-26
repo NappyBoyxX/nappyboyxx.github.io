@@ -1,6 +1,6 @@
 // Jeu en ligne : connexion, salons à code, chat à phrases toutes faites. Le serveur lance les dés ; ici on ne fait que rejouer ses coups.
 const PRENOMS = ['Bibi', 'Kiwi', 'Zuzu', 'Momo', 'Pipo', 'Lola', 'Nino', 'Coco', 'Fifi', 'Juju', 'Zaza', 'Nana', 'Titi', 'Riri', 'Didi', 'Yoyo', 'Gigi', 'Jojo', 'Loulou', 'Zoé', 'Léo', 'Tina', 'Max', 'Nono'];
-const enLocal = ['localhost', '127.0.0.1'].includes(location.hostname) && !globalThis.Capacitor, SERVEUR = Reglages.SERVEUR || (enLocal ? `ws://localhost:${new URLSearchParams(location.search).get('port') || 5650}` : '');
+const enLocal = ['localhost', '127.0.0.1'].includes(location.hostname) && !globalThis.Capacitor, SERVEUR = enLocal ? `ws://localhost:${new URLSearchParams(location.search).get('port') || 5650}` : Reglages.SERVEUR;
 let net = null; // partie en ligne : { ws, moi, sieges, etat: cherche | salle | jeu, code, hote, file, attend, n }
 const dire = (m) => { if (net?.ws?.readyState === 1) net.ws.send(JSON.stringify(m)); };
 function quitterLigne() { if (!net) return; const x = net; net = null; clearTimeout(x.essai); clearInterval(x.compte); if (x.ws?.readyState === 1) x.ws.send('{"t":"quitter"}'); x.ws?.close(); $('jeu').classList.remove('ligne-on'); fermerChat(); }
@@ -64,16 +64,17 @@ function salle() {
   }
   const hote = m.hote === m.moi; ecran(`<h2>${T('salon')}</h2><button id="envoyer"><b>${m.code}</b><span>${T('envoyerCode')}</span></button>${sieges(m.sieges, m.moi)}${grille(m.mode, true)}<p class="note">${hote ? T(n < 2 ? 'attendsAmis' : 'videsOrdi') : T('hoteLance')}</p>`, T('parti'), () => dire({ t: 'partir' }), 'choix');
   if (!hote) $('jouer').remove(); [...$('modes').children].forEach((b) => { b.disabled = !hote; b.onclick = () => { S.pas(3); dire({ t: 'mode', mode: b.dataset.m }); }; }); revenir(enLigne);
-  $('envoyer').onclick = async () => { const url = `${location.origin}${location.pathname}?salon=${m.code}`; try { if (navigator.share) await navigator.share({ title: NOM, text: T('viensJouer', m.code), url }); else { await navigator.clipboard.writeText(url); if ($('envoyer')) $('envoyer').lastChild.textContent = T('copie'); } } catch { /* fermé */ } };
+  $('envoyer').onclick = async () => { if (await envoyerLien(`?salon=${m.code}`, T('viensJouer', m.code)) === 'copie' && $('envoyer')) $('envoyer').lastChild.textContent = T('copie'); };
 }
 /** Après une partie : une autre, ou retour au salon avec les amis. */
 function encoreLigne() { if (net?.code && net.ws.readyState === 1 && net.salle) { net.etat = 'salle'; net.moi = net.salle.moi; $('jeu').classList.remove('ligne-on'); partie++; salle(); } else connecter({ genre: 'rapide', mode: memo.mode }); }
 
-// --- chat : des têtes et des phrases, jamais de texte libre
+// --- chat : des emojis, des têtes et des phrases, jamais de texte libre
+const EMOJIS = ['rire', 'coeur', 'cool', 'pouce', 'pleure', 'colere', 'choc', 'dodo'];
 $('jeu').insertAdjacentHTML('beforeend', '<button id="parler"><img src="img/bulle.webp" alt=""></button><div id="chat" hidden></div>');
 const fermerChat = () => { $('chat').hidden = true; };
-$('parler').onclick = () => { S.bouton(); const c = $('chat'); if (!c.hidden || !net) return fermerChat(); c.innerHTML = `<div class="tetes">${[1, 2, 3, 4].map((e) => `<button data-g="tete" data-k="${e - 1}"><img src="${image(net.moi, e)}" alt=""></button>`).join('')}</div>${T('phrases').map((t, i) => `<button data-g="mot" data-k="${i}">${t}</button>`).join('')}`; c.hidden = false; c.querySelectorAll('button').forEach((b) => { b.onclick = () => { dire({ t: 'chat', genre: b.dataset.g, k: +b.dataset.k }); fermerChat(); }; }); };
+$('parler').onclick = () => { S.bouton(); const c = $('chat'); if (!c.hidden || !net) return fermerChat(); c.innerHTML = `<div class="tetes">${[1, 2, 3, 4].map((e) => `<button data-g="tete" data-k="${e - 1}"><img src="${image(net.moi, e)}" alt=""></button>`).join('')}</div><div class="emojis">${EMOJIS.map((e, i) => `<button data-g="emo" data-k="${i}" aria-label="${e}"><img src="img/emo_${e}.webp" alt=""></button>`).join('')}</div>${T('phrases').map((t, i) => `<button data-g="mot" data-k="${i}">${t}</button>`).join('')}`; c.hidden = false; c.querySelectorAll('button').forEach((b) => { b.onclick = () => { dire({ t: 'chat', genre: b.dataset.g, k: +b.dataset.k }); fermerChat(); }; }); };
 function bulle({ qui: i, genre, k }) {
-  if (!memo.chat || net.etat !== 'jeu') return; document.getElementById('bulle' + i)?.remove(); const b = document.createElement('div'), j = $('jeu').getBoundingClientRect(), f = fiches[i].getBoundingClientRect(); b.id = 'bulle' + i; b.className = 'dit'; b.innerHTML = genre === 'tete' ? `<img src="${image(i, k + 1)}" alt="">` : T('phrases')[k]; $('jeu').append(b);
+  if (!memo.chat || net.etat !== 'jeu') return; document.getElementById('bulle' + i)?.remove(); const b = document.createElement('div'), j = $('jeu').getBoundingClientRect(), f = fiches[i].getBoundingClientRect(); b.id = 'bulle' + i; b.className = 'dit'; b.innerHTML = genre === 'mot' ? T('phrases')[k] : `<img src="${genre === 'tete' ? image(i, k + 1) : `img/emo_${EMOJIS[k]}.webp`}" alt="">`; b.classList.toggle('grand', genre === 'emo'); $('jeu').append(b);
   const m = f.left - j.left + f.width / 2, l = b.offsetWidth, x = Math.max(6, Math.min(j.width - l - 6, m - l / 2)); b.style.left = x + 'px'; b.style.top = f.bottom - j.top + 9 + 'px'; b.style.setProperty('--q', Math.max(14, Math.min(l - 14, m - x)) + 'px'); S.pas(i + 2); setTimeout(() => b.remove(), 3200);
 }
