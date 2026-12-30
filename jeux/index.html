@@ -67,7 +67,7 @@ const u=navigator.userAgent;document.body.classList.add(/iPhone|iPad|iPod/.test(
 // Compteur maison (www.meoklyx.com/clics, hébergement OVH) : seulement des totaux, ni cookie ni identifiant.
 // Pour ne pas compter ses propres visites : ouvrir une fois la page avec #moi à la fin de l'adresse.
 let moi=false;try{if(location.hash==='#moi')localStorage.setItem('moi','1');moi=!!localStorage.getItem('moi')}catch(e){}
-const src=/musical_ly|Bytedance|ByteLocale|TikTok/i.test(u)||/tiktok\.com/.test(document.referrer)?'tiktok':/youtube|youtu\.be/.test(document.referrer)?'youtube':'autre';
+const src=/musical_ly|Bytedance|ByteLocale|TikTok/i.test(u)||/tiktok\.com/.test(document.referrer)?'tiktok':/youtube|youtu\.be/.test(document.referrer)?'youtube':/Instagram/.test(u)||/instagram\.com/.test(document.referrer)?'instagram':/FBAN|FBAV|FB_IAB/.test(u)||/facebook\.com|fb\.com/.test(document.referrer)?'facebook':'autre';
 // Relance si la connexion échoue (certificat OVH pas encore posé sur tous leurs serveurs) ; un échec n'atteint jamais le compteur, donc pas de doublon.
 const compte=(a,n=10)=>{if(!moi&&location.hostname==='meoklyx.com')fetch('https://www.meoklyx.com/clics/clic.php?a='+a+'&s='+src,{method:'POST',mode:'no-cors',keepalive:true}).catch(()=>{if(n>1)setTimeout(compte,150,a,n-1)})};
 compte('visite');
