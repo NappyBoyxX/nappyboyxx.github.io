@@ -49,7 +49,7 @@ globalThis.Moteur = (() => {
     geant: { nom: 'Géant', prix: 0, nb: 1, vie: 460, degats: 24, delai: 1.2, vitesse: 30, portee: 58, vue: 100, h: 118, img: 'tank' },
   };
   // Un boss tous les 10 niveaux de l'infini : un géant avec son tour à lui, toutes les 10 secondes.
-  const BOSS = [{ k: 'tank', chapeau: 'casserole', tour: 'seisme' }, { k: 'poule', chapeau: 'couronne', tour: 'ponte' }, { k: 'canon', chapeau: 'fete', tour: 'piano' }, { k: 'taupe', chapeau: 'afro', tour: 'berceuse' }, { k: 'raton', chapeau: 'sombrero', tour: 'mines' }, { k: 'belier', chapeau: 'viking', tour: 'cafe' }], bossDe = (n) => (Math.floor(n / 10) + 4) % BOSS.length;
+  const BOSS = [{ k: 'tank', chapeau: 'casserole', tour: 'seisme' }, { k: 'poule', chapeau: 'couronne', tour: 'ponte' }, { k: 'canon', chapeau: 'fete', tour: 'piano' }, { k: 'taupe', chapeau: 'afro', tour: 'berceuse' }, { k: 'raton', chapeau: 'sombrero', tour: 'mines' }, { k: 'belier', chapeau: 'viking', tour: 'cafe' }, { k: 'escargot', chapeau: 'cone', tour: 'bave' }], bossDe = (n) => (Math.floor(n / 10) + 5) % BOSS.length;
   const JOUABLES = Object.keys(TROUPES).filter((k) => k !== 'geant'), DUELS = JOUABLES.filter((k) => k !== 'escargot'), BAVE = { ecart: 22, zone: 27, duree: 14, colle: 0.45, glisse: 1.35 }, dispo = (n) => JOUABLES.filter((k) => (TROUPES[k].ouvre ?? 1) <= n), MINE = { ecart: 105, declenche: 27, zone: 50, degats: 44, duree: 45 };
   // Pouvoirs payés en énergie, avec un temps de recharge. Le canard suit le trait du doigt et passe par-dessus les rochers.
   const POUVOIRS = {
@@ -68,9 +68,10 @@ globalThis.Moteur = (() => {
   const forceCoop = (j) => 0.72 + 0.028 * Math.min(20, j.coop - 1) + Math.max(0, j.t - 120) / 500, debit = (j, n) => (j.R('buffet') ? 2 : 1) * (j.duo || (j.coop && !n) ? 0.5 : 0.62) * (!n || j.duel ? 1 : j.coop ? forceCoop(j) : force(j) * (1 - 0.08 * (j.doux ?? 0)));
   const terrain = (niveau) => (niveau <= TERRAINS.length * 5 ? TERRAINS[Math.floor((niveau - 1) / 5)] : fabriquer(niveau));
   // Options : graine et regle (défi du jour), forces (améliorations du joueur, par troupe et « base »).
-  const neuf = (niveau = 1, alea = Math.random, { graine, regle = regleDe(niveau), regle2 = graine ? null : autreRegle(niveau), forces = {}, carte, doux = 0, duel = false, duo = false, coop = 0, robots = [] } = {}) => {
+  const neuf = (niveau = 1, alea = Math.random, { graine, regle = regleDe(niveau), regle2 = graine ? null : autreRegle(niveau), forces = {}, carte, doux = 0, duel = false, duo = false, coop = 0, robots = [], survie = false } = {}) => {
+    if (survie) { niveau = 3; regle = regle2 = null; doux = 0; carte ??= TERRAINS[Math.floor(alea() * TERRAINS.length)]; }
     const T = carte ?? (graine ? fabriquer(graine) : terrain(niveau)); ROCS = T.rocs; ZONES = T.zones; RYTHME = Math.min(1.7, (REGLES[regle]?.rythme ?? 1) * (REGLES[regle2]?.rythme ?? 1));
-    const R = (k) => regle === k || regle2 === k, j = { niveau, regle, regle2, R, sorts: [], terrain: T, camps: [camp(), camp()], u: [], tirs: [], pieces: [], mines: [], bave: [], vaches: [], tv: 9, tc: 7, ts: 24, dodo: 0, tp: 3, tg: R('boss') ? 12 : R('geants') ? 20 : niveau <= NIVEAUX && niveau % GEANT === 0 ? 28 : Infinity, t: 0, id: 0, fin: null, ia: { t: 3 }, alea, rythme: RYTHME, duel: !coop && (duel || duo), duo, coop, robots, bossBattus: 0 };
+    const R = (k) => regle === k || regle2 === k, j = { niveau, regle, regle2, R, sorts: [], terrain: T, camps: [camp(), camp()], u: [], tirs: [], pieces: [], mines: [], bave: [], vaches: [], tv: 9, tc: 7, ts: 24, dodo: 0, tp: 3, tg: R('boss') ? 12 : R('geants') ? 20 : niveau <= NIVEAUX && niveau % GEANT === 0 ? 28 : Infinity, t: 0, id: 0, fin: null, ia: { t: 3 }, alea, rythme: RYTHME, duel: !coop && (duel || duo), duo, coop, robots, bossBattus: 0, survie: survie ? 1 : 0 }; if (survie) { j.tg = Infinity; j.camps[1].vie = j.camps[1].max = VIECHATEAU(1); }
     if (duo || coop) for (const c of coop ? [j.camps[0]] : j.camps) c.amis.push({ par: 1, en: 5, attend: null, rech: {}, envois: 0 });
     j.camps[0].forces = forces; j.camps[0].vie = j.camps[0].max = Math.round(VIE * (1 + 0.06 * (forces.base ?? 0))); if (duo) for (const c of j.camps) c.vie = c.max = VIEDUO; if (coop) { for (const c of j.camps) c.vie = c.max = VIECOOP; j.tg = 10; } j.doux = Math.min(DOUXMAX, doux); j.camps[1].puissance = puissance(niveau) * (1 - 0.07 * j.doux);
     if (R('mines')) for (let k = 0; k < 7; k++) { const p = libre({ x: 250 + alea() * 500, y: 50 + alea() * 310 }); j.mines.push({ id: ++j.id, camp: 2, ...p, t: 0 }); }
@@ -79,7 +80,7 @@ globalThis.Moteur = (() => {
   // Une amélioration ajoute 6 % de vie et de dégâts. L'ennemi grandit aussi, moins vite que ce qu'un joueur régulier achète.
   // Sans plafond des deux côtés : l'ennemi finit toujours par rattraper, l'infini est de plus en plus dur.
   // Coup de main : après des défaites de suite sur un niveau, l'ennemi tape et récolte un peu moins.
-  const DOUXMAX = 5, puissance = (n) => 1 + Math.max(0, n - 14) * 0.0038, partChefs = (n) => borne((n - 11) * 0.004, 0, 0.4), muscle = (j, n, type) => (n ? j.camps[1].puissance ?? 1 : 1 + 0.06 * (j.camps[0].forces?.[type] ?? 0));
+  const VIECHATEAU = (k) => Math.min(1600, 500 + 100 * k), DOUXMAX = 5, puissance = (n) => 1 + Math.max(0, n - 14) * 0.0038, partChefs = (n) => borne((n - 11) * 0.004, 0, 0.4), muscle = (j, n, type) => (n ? j.camps[1].puissance ?? 1 : 1 + 0.06 * (j.camps[0].forces?.[type] ?? 0));
   const prixDe = (j, type) => (type === 'poule' && j.R('poules') ? 1 : TROUPES[type].prix);  const etoiles = (j) => { const v = j.camps[0].vie / j.camps[0].max; return v >= 0.7 ? 3 : v >= 0.35 ? 2 : 1; };
   const sol = (p) => ZONES.find((z) => ((p.x - z.x) / z.rx) ** 2 + ((p.y - z.y) / z.ry) ** 2 < 1)?.f ?? 1;
   const brule = (p) => ZONES.some((z) => z.brule && ((p.x - z.x) / z.rx) ** 2 + ((p.y - z.y) / z.ry) ** 2 < 0.9);
@@ -111,7 +112,14 @@ globalThis.Moteur = (() => {
   const dansLeDos = (v, x, y) => Math.abs(ecart(v.dir, Math.atan2(y - v.y, x - v.x))) > 1.9;
   function blesser(j, v, d, x, y, ev) { if (v.mort || v.sous || v.enleve || v.vol) return; const dos = v.dodo > 0 || dansLeDos(v, x, y); if (dos) j.camps[1 - v.camp].dos++; v.vie -= d * (dos ? DOS : 1); v.touche = 0.14; ev.push({ e: 'touche', x: v.x, y: v.y, camp: v.camp, dos }); if (v.vie <= 0) { v.mort = true; j.camps[1 - v.camp].tues++; ev.push({ e: 'mort', x: v.x, y: v.y, camp: v.camp, type: v.type, dir: v.dir, boss: v.boss, par: v.par }); if (v.boss !== undefined) { j.boss = null; j.bossBattus = (j.bossBattus ?? 0) + 1; if (j.coop) j.tg = 6; for (let i = 0; i < 5; i++) j.pieces.push({ id: ++j.id, ...libre({ x: v.x + Math.cos(i * 1.26) * 45, y: v.y + Math.sin(i * 1.26) * 38 }) }); } } }
   const perdu = (j, n, ev) => { if (j.fin) return; j.fin = n ? 'gagne' : 'perdu'; ev.push({ e: j.fin }); };
-  function base(j, n, d, ev) { const c = j.camps[n]; if (j.fin) return; c.vie = Math.max(0, c.vie - d); ev.push({ e: 'base', camp: n }); if (!c.vie || (j.t >= DUREE && !j.coop)) perdu(j, n, ev); }
+  function base(j, n, d, ev) { const c = j.camps[n]; if (j.fin) return; c.vie = Math.max(0, c.vie - d); ev.push({ e: 'base', camp: n }); if (n && !c.vie && j.survie) { rebatir(j, ev); return; } if (!c.vie || (j.t >= DUREE && !j.coop && !j.survie)) perdu(j, n, ev); }
+  // Survie : le château cassé est remplacé par un plus solide, ailleurs. Les ennemis s'enfuient, les nôtres volent jusque chez eux et repartent tout droit.
+  function rebatir(j, ev) {
+    const k = ++j.survie, [a, b] = j.camps, fuient = j.u.filter((v) => v.camp && !v.mort); j.niveau = 3 * k; b.vie = b.max = VIECHATEAU(k); b.puissance = 1 + 0.07 * (k - 1) + 0.006 * (k - 1) ** 2; b.en = 3; b.attend = null; b.rech = {}; b.cafe = 0; a.vie = Math.min(a.max, a.vie + a.max * 0.15); j.boss = null; j.tg = k % 3 ? Infinity : 14; j.dodo = 0;
+    let T; do T = k < 6 || j.alea() < 0.4 ? TERRAINS[Math.floor(j.alea() * TERRAINS.length)] : fabriquer(Math.floor(j.alea() * 1e6)); while (T.id === j.terrain.id); j.terrain = T; poser(j); j.mines = []; j.bave = []; j.vaches = []; j.sorts = []; j.tirs = []; j.pieces = [];
+    for (const v of j.u) if (v.camp) v.mort = true; else { v.sous = false; v.reste = 0; v.fige = 0; v.dodo = 0; v.elan = 0; v.bloc = 0; v.ordre = 0; const p = libre({ x: 130 + (v.id % 5) * 26, y: 90 + (v.id % 7) * 38 }); v.l = chemin(p, eviter(p, [{ x: LX - 150, y: p.y }, { x: LX - 110, y: 214 }])); v.k = 0; v.vol = { x0: v.x, y0: v.y, x1: p.x, y1: p.y, t: 0, dur: 1.1, k: 0, l: v.l }; }
+    ev.push({ e: 'chateau', n: k, fuient, x: BASES[1].x, y: BASES[1].y });
+  }
   const vitesse = (T, v, dt) => T.vitesse * RYTHME * dt * (v.sous ? 1 : sol(v)) * (v.vif ? 1.6 : 1) * (v.glu ?? 1) * (1 + (v.elan ?? 0) * 1.4) * (v.etat === 'approche' ? 1.05 : 1);
   function aller(v, x, y, d) { const e = Math.hypot(x - v.x, y - v.y); if (e < 0.01) return; if (v.sous) { const m = Math.min(d, e) / e; v.x += (x - v.x) * m; v.y += (y - v.y) * m; v.reste -= m * e; v.marche += m * e; return; } const p = libre({ x: v.x + ((x - v.x) / e) * Math.min(d, e), y: v.y + ((y - v.y) / e) * Math.min(d, e) });
     // Bloqué par un rocher : on glisse autour, du côté le plus court, sans changer d'avis en route.
@@ -167,17 +175,19 @@ globalThis.Moteur = (() => {
     if (q === 'seisme') for (const a of eux) { if (dist(a, v) < 105) { blesser(j, a, 28 * v.m, v.x, v.y, ev); pousser(a, v.x, v.y, 46); } }
     else if (q === 'ponte') { const n = j.camps[1].en, a = j.camps[1].attend; sortir(j, 1, 'poule', chemin(v, eviter(v, [{ x: 105, y: 210 }]))); j.camps[1].en = n; j.camps[1].attend = a; for (const w of j.u.slice(-3)) { w.x = v.x - 20 + (w.x - porte(1).x); w.y = v.y + w.ey; } }
     else if (q === 'mines') for (let i = 0; i < 4; i++) j.mines.push({ id: ++j.id, camp: 1, ...libre({ x: v.x - 55 + Math.cos(i * 1.57) * 48, y: v.y + Math.sin(i * 1.57) * 48 }), t: 0 });
+    // Une grande flaque autour de lui : elle colle les nôtres et fait glisser les siens.
+    else if (q === 'bave') for (let r = 1; r <= 4; r++) for (let i = 0; i < r * 7; i++) { const a = (i / (r * 7)) * 6.283, x = v.x + Math.cos(a) * r * 34, y = v.y + Math.sin(a) * r * 26; if (x > 20 && x < LX - 20 && y > 30 && y < LY - 10 && dist({ x, y }, BASES[0]) > 95) j.bave.push({ camp: 1, x, y, t: r * 0.08 - 0.3 }); }
     else if (q === 'cafe') { j.camps[1].cafe = 5; (j.annonces ??= []).push({ e: 'sort', k: 'cafe', camp: 1 }); }
     else if (cible) { j.sorts.push({ id: ++j.id, k: q, camp: 1, t: 0, x: cible.x, y: cible.y }); (j.annonces ??= []).push({ e: 'sort', k: q, camp: 1, x: cible.x, y: cible.y }); }
   }
   function avancer(j, dt) {
     const ev = []; if (j.fin) return ev; poser(j); j.t += dt;
     if (j.coop && j.bossBattus >= BOSSCOOP) { perdu(j, 1, ev); return ev; }
-    if (j.t >= DUREE && !j.prolonge && !j.coop) { const [a, b] = j.camps.map((c) => c.vie); if (Math.abs(a - b) > 0.5) { perdu(j, a > b ? 1 : 0, ev); return ev; } j.prolonge = true; ev.push({ e: 'prolonge' }); }
+    if (j.t >= DUREE && !j.prolonge && !j.coop && !j.survie) { const [a, b] = j.camps.map((c) => c.vie); if (Math.abs(a - b) > 0.5) { perdu(j, a > b ? 1 : 0, ev); return ev; } j.prolonge = true; ev.push({ e: 'prolonge' }); }
     if (j.R('vaches')) tomber(j, dt, ev); if (j.R('canards')) traverser(j, dt, ev);
     if (j.R('sieste')) { j.ts -= dt; if (j.ts <= 0) { j.ts = 24; j.dodo = 3.2; ev.push({ e: 'sieste' }); } j.dodo = Math.max(0, j.dodo - dt); }
     agirSorts(j, dt, ev);
-    ordi(j, dt); j.tg -= dt; if (j.tg <= 0) { j.tg = j.coop ? Infinity : j.R('boss') ? 60 : j.R('geants') ? 40 : 60; const roi = j.coop ? (j.coop - 1 + j.bossBattus) % BOSS.length : j.R('boss') ? bossDe(j.niveau) : undefined; ev.push({ e: 'geant', boss: roi }); const y = j.alea() < 0.5 ? 120 : 280; sortir(j, 1, 'geant', chemin(porte(1), eviter(porte(1), [{ x: 780, y }, { x: 500, y: y < 200 ? 140 : 260 }, { x: 220, y }, { x: 100, y: 200 }]))); if (roi !== undefined) { const v = j.u.at(-1); v.boss = roi; v.tb = 7; v.vie = v.max *= j.coop ? 1.2 + 0.04 * Math.min(20, j.coop - 1) : 1.35; j.boss = v; } }
+    ordi(j, dt); j.tg -= dt; if (j.tg <= 0) { j.tg = j.coop || j.survie ? Infinity : j.R('boss') ? 60 : j.R('geants') ? 40 : 60; const roi = j.coop ? (j.coop - 1 + j.bossBattus) % BOSS.length : j.survie ? (j.survie / 3 - 1) % BOSS.length : j.R('boss') ? bossDe(j.niveau) : undefined; ev.push({ e: 'geant', boss: roi }); const y = j.alea() < 0.5 ? 120 : 280; sortir(j, 1, 'geant', chemin(porte(1), eviter(porte(1), [{ x: 780, y }, { x: 500, y: y < 200 ? 140 : 260 }, { x: 220, y }, { x: 100, y: 200 }]))); if (roi !== undefined) { const v = j.u.at(-1); v.boss = roi; v.tb = 7; v.vie = v.max *= j.coop ? 1.2 + 0.04 * Math.min(20, j.coop - 1) : 1.35; j.boss = v; } }
     j.tp -= dt; if (j.tp <= 0) { j.tp = j.R('or') ? 1.8 : 6; if (j.pieces.length < (j.R('or') ? 8 : 3)) { const y = 45 + j.alea() * (LY - 80), p = libre({ x: (j.R('or') ? 250 : 380) + j.alea() * (j.R('or') ? 500 : 240), y }); j.pieces.push({ ...p, id: ++j.id }); ev.push({ e: 'piece' }); } }
     j.camps.forEach((c, n) => {
       for (const b of bourses(c)) { b.en = Math.min(PLEIN, b.en + dt * debit(j, n)); if (b.attend && b.en >= prixDe(j, b.attend.type)) { ev.push({ e: 'part', camp: n, par: b.par }); sortir(j, n, b.attend.type, b.attend.l, b); } }
@@ -203,7 +213,7 @@ globalThis.Moteur = (() => {
     j.u = j.u.filter((v) => !v.mort); j.tirs = j.tirs.filter((q) => !q.mort); j.pieces = j.pieces.filter((p) => !p.pris); return ev;
   }
   // L'ordi trace aussi ses chemins. Le niveau change son énergie, sa vitesse et la part de choix réfléchis.
-  const force = (j) => FORCE[j.niveau - 1] ?? (j.regle === 'geants' ? 0.6 : j.regle === 'boss' ? 0.46 : 0.82 + ((j.niveau * 7) % 5) * 0.025) + 0.12 * (1 - Math.exp(-Math.max(0, j.niveau - 15) / 120)), dur = (j) => Math.min(1, (j.niveau - 1) / (NIVEAUX - 1)), FORCE = [0.4, 0.48, 0.57, 0.66, 0.5, 0.7, 0.77, 0.84, 0.88, 0.66, 0.86, 0.9, 0.93, 0.95, 0.74];
+  const force = (j) => (j.survie ? 0.6 + 0.08 * Math.min(18, j.survie - 1) : null) ?? FORCE[j.niveau - 1] ?? (j.regle === 'geants' ? 0.6 : j.regle === 'boss' ? 0.46 : 0.82 + ((j.niveau * 7) % 5) * 0.025) + 0.12 * (1 - Math.exp(-Math.max(0, j.niveau - 15) / 120)), dur = (j) => Math.min(1, (j.niveau - 1) / (NIVEAUX - 1)), FORCE = [0.4, 0.48, 0.57, 0.66, 0.5, 0.7, 0.77, 0.84, 0.88, 0.66, 0.86, 0.9, 0.93, 0.95, 0.74];
   // En duel, un robot par place vide : { camp, par, dur, t }.
   function ordi(j, dt) { for (const b of j.robots) decider(j, b, b.camp, b.par, b.dur, dt); if (!j.duel) decider(j, j.ia, 1, 0, dur(j), dt); }
   function decider(j, I, n, par, dur, dt) { I.t -= dt; if (I.t > 0) return; I.t = (3.5 - 2.7 * Math.sqrt(dur)) * (0.7 + j.alea() * 0.6); const p = penser(j, n, j.alea() < Math.min(1, dur * 1.2), par); if (!p) return; if (p.sort) invoquer(j, n, p.sort, p.pts, par); else if (p.g) devier(j, n, p.g, p.pts, par); else envoyer(j, n, p.type, p.pts, par); }
