@@ -10,8 +10,9 @@ globalThis.Moteur = (() => {
     // La lave brûle tout ce qui marche dessus : on trace autour, ou on y pousse les autres.
     { id: 'volcan', nom: 'Le volcan', rocs: [{ x: 360, y: 118, r: 42, d: 'basalte' }, { x: 640, y: 282, r: 42, d: 'basalte' }, { x: 500, y: 335, r: 32, d: 'calcine' }, { x: 500, y: 70, r: 32, d: 'calcine' }], zones: [{ x: 500, y: 200, rx: 118, ry: 50, f: 0.85, d: 'lave', brule: true }, { x: 325, y: 322, rx: 88, ry: 38, f: 0.85, d: 'lave', brule: true }, { x: 675, y: 78, rx: 88, ry: 38, f: 0.85, d: 'lave', brule: true }] },
   ];
-  // Terrain de la partie en cours, choisi par neuf() : une seule partie à la fois.
+  // Terrain de la partie en cours. Le serveur en fait tourner plusieurs : chaque entrée publique commence par poser(j).
   let ROCS = TERRAINS[0].rocs, ZONES = [], RYTHME = 1;
+  const poser = (j) => { ROCS = j.terrain.rocs; ZONES = j.terrain.zones; RYTHME = j.rythme; };
   // Hasard rejouable : la même graine redonne toujours le même terrain.
   const graineur = (g) => () => { g = (g + 0x6d2b79f5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   // Terrain fabriqué : même chose vu des deux bases, et toujours la place de passer entre deux obstacles et le long des bords.
@@ -53,13 +54,16 @@ globalThis.Moteur = (() => {
     canard: { prix: 8, ouvre: 12, attente: 26, zone: 50, degats: 130, base: 90, vitesse: 250, trace: true },
   };
   const pouvoirs = (n) => Object.keys(POUVOIRS).filter((k) => POUVOIRS[k].ouvre <= n);
-  const camp = () => ({ rech: {}, cafe: 0, vie: VIE, max: VIE, en: 5, attend: null, tour: 0, tues: 0, envois: 0, dos: 0 });
+  // Une bourse par joueur : le premier du camp utilise celle du camp, son équipier (2 contre 2) celle de « amis ».
+  const bourse = (j, n, par = 0) => (par ? j.camps[n].amis[par - 1] : j.camps[n]), bourses = (c) => [c, ...c.amis];
+  const camp = () => ({ amis: [], par: 0, rech: {}, cafe: 0, vie: VIE, max: VIE, en: 5, attend: null, tour: 0, tues: 0, envois: 0, dos: 0 }), VIEDUO = 1600;
   const terrain = (niveau) => (niveau <= NIVEAUX + 5 ? TERRAINS[Math.floor((niveau - 1) / 5)] : fabriquer(niveau));
   // Options : graine et regle (défi du jour), forces (améliorations du joueur, par troupe et « base »).
-  const neuf = (niveau = 1, alea = Math.random, { graine, regle = regleDe(niveau), regle2 = graine ? null : autreRegle(niveau), forces = {}, carte, doux = 0 } = {}) => {
+  const neuf = (niveau = 1, alea = Math.random, { graine, regle = regleDe(niveau), regle2 = graine ? null : autreRegle(niveau), forces = {}, carte, doux = 0, duel = false, duo = false, robots = [] } = {}) => {
     const T = carte ?? (graine ? fabriquer(graine) : terrain(niveau)); ROCS = T.rocs; ZONES = T.zones; RYTHME = Math.min(1.7, (REGLES[regle]?.rythme ?? 1) * (REGLES[regle2]?.rythme ?? 1));
-    const R = (k) => regle === k || regle2 === k, j = { niveau, regle, regle2, R, sorts: [], terrain: T, camps: [camp(), camp()], u: [], tirs: [], pieces: [], mines: [], vaches: [], tv: 9, ts: 24, dodo: 0, tp: 3, tg: R('boss') ? 12 : R('geants') ? 20 : niveau <= NIVEAUX && niveau % GEANT === 0 ? 28 : Infinity, t: 0, id: 0, fin: null, ia: { t: 3 }, alea };
-    j.camps[0].forces = forces; j.camps[0].vie = j.camps[0].max = Math.round(VIE * (1 + 0.06 * (forces.base ?? 0))); j.doux = Math.min(DOUXMAX, doux); j.camps[1].puissance = puissance(niveau) * (1 - 0.07 * j.doux);
+    const R = (k) => regle === k || regle2 === k, j = { niveau, regle, regle2, R, sorts: [], terrain: T, camps: [camp(), camp()], u: [], tirs: [], pieces: [], mines: [], vaches: [], tv: 9, ts: 24, dodo: 0, tp: 3, tg: R('boss') ? 12 : R('geants') ? 20 : niveau <= NIVEAUX && niveau % GEANT === 0 ? 28 : Infinity, t: 0, id: 0, fin: null, ia: { t: 3 }, alea, rythme: RYTHME, duel: duel || duo, duo, robots };
+    if (duo) for (const c of j.camps) c.amis.push({ par: 1, en: 5, attend: null, rech: {}, envois: 0 });
+    j.camps[0].forces = forces; j.camps[0].vie = j.camps[0].max = Math.round(VIE * (1 + 0.06 * (forces.base ?? 0))); if (duo) for (const c of j.camps) c.vie = c.max = VIEDUO; j.doux = Math.min(DOUXMAX, doux); j.camps[1].puissance = puissance(niveau) * (1 - 0.07 * j.doux);
     if (R('mines')) for (let k = 0; k < 7; k++) { const p = libre({ x: 250 + alea() * 500, y: 50 + alea() * 310 }); j.mines.push({ id: ++j.id, camp: 2, ...p, t: 0 }); }
     return j;
   };
@@ -86,15 +90,15 @@ globalThis.Moteur = (() => {
   const prevoir = (type, v, pts, n = 0) => chemin(v ?? porte(n), pts, v ? (v.sous ? v.reste : 0) : TROUPES[type].creuse ?? 0);
   const longueur = (l) => l.length * PAS, porte = (n) => ({ x: BASES[n].x + (n ? -44 : 44), y: BASES[n].y + 14 });
   // Envoi : part tout de suite si l'énergie suffit, sinon l'ordre attend (un seul à la fois, le dernier donné).
-  function envoyer(j, n, type, pts) { const c = j.camps[n], l = prevoir(type, null, pts, n); if (j.fin || l.length < 4) return null; if (c.en < prixDe(j, type)) { c.attend = { type, l }; return 'attend'; } sortir(j, n, type, l); return 'part'; }
-  function sortir(j, n, type, l) { const c = j.camps[n], T = TROUPES[type], p = porte(n), g = ++j.id; c.en -= prixDe(j, type); const chef = n === 1 && type !== 'geant' && j.alea() < partChefs(j.niveau), m = muscle(j, n, type) * (chef ? 1.3 : 1), vie = T.vie * m * (chef ? 1.3 : 1); c.envois++; c.attend = null; for (let i = 0; i < T.nb; i++) { const e = T.nb > 1 ? [[0, 0], [-16, 15], [-16, -15]][i] : [0, 0]; j.u.push({ id: ++j.id, g, camp: n, type, x: p.x + e[0] * (n ? -1 : 1), y: p.y + e[1], ey: e[1], vie, max: vie, m, chef, dodo: 0, l, k: 0, dir: n ? Math.PI : 0, attente: 0, coup: 0, touche: 0, marche: 0, etat: 'marche', elan: 0, cap: n ? Math.PI : 0, sous: !!T.creuse, reste: T.creuse ?? 0, seme: 0, poses: 0 }); } j.trace = { camp: n, l, t: j.t }; }
-  function devier(j, n, g, pts) { const l = j.u.filter((v) => v.g === g && v.camp === n); if (j.fin || !l.length) return false; const q = prevoir(l[0].type, l[0], pts); if (q.length < 3) return false; for (const v of l) { v.l = q; v.k = 0; v.pres = Infinity; v.bloc = 0; v.ordre = 0.5; } return true; }
+  function envoyer(j, n, type, pts, par = 0) { poser(j); const c = bourse(j, n, par), l = prevoir(type, null, pts, n); if (j.fin || l.length < 4) return null; if (c.en < prixDe(j, type)) { c.attend = { type, l }; return 'attend'; } sortir(j, n, type, l, c); return 'part'; }
+  function sortir(j, n, type, l, c = j.camps[n]) { const T = TROUPES[type], p = porte(n), g = ++j.id; c.en -= prixDe(j, type); const chef = n === 1 && type !== 'geant' && j.alea() < partChefs(j.niveau), m = muscle(j, n, type) * (chef ? 1.3 : 1), vie = T.vie * m * (chef ? 1.3 : 1); c.envois++; c.attend = null; for (let i = 0; i < T.nb; i++) { const e = T.nb > 1 ? [[0, 0], [-16, 15], [-16, -15]][i] : [0, 0]; j.u.push({ id: ++j.id, g, camp: n, par: c.par, type, x: p.x + e[0] * (n ? -1 : 1), y: p.y + e[1], ey: e[1], vie, max: vie, m, chef, dodo: 0, l, k: 0, dir: n ? Math.PI : 0, attente: 0, coup: 0, touche: 0, marche: 0, etat: 'marche', elan: 0, cap: n ? Math.PI : 0, sous: !!T.creuse, reste: T.creuse ?? 0, seme: 0, poses: 0 }); } j.trace = { camp: n, l, t: j.t }; }
+  function devier(j, n, g, pts, par) { poser(j); const l = j.u.filter((v) => v.g === g && v.camp === n && (par === undefined || v.par === par)); if (j.fin || !l.length) return false; const q = prevoir(l[0].type, l[0], pts); if (q.length < 3) return false; for (const v of l) { v.l = q; v.k = 0; v.pres = Infinity; v.bloc = 0; v.ordre = 0.5; } return true; }
   const ecart = (a, b) => { let d = (b - a) % 6.283185; if (d > Math.PI) d -= 6.283185; if (d < -Math.PI) d += 6.283185; return d; };
   const tourner = (v, x, y, dt) => { const d = ecart(v.dir, Math.atan2(y - v.y, x - v.x)); v.dir += borne(d, -5 * dt, 5 * dt); return Math.abs(d); };
   // Une troupe endormie ne voit rien venir : c'est comme un coup dans le dos.
   // Dans le dos : le coup vient de derrière là où la victime regarde.
   const dansLeDos = (v, x, y) => Math.abs(ecart(v.dir, Math.atan2(y - v.y, x - v.x))) > 1.9;
-  function blesser(j, v, d, x, y, ev) { if (v.mort || v.sous) return; const dos = v.dodo > 0 || dansLeDos(v, x, y); if (dos) j.camps[1 - v.camp].dos++; v.vie -= d * (dos ? DOS : 1); v.touche = 0.14; ev.push({ e: 'touche', x: v.x, y: v.y, camp: v.camp, dos }); if (v.vie <= 0) { v.mort = true; j.camps[1 - v.camp].tues++; ev.push({ e: 'mort', x: v.x, y: v.y, camp: v.camp, type: v.type, dir: v.dir, boss: v.boss }); if (v.boss !== undefined) { j.boss = null; j.bossBattus = (j.bossBattus ?? 0) + 1; for (let i = 0; i < 5; i++) j.pieces.push({ id: ++j.id, ...libre({ x: v.x + Math.cos(i * 1.26) * 45, y: v.y + Math.sin(i * 1.26) * 38 }) }); } } }
+  function blesser(j, v, d, x, y, ev) { if (v.mort || v.sous) return; const dos = v.dodo > 0 || dansLeDos(v, x, y); if (dos) j.camps[1 - v.camp].dos++; v.vie -= d * (dos ? DOS : 1); v.touche = 0.14; ev.push({ e: 'touche', x: v.x, y: v.y, camp: v.camp, dos }); if (v.vie <= 0) { v.mort = true; j.camps[1 - v.camp].tues++; ev.push({ e: 'mort', x: v.x, y: v.y, camp: v.camp, type: v.type, dir: v.dir, boss: v.boss, par: v.par }); if (v.boss !== undefined) { j.boss = null; j.bossBattus = (j.bossBattus ?? 0) + 1; for (let i = 0; i < 5; i++) j.pieces.push({ id: ++j.id, ...libre({ x: v.x + Math.cos(i * 1.26) * 45, y: v.y + Math.sin(i * 1.26) * 38 }) }); } } }
   const perdu = (j, n, ev) => { if (j.fin) return; j.fin = n ? 'gagne' : 'perdu'; ev.push({ e: j.fin }); };
   function base(j, n, d, ev) { const c = j.camps[n]; if (j.fin) return; c.vie = Math.max(0, c.vie - d); ev.push({ e: 'base', camp: n }); if (!c.vie || j.t >= DUREE) perdu(j, n, ev); }
   const vitesse = (T, v, dt) => T.vitesse * RYTHME * dt * (v.sous ? 1 : sol(v)) * (v.vif ? 1.6 : 1) * (1 + (v.elan ?? 0) * 1.4) * (v.etat === 'approche' ? 1.05 : 1);
@@ -110,13 +114,13 @@ globalThis.Moteur = (() => {
   function semer(j, v, T, d) { v.seme += d; if (v.seme < MINE.ecart || v.poses >= T.mines || dist(v, BASES[v.camp]) < 130) return; v.seme = 0; v.poses++; j.mines.push({ id: ++j.id, camp: v.camp, x: v.x, y: v.y, t: 0 }); }
   function sauter(j, dt, ev) { for (const m of j.mines) { m.t += dt; if (m.camp < 2 && m.t > MINE.duree) { m.mort = true; continue; } if (m.t < 0.4 || !j.u.some((v) => v.camp !== m.camp && !v.sous && !v.mort && dist(v, m) < MINE.declenche)) continue; m.mort = true; ev.push({ e: 'mine', x: m.x, y: m.y, camp: m.camp }); for (const v of j.u) if (v.camp !== m.camp && dist(v, m) < MINE.zone) blesser(j, v, MINE.degats, v.x + Math.cos(v.dir), v.y + Math.sin(v.dir), ev); } j.mines = j.mines.filter((m) => !m.mort); }
   // Lance un pouvoir : pts = le point visé, ou le trait pour le canard. Répond faux si ce n'est pas possible.
-  function invoquer(j, n, k, pts) {
-    const c = j.camps[n], P = POUVOIRS[k]; if (j.fin || c.en < P.prix || (c.rech[k] ?? 0) > 0) return false; let s = null;
+  function invoquer(j, n, k, pts, par = 0) {
+    poser(j); const c = bourse(j, n, par), P = POUVOIRS[k]; if (j.fin || c.en < P.prix || (c.rech[k] ?? 0) > 0) return false; let s = null;
     if (P.vise) { const p = pts?.at(-1); if (!p) return false; s = { ...bord(p) }; } else if (P.trace) { const l = [], a = porte(n); let q = { ...a }; for (const p of pts ?? []) for (let d = dist(q, p); d >= PAS && l.length * PAS < LONGMAX; d = dist(q, p)) { q = { x: q.x + ((p.x - q.x) / d) * PAS, y: q.y + ((p.y - q.y) / d) * PAS }; l.push(bord(q)); } if (l.length < 6) return false; s = { ...a, l, vus: [], dir: 0 }; }
-    c.en -= P.prix; c.rech[k] = P.attente; c.sorts = (c.sorts ?? 0) + 1; if (k === 'cafe') c.cafe = P.duree; else j.sorts.push({ id: ++j.id, k, camp: n, t: 0, ...s }); (j.annonces ??= []).push({ e: 'sort', k, camp: n, x: s?.x, y: s?.y }); return true;
+    c.en -= P.prix; c.rech[k] = P.attente; c.sorts = (c.sorts ?? 0) + 1; if (k === 'cafe') j.camps[n].cafe = P.duree; else j.sorts.push({ id: ++j.id, k, camp: n, t: 0, ...s }); (j.annonces ??= []).push({ e: 'sort', k, camp: n, x: s?.x, y: s?.y }); return true;
   }
   function agirSorts(j, dt, ev) {
-    if (j.annonces) { ev.push(...j.annonces); j.annonces = null; } for (const c of j.camps) { c.cafe = Math.max(0, c.cafe - dt); for (const k in c.rech) c.rech[k] = Math.max(0, c.rech[k] - dt); }
+    if (j.annonces) { ev.push(...j.annonces); j.annonces = null; } for (const c of j.camps) { c.cafe = Math.max(0, c.cafe - dt); for (const b of bourses(c)) for (const k in b.rech) b.rech[k] = Math.max(0, b.rech[k] - dt); }
     for (const q of j.sorts) {
       const P = POUVOIRS[q.k], m = muscle(j, q.camp, 'magie'), eux = j.u.filter((v) => v.camp !== q.camp && !v.sous && !v.mort), B = BASES[1 - q.camp]; q.t += dt; if (q.fait) continue;
       if (q.k === 'canard') { let d = P.vitesse * dt; while (d > 0 && q.k2 !== true) { const p = q.l[q.i ?? 0]; if (!p) { q.k2 = true; break; } const e = dist(q, p); if (e > 0.01) q.dir = Math.atan2(p.y - q.y, p.x - q.x); if (e > d) { q.x += ((p.x - q.x) / e) * d; q.y += ((p.y - q.y) / e) * d; d = 0; } else { q.x = p.x; q.y = p.y; d -= e; q.i = (q.i ?? 0) + 1; } } for (const v of eux) if (!q.vus.includes(v.id) && dist(v, q) < P.zone) { q.vus.push(v.id); blesser(j, v, P.degats * m, v.x + Math.cos(v.dir), v.y + Math.sin(v.dir), ev); if (v.type !== 'geant') pousser(v, q.x, q.y, 46); ev.push({ e: 'ecrase', x: v.x, y: v.y, camp: q.camp }); } if (dist(q, B) < B.r + 34) { q.k2 = true; base(j, 1 - q.camp, P.base * m, ev); } if (q.k2) { q.fait = true; q.t = 9; ev.push({ e: 'pof', x: q.x, y: q.y, camp: q.camp }); } continue; }
@@ -139,7 +143,7 @@ globalThis.Moteur = (() => {
     else if (cible) { j.sorts.push({ id: ++j.id, k: q, camp: 1, t: 0, x: cible.x, y: cible.y }); (j.annonces ??= []).push({ e: 'sort', k: q, camp: 1, x: cible.x, y: cible.y }); }
   }
   function avancer(j, dt) {
-    const ev = []; if (j.fin) return ev; j.t += dt;
+    const ev = []; if (j.fin) return ev; poser(j); j.t += dt;
     if (j.t >= DUREE && !j.prolonge) { const [a, b] = j.camps.map((c) => c.vie); if (Math.abs(a - b) > 0.5) { perdu(j, a > b ? 1 : 0, ev); return ev; } j.prolonge = true; ev.push({ e: 'prolonge' }); }
     if (j.R('vaches')) tomber(j, dt, ev);
     if (j.R('sieste')) { j.ts -= dt; if (j.ts <= 0) { j.ts = 24; j.dodo = 3.2; ev.push({ e: 'sieste' }); } j.dodo = Math.max(0, j.dodo - dt); }
@@ -147,7 +151,7 @@ globalThis.Moteur = (() => {
     ordi(j, dt); j.tg -= dt; if (j.tg <= 0) { j.tg = j.R('boss') ? 60 : j.R('geants') ? 40 : 60; const roi = j.R('boss') ? bossDe(j.niveau) : undefined; ev.push({ e: 'geant', boss: roi }); const y = j.alea() < 0.5 ? 120 : 280; sortir(j, 1, 'geant', chemin(porte(1), eviter(porte(1), [{ x: 780, y }, { x: 500, y: y < 200 ? 140 : 260 }, { x: 220, y }, { x: 100, y: 200 }]))); if (roi !== undefined) { const v = j.u.at(-1); v.boss = roi; v.tb = 7; v.vie = v.max *= 1.35; j.boss = v; } }
     j.tp -= dt; if (j.tp <= 0) { j.tp = j.R('or') ? 1.8 : 6; if (j.pieces.length < (j.R('or') ? 8 : 3)) { const y = 45 + j.alea() * (LY - 80), p = libre({ x: (j.R('or') ? 250 : 380) + j.alea() * (j.R('or') ? 500 : 240), y }); j.pieces.push({ ...p, id: ++j.id }); ev.push({ e: 'piece' }); } }
     j.camps.forEach((c, n) => {
-      c.en = Math.min(PLEIN, c.en + dt * 0.62 * (n ? force(j) * (1 - 0.08 * (j.doux ?? 0)) : 1)); if (c.attend && c.en >= prixDe(j, c.attend.type)) { ev.push({ e: 'part', camp: n }); sortir(j, n, c.attend.type, c.attend.l); }
+      for (const b of bourses(c)) { b.en = Math.min(PLEIN, b.en + dt * (j.duo ? 0.5 : 0.62) * (n && !j.duel ? force(j) * (1 - 0.08 * (j.doux ?? 0)) : 1)); if (b.attend && b.en >= prixDe(j, b.attend.type)) { ev.push({ e: 'part', camp: n, par: b.par }); sortir(j, n, b.attend.type, b.attend.l, b); } }
       c.tour -= dt; if (c.tour <= 0 && !j.dodo) { let m = null, d = TOUR.portee; for (const v of j.u) if (v.camp !== n && !v.sous) { const e = dist(v, BASES[n]); if (e < d) { d = e; m = v; } } if (m) { c.tour = TOUR.delai; j.tirs.push({ camp: n, x: BASES[n].x, y: BASES[n].y - 62, c: m, cx: m.x, cy: m.y, d: TOUR.degats, t: 0, dur: 0.25 }); ev.push({ e: 'fleche' }); } }
     });
     for (const v of [...j.u]) {
@@ -163,7 +167,7 @@ globalThis.Moteur = (() => {
       } else if (court) { v.etat = 'marche'; const p = v.l[v.k], x = p.x, y = borne(p.y + v.ey, 26, LY - 12); tourner(v, x, y, dt * 2); const pas = v.marche; aller(v, x, y, vitesse(T, v, dt)); if (T.mines) semer(j, v, T, v.marche - pas); if (T.charge) charger(j, v, T, dt, ev); if (Math.hypot(x - v.x, y - v.y) < 9 || (v.ey && dist(v, p) < 26)) { v.k++; v.bloc = 0; v.pres = Infinity; } else { const q = Math.hypot(x - v.x, y - v.y); if (q < (v.pres ?? Infinity) - 0.5) { v.pres = q; v.bloc = 0; } else if ((v.bloc = (v.bloc ?? 0) + dt) > (v.cote ? 3 : 0.35)) { v.k++; v.bloc = 0; v.pres = Infinity; } } } else { v.etat = 'garde'; v.elan = 0; }
       if (v.sous) { if (v.reste <= 0 || v.k >= v.l.length) surgir(j, v, ev); continue; }
       for (const a of j.u) if (a !== v && a.camp === v.camp && !a.mort && !a.sous) { const e = dist(a, v), m = v.type === 'poule' && a.type === 'poule' ? 20 : 28; if (e < m && e > 0.01 && a.id < v.id) { const p = libre({ x: v.x + ((v.x - a.x) / e) * 40 * dt, y: v.y + ((v.y - a.y) / e) * 40 * dt }); v.x = p.x; v.y = p.y; } }
-      for (const p of j.pieces) if (!p.pris && dist(p, v) < 30) { p.pris = true; const q = j.camps[v.camp]; q.en = Math.min(PLEIN, q.en + 1.5); ev.push({ e: 'pris', x: p.x, y: p.y, camp: v.camp }); }
+      for (const p of j.pieces) if (!p.pris && dist(p, v) < 30) { p.pris = true; const q = bourse(j, v.camp, v.par); q.en = Math.min(PLEIN, q.en + 1.5); ev.push({ e: 'pris', x: p.x, y: p.y, camp: v.camp, par: v.par }); }
     }
     sauter(j, dt, ev);
     for (const q of j.tirs) { q.t += dt; if (q.t < q.dur) continue; q.mort = true; if (q.base !== null && q.base !== undefined) { base(j, q.base, q.d, ev); continue; } if (!q.zone) { if (!q.c.mort) blesser(j, q.c, q.d, q.c.x + Math.cos(q.c.dir), q.c.y + Math.sin(q.c.dir), ev); continue; } ev.push({ e: 'boum', x: q.cx, y: q.cy }); for (const v of j.u) if (v.camp !== q.camp && !v.mort && Math.hypot(v.x - q.cx, v.y - q.cy) < q.zone) blesser(j, v, q.d, q.ox, q.oy, ev); }
@@ -171,14 +175,16 @@ globalThis.Moteur = (() => {
   }
   // L'ordi trace aussi ses chemins. Le niveau change son énergie, sa vitesse et la part de choix réfléchis.
   const force = (j) => FORCE[j.niveau - 1] ?? (j.regle === 'geants' ? 0.6 : j.regle === 'boss' ? 0.46 : 0.82 + ((j.niveau * 7) % 5) * 0.025) + 0.12 * (1 - Math.exp(-Math.max(0, j.niveau - 15) / 120)), dur = (j) => Math.min(1, (j.niveau - 1) / (NIVEAUX - 1)), FORCE = [0.4, 0.48, 0.57, 0.66, 0.5, 0.7, 0.77, 0.84, 0.88, 0.66, 0.86, 0.9, 0.93, 0.95, 0.74];
-  function ordi(j, dt) { const I = j.ia; I.t -= dt; if (I.t > 0) return; I.t = (3.5 - 2.7 * Math.sqrt(dur(j))) * (0.7 + j.alea() * 0.6); const p = penser(j, 1, j.alea() < Math.min(1, dur(j) * 1.2)); if (!p) return; if (p.sort) invoquer(j, 1, p.sort, p.pts); else if (p.g) devier(j, 1, p.g, p.pts); else envoyer(j, 1, p.type, p.pts); }
-  const penser = (j, n, malin) => { const p = reflechir(j, n, malin); if (p && !p.sort) p.pts = eviter(p.g ? j.u.find((v) => v.g === p.g) ?? porte(n) : porte(n), p.pts); return p; };
-  function reflechir(j, n, malin) {
-    const c = j.camps[n], moi = BASES[n], lui = BASES[1 - n], s = n ? -1 : 1, ok = dispo(j.niveau), eux = j.u.filter((v) => v.camp !== n && !v.sous), nous = j.u.filter((v) => v.camp === n), h = (a) => a[Math.floor(j.alea() * a.length)], voie = (y) => [{ x: moi.x + s * 190, y }, { x: LX / 2, y }, { x: lui.x - s * 190, y }, { x: lui.x - s * 40, y: lui.y + (y - 200) * 0.2 }];
+  // En duel, un robot par place vide : { camp, par, dur, t }.
+  function ordi(j, dt) { if (j.duel) for (const b of j.robots) decider(j, b, b.camp, b.par, b.dur, dt); else decider(j, j.ia, 1, 0, dur(j), dt); }
+  function decider(j, I, n, par, dur, dt) { I.t -= dt; if (I.t > 0) return; I.t = (3.5 - 2.7 * Math.sqrt(dur)) * (0.7 + j.alea() * 0.6); const p = penser(j, n, j.alea() < Math.min(1, dur * 1.2), par); if (!p) return; if (p.sort) invoquer(j, n, p.sort, p.pts, par); else if (p.g) devier(j, n, p.g, p.pts, par); else envoyer(j, n, p.type, p.pts, par); }
+  const penser = (j, n, malin, par = 0) => { poser(j); const p = reflechir(j, n, malin, par); if (p && !p.sort) p.pts = eviter(p.g ? j.u.find((v) => v.g === p.g) ?? porte(n) : porte(n), p.pts); return p; };
+  function reflechir(j, n, malin, par) {
+    const c = bourse(j, n, par), moi = BASES[n], lui = BASES[1 - n], s = n ? -1 : 1, ok = j.duel ? JOUABLES : dispo(j.niveau), eux = j.u.filter((v) => v.camp !== n && !v.sous), nous = j.u.filter((v) => v.camp === n && v.par === par), h = (a) => a[Math.floor(j.alea() * a.length)], voie = (y) => [{ x: moi.x + s * 190, y }, { x: LX / 2, y }, { x: lui.x - s * 190, y }, { x: lui.x - s * 40, y: lui.y + (y - 200) * 0.2 }];
     if (!malin) return c.en < 4 ? null : { type: h(['tank', ...ok]), pts: voie(45 + j.alea() * (LY - 80)) };
     // Pouvoirs : sur un paquet d'ennemis ou un géant. L'ordi n'en a qu'à partir du niveau 16 et s'en sert de plus en plus souvent.
-    if (n === 0 || (j.niveau >= 16 && j.alea() < Math.min(0.75, 0.2 + (j.niveau - 16) * 0.012))) {
-      const dispos = pouvoirs(n ? j.niveau - 8 : j.niveau).filter((k) => c.en >= POUVOIRS[k].prix && !(c.rech[k] > 0)), poids = (v, z) => eux.filter((a) => dist(a, v) < z).reduce((t, a) => t + (a.type === 'geant' ? 2 : a.type === 'poule' ? 0.5 : 1), 0), cible = eux.map((v) => [v, poids(v, 76)]).sort((a, b) => b[1] - a[1])[0];
+    if (j.duel ? j.alea() < 0.5 : n === 0 || (j.niveau >= 16 && j.alea() < Math.min(0.75, 0.2 + (j.niveau - 16) * 0.012))) {
+      const dispos = (j.duel ? Object.keys(POUVOIRS) : pouvoirs(n ? j.niveau - 8 : j.niveau)).filter((k) => c.en >= POUVOIRS[k].prix && !(c.rech[k] > 0)), poids = (v, z) => eux.filter((a) => dist(a, v) < z).reduce((t, a) => t + (a.type === 'geant' ? 2 : a.type === 'poule' ? 0.5 : 1), 0), cible = eux.map((v) => [v, poids(v, 76)]).sort((a, b) => b[1] - a[1])[0];
       if (cible && cible[1] >= 2.5) { const v = cible[0], avance = v.etat === 'marche' ? TROUPES[v.type].vitesse * 0.9 : 0, p = { x: v.x + Math.cos(v.dir) * avance, y: v.y + Math.sin(v.dir) * avance }; for (const k of ['piano', 'berceuse']) if (dispos.includes(k)) return { sort: k, pts: [p] }; if (dispos.includes('canard')) return { sort: 'canard', pts: [{ x: v.x, y: v.y }, { x: lui.x, y: lui.y }] }; }
       if (dispos.includes('cafe') && nous.length > 3 && c.en > 5) return { sort: 'cafe' };
     }
@@ -189,5 +195,5 @@ globalThis.Moteur = (() => {
     if (c.en < 6) return null; const proche = j.pieces[0], y = [55, 200, 350].sort((a, b) => eux.filter((v) => Math.abs(v.y - a) < 80).length - eux.filter((v) => Math.abs(v.y - b) < 80).length + (j.alea() - 0.5))[0], l = voie(y); if (proche) l.splice(1, 1, { x: proche.x, y: proche.y });
     return { type: nous.some((v) => v.type === 'tank') ? h(ok) : h(['tank', 'tank', 'poule', ...ok.slice(3)]), pts: l };
   }
-  return { LX, LY, PAS, BASES, get ROCS() { return ROCS; }, get ZONES() { return ZONES; }, TERRAINS, terrain, fabriquer, REGLES, regleDe, autreRegle, BOSS, bossDe, brule, POUVOIRS, pouvoirs, invoquer, partChefs, puissance, prixDe, etoiles, JOUABLES, dispo, prevoir, sol, MINE, TROUPES, PLEIN, DUREE, NIVEAUX, DOS, TOUR, neuf, chemin, longueur, porte, envoyer, devier, dansLeDos, avancer, sauver, penser, dist, libre };
+  return { poser, bourse, LX, LY, PAS, BASES, get ROCS() { return ROCS; }, get ZONES() { return ZONES; }, TERRAINS, terrain, fabriquer, REGLES, regleDe, autreRegle, BOSS, bossDe, brule, POUVOIRS, pouvoirs, invoquer, partChefs, puissance, prixDe, etoiles, JOUABLES, dispo, prevoir, sol, MINE, TROUPES, PLEIN, DUREE, NIVEAUX, DOS, TOUR, neuf, chemin, longueur, porte, envoyer, devier, dansLeDos, avancer, sauver, penser, dist, libre };
 })();
