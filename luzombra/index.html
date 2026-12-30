@@ -14,7 +14,7 @@ a{display:block;width:min(100%,320px);box-sizing:border-box;padding:18px;border-
 <a id="android" href="https://play.google.com/store/apps/details?id=com.bobo.luzombra">Télécharger sur Android</a>
 <script>
 // Ouvre directement le bon magasin. Passer IOS_EN_LIGNE à true quand la page App Store répond.
-const IOS_EN_LIGNE=false,u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u),and=/Android/.test(u);
+const IOS_EN_LIGNE=true,u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u),and=/Android/.test(u);
 const lienIos=document.getElementById('ios'),lienAnd=document.getElementById('android');
 if(!IOS_EN_LIGNE){lienIos.removeAttribute('href');lienIos.textContent='Bientôt sur iPhone';lienIos.style.opacity=.5}
 if(ios){lienAnd.hidden=true;lienAnd.style.display='none';if(IOS_EN_LIGNE)location.replace(lienIos.href)}
