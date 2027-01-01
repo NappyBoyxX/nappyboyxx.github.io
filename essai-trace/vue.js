@@ -6,7 +6,7 @@ globalThis.Vue = (() => {
   const carte = (t, c) => ({ id: t.id, nom: t.nom, rocs: t.rocs.map((q) => ({ ...q, x: mx(q.x, c) })), zones: t.zones.map((q) => ({ ...q, x: mx(q.x, c) })) });
   // Attrape-base : chacun est le camp 0 chez lui, il échange sa place avec celui qui l'était. L'image n'est retournée que pour ceux qui partent de droite.
   const echange = (n, c) => (n === c ? 0 : n === 0 ? c : n), miroir = (j, c) => (j.bases ? +(j.bases[c].x > M.LX / 2) : c), bases = (j, c) => j.bases.map((_, k) => { const b = j.bases[echange(k, c)]; return { x: mx(b.x, miroir(j, c)), y: b.y, r: b.r, camp: echange(b.camp, c), de: echange(b.de, c), vie: b.vie, max: b.max, tour: 0 }; });
-  const UTILES = ['e', 'camp', 'par', 'dos', 'type', 'k', 'elan'];
+  const UTILES = ['e', 'camp', 'par', 'dos', 'type', 'k', 'elan', 'fort'];
   /** Un événement vu par le camp c (j : la partie, pour l'attrape-base). */
   function evenement(e, c, j) { if (j?.bases) { const o = evenement(e, 0), m = miroir(j, c); if (e.x !== undefined) o.x = R(mx(e.x, m)); if (e.dir !== undefined) o.dir = R(md(e.dir, m) * 10) / 10; if (e.camp !== undefined) o.camp = echange(e.camp, c); if (e.b !== undefined) o.b = echange(e.b, c); if (e.de !== undefined) { o.de = echange(e.de, c); o.mort = !!e.mort; } return o; } const o = {}; for (const k of UTILES) if (e[k] !== undefined) o[k] = typeof e[k] === 'number' && k === 'elan' ? R(e[k] * 10) / 10 : e[k]; if (e.x !== undefined) { o.x = R(mx(e.x, c)); o.y = R(e.y); } if (e.dir !== undefined) o.dir = R(md(e.dir, c) * 10) / 10; if (c && e.camp < 2) o.camp = 1 - e.camp; if (c && (e.e === 'gagne' || e.e === 'perdu')) o.e = e.e === 'gagne' ? 'perdu' : 'gagne'; return o; }
   /** Photo de la partie pour le joueur (camp c, place par). */

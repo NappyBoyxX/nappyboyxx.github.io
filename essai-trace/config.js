@@ -1,6 +1,6 @@
 // Réglages de publication. null : la fonction reste cachée, sauf en essai (adresse avec ?app).
 globalThis.Reglages = {
-  VERSION: "0.16", NOM: 'Zigbonk', SITE: 'https://meoklyx.com/essai-trace/', CONTACT: 'contact@meoklyx.com', CONFIDENTIALITE: null, SERVEUR: 'wss://meoklyx-monstres.fly.dev/zigbonk', // serveur partagé avec Splouk (repos/serveur-jeux) ; null cache les modes en ligne
+  VERSION: "0.17", NOM: 'Zigbonk', SITE: 'https://meoklyx.com/essai-trace/', CONTACT: 'contact@meoklyx.com', CONFIDENTIALITE: null, SERVEUR: 'wss://meoklyx-monstres.fly.dev/zigbonk', // serveur partagé avec Splouk (repos/serveur-jeux) ; null cache les modes en ligne
   FICHES: { android: null, ios: null },
   PUBS_ESSAI: true, // version d'essai : annonces de démonstration de Google, achats simulés et gratuits (écrit dans la boutique). À passer à false pour les stores.
   PUBS: { android: null, ios: null }, // { banner, interstitial, rewarded } par plateforme, blocs propres à ce jeu
