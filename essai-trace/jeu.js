@@ -1,6 +1,6 @@
 // Partie en cours : tracé au doigt, dessin et animations. Les règles sont dans moteur.js, les menus dans menu.js.
 globalThis.Jeu = (() => {
-const M = globalThis.Moteur, A = globalThis.ANIMS, FM = globalThis.FILMS, $ = (i) => document.getElementById(i), C = $('toile'), X = C.getContext('2d'), calme = matchMedia('(prefers-reduced-motion:reduce)').matches, POLICE = "700 {0}px Fredoka,'Arial Rounded MT Bold',system-ui,sans-serif", TYPES = M.JOUABLES, SORTS = Object.keys(M.POUVOIRS), IMSORT = { cafe: 'cafe', piano: 'p_piano', berceuse: 'p_lune', canard: 'p_canard1', ovni: 'p_ovni' }, FILM = { cafe: ['tasse', 9], berceuse: ['lune', 5], canard: ['canard', 16], ovni: ['soucoupe', 7] }, V = '?v=21', S = Son.sons;
+const M = globalThis.Moteur, A = globalThis.ANIMS, FM = globalThis.FILMS, $ = (i) => document.getElementById(i), C = $('toile'), X = C.getContext('2d'), calme = matchMedia('(prefers-reduced-motion:reduce)').matches, POLICE = "700 {0}px Fredoka,'Arial Rounded MT Bold',system-ui,sans-serif", TYPES = M.JOUABLES, SORTS = Object.keys(M.POUVOIRS), IMSORT = { cafe: 'cafe', piano: 'p_piano', berceuse: 'p_lune', canard: 'p_canard1', ovni: 'p_ovni' }, FILM = { cafe: ['tasse', 9], berceuse: ['lune', 5], canard: ['canard', 16], ovni: ['soucoupe', 7] }, V = '?v=22', S = Son.sons;
 const DEPART = { niveau: 1, ouvert: 1, son: true, musique: true, vibre: true, langue: null, parties: 0, etoiles: {}, vus: [], regles: [], pieces: 0, forces: {}, chapeaux: [], chapeau: null, cadeau: { jour: 0, rang: 0 }, defi: 0, tuto: false, n: {}, pris: [], notes: 0, rate: { niveau: 0, n: 0 }, devie: false, dos: 0, coop: 1, survie: 0, jour: null };
 let memo = structuredClone(DEPART); try { Object.assign(memo, JSON.parse(localStorage.getItem('trace') ?? '{}')); } catch { /* fermé */ }
 const garder = () => { try { localStorage.setItem('trace', JSON.stringify(memo)); } catch { /* tant pis */ } };
@@ -98,7 +98,7 @@ function viser(x, y, z, col, im) { X.globalAlpha = 0.28; X.fillStyle = col; X.be
 // Les pouvoirs : piano qui tombe, lune qui chante, canard qui charge.
 function sortilege(q) {
   const x = px(q.x), y = py(q.y), P0 = M.POUVOIRS[q.k];
-  if (q.camp === 2 && q.t < 1.7) { X.globalAlpha = 0.36 + 0.12 * Math.sin(q.t * 11); ligne(q.l, '#ff3b30', 92 * E, false, false); X.globalAlpha = 0.9; ligne(q.l, '#fff', 5, true, true); X.globalAlpha = 1; return; }
+  if (q.camp === 2 && !quatre() && q.t < 1.7) { X.globalAlpha = 0.36 + 0.12 * Math.sin(q.t * 11); ligne(q.l, '#ff3b30', 92 * E, false, false); X.globalAlpha = 0.9; ligne(q.l, '#fff', 5, true, true); X.globalAlpha = 1; return; }
   if (q.k === 'canard') { const h = 118 * E, b = q.t * 17; ombre(x, y, 46 * E, 0.35); film(X, 'canard', b, x, y + 6, h, { flip: Math.cos(q.dir) < -0.1 }); if (espace('canard' + q.id, 45)) eclats(q.x, q.y, '#d9c79a', 3, 120, 6); if (espace('sol' + q.id, 170)) { secousse = Math.max(secousse, 0.45); S.coup(); } return; }
   if (q.k === 'piano') { if (!q.fait) { const k = q.t / P0.delai; viser(q.x, q.y, P0.zone, q.camp ? '#ff3b30' : '#ffd23f'); ombre(x, y, (16 + k * 44) * E, 0.15 + k * 0.35); image('p_piano', x, y - (1 - k * k) * H * 1.1, 104 * E, false, Math.sin(t * 9) * 0.12); } else { const a = q.t - P0.delai, s = Math.max(0, 0.2 - a) * 2.4; X.globalAlpha = Math.max(0, Math.min(1, (1.3 - a) * 3)); image('p_casse', x, y + 14 * E, 84 * E, false, 0, 1 + s, 1 - s); X.globalAlpha = 1; } return; }
   if (q.k === 'ovni') { ovni(q, P0); return; }
@@ -242,11 +242,13 @@ function lancer(choisie) { if (j.terrain.zones.some((z) => z.saute) && !memo.vus
 const sauver = () => { if (!M.sauver(j)) return false; fete = null; marche = true; eclats(M.BASES[0].x, M.BASES[0].y - 40, '#5fd35a', 30, 220, 6); panneau(); return true; };
 
 let avant = performance.now(), dette = 0; const DT = 1 / 60, chaque = [];
+// La prochaine image est demandée avant tout : une erreur de dessin fait sauter une image, elle ne fige plus la partie.
 function boucle(m) {
+  requestAnimationFrame(boucle);
   const dt = Math.min(0.05, (m - avant) / 1000); avant = m; t += dt;
   // Le temps ralentit pendant qu'on trace : on peut réfléchir sans stress. Il s'arrête pendant la leçon.
   if (marche) { lent = trait && !options?.ligne ? 0.45 : 1; dette += dt * lent; const l = []; if (options?.ligne) { dette = 0; l.push(...options.ligne.avancer(j, dt)); } while (dette >= DT && !j.fin) { dette -= DT; l.push(...M.avancer(j, DT)); } evenements(l); globalThis.Tuto?.suivre(l, dt); if (espace('panneau', 100)) { panneau(); if (options?.local) cotes(); } conseils(); if (!visite && !options?.duel && !j.regle && j.niveau > 3 && j.t > 20 && Math.random() < dt / 70) visite = { t: 0, sens: Math.random() < 0.5 ? 1 : -1 }; }
-  if (marche || fete || !document.body.classList.contains('hors')) { for (const c of j.bases ?? j.camps) { c.tremble = Math.max(0, (c.tremble ?? 0) - dt * 4); c.pouf = Math.max(0, (c.pouf ?? 0) - dt * 7); } dessiner(dt); } for (const f of chaque) f(dt, t); requestAnimationFrame(boucle);
+  if (marche || fete || !document.body.classList.contains('hors')) { for (const c of j.bases ?? j.camps) { c.tremble = Math.max(0, (c.tremble ?? 0) - dt * 4); c.pouf = Math.max(0, (c.pouf ?? 0) - dt * 7); } dessiner(dt); } for (const f of chaque) f(dt, t);
 }
 addEventListener('resize', taille); addEventListener('contextmenu', (e) => e.preventDefault());
 /** Met la version rouge d'une image fixe dans une balise. */
