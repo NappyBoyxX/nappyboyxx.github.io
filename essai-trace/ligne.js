@@ -19,11 +19,11 @@ globalThis.Ligne = (() => {
   }
   const chapeau = (camp, par) => partie?.sieges.find((s) => s?.camp === camp && s.par === (par ?? 0))?.chapeau, fermer = () => { voulu = true; const w = ws; ws = null; w?.close(); };
   /** o : { genre: 'rapide' | 'creer' | 'rejoindre', mode, code, nom, chapeau } */
-  function entrer(o) { fermer(); vider(); voulu = false; dernier = o; connecter({ t: 'entrer', ...o }); }
+  function entrer(o) { fermer(); vider(); voulu = false; dernier = o; connecter({ t: 'entrer', v: 4, ...o }); }
   const envoi = (m) => { if (partie?.fin) return false; return dire(m); };
   // Mêmes gestes que Moteur. La réponse affichée tout de suite est une prévision : le serveur a le dernier mot.
   const regles = {
-    envoyer(j, n, type, pts) { const l = M.prevoir(type, null, pts, 0); if (l.length < 4) return null; const c = j.camps[0]; if (!envoi({ t: 'envoi', k: type, l: V.plat(eclaircir(pts)) })) return null; if (c.en < M.prixDe(j, type)) { c.attend = { type, l }; return 'attend'; } return 'part'; },
+    envoyer(j, n, type, pts) { if (j.bases && !M.aLui(j, 0)) return null; const l = M.prevoir(type, null, pts, 0); if (l.length < 4) return null; const c = j.camps[0]; if (!envoi({ t: 'envoi', k: type, l: V.plat(eclaircir(pts)) })) return null; if (c.en < M.prixDe(j, type)) { c.attend = { type, l }; return 'attend'; } return 'part'; },
     devier: (j, n, g, pts) => envoi({ t: 'devie', g, l: V.plat(eclaircir(pts)) }),
     invoquer(j, n, k, pts) { const c = j.camps[0]; if (c.en < M.POUVOIRS[k].prix || c.rech[k] > 0 || (k === 'canard' && (!pts || pts.length < 2))) return false; return envoi({ t: 'sort', k, l: V.plat(eclaircir(pts ?? [])) }); },
     avancer(j, dt) { V.glisser(j, dt); const l = evs; evs = []; for (const e of l) if (e.e === 'gagne' || e.e === 'perdu') j.fin = e.e; return l; },
